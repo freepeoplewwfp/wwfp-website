@@ -1,8 +1,19 @@
 ---
-// Root → default language
-import { defineRedirect } from 'astro:content';
-
-export const redirect: defineRedirect = {
-  dest: '/de',
-};
+// Root → default language. Renders a real redirect so it works in dev,
+// preview and on Cloudflare (not just via the _redirects file).
 ---
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WWFP</title>
+    <meta http-equiv="refresh" content="0; url=/de" />
+    <link rel="canonical" href="/de" />
+  </head>
+  <body>
+    <script>
+      window.location.replace('/de');
+    </script>
+  </body>
+</html>
