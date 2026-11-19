@@ -89,12 +89,12 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
     </div>
   </section>
 
-  <section class="cta-section">
+  <section class="cta-band">
     <div class="wrap wrap-narrow">
       <h2 class="center">{s.ctaTitle}</h2>
       <p class="center">{s.ctaText}</p>
       <div class="center cta-row">
-        <a class="btn" href={`/${lang}/contact`}>{s.ctaBtn} →</a>
+        <a class="btn btn--dark" href={`/${lang}/contact`}>{s.ctaBtn} →</a>
       </div>
     </div>
   </section>
@@ -102,7 +102,7 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
 
 <style>
   .wrap {
-    max-width: 1120px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 2rem;
   }
@@ -118,56 +118,20 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   h1,
   h2,
   h3 {
-    font-family: var(--font-head);
-    color: #eef4ec;
-    line-height: 1.25;
+    color: var(--ink);
   }
 
-  .kicker {
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #9fc4a4;
-    margin-bottom: 1rem;
-  }
-
-  .btn {
-    display: inline-block;
-    background: #4a7c4e;
-    color: #f2f7f0;
-    font-size: 0.95rem;
-    font-weight: 600;
-    padding: 0.85rem 1.8rem;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: background var(--transition), transform var(--transition);
-  }
-
-  .btn:hover {
-    background: #5f9463;
-    transform: translateY(-1px);
-  }
-
-  .card-link {
-    color: #cfe0d0;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .card-link:hover {
-    color: #eef4ec;
-    text-decoration: underline;
+  .kicker-center {
+    display: flex;
+    justify-content: center;
   }
 
   /* Hero */
   .page-hero {
-    background:
-      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(74, 124, 78, 0.22) 0%, transparent 60%),
-      linear-gradient(180deg, #0e2315 0%, #0a1a0f 100%);
-    padding: 5.5rem 0 4.5rem;
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
     text-align: center;
+    border-bottom: 1px solid var(--line);
   }
 
   .page-hero .wrap {
@@ -177,23 +141,21 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   }
 
   .page-hero h1 {
-    font-size: 2.4rem;
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
     margin-bottom: 1.2rem;
   }
 
   .page-hero-text {
-    color: #b8c9b4;
-    font-size: 1.1rem;
+    color: var(--ink-soft);
+    font-size: 1.12rem;
     line-height: 1.7;
     max-width: 640px;
   }
 
   /* Services */
   .services-section {
-    background: #0f2418;
+    background: var(--paper-alt);
     padding: 4.5rem 0;
-    border-top: 1px solid #1a3a24;
-    border-bottom: 1px solid #1a3a24;
   }
 
   .services-list {
@@ -203,62 +165,79 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   }
 
   .service-card {
-    background: #12281b;
-    border: 1px solid #1f3d2a;
-    border-radius: 12px;
-    padding: 1.8rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
     display: flex;
     flex-direction: column;
-    transition: border-color var(--transition), transform var(--transition);
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
   }
 
   .service-card:hover {
-    border-color: #4a7c4e;
-    transform: translateY(-3px);
+    border-color: var(--lime-deep);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
   }
 
   .service-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1rem;
+    margin-bottom: 1.1rem;
   }
 
   .service-icon {
-    font-size: 1.9rem;
+    font-size: 2rem;
   }
 
   .price {
+    font-family: var(--font-head);
     font-weight: 700;
-    color: #9fc4a4;
+    color: var(--pine-2);
     font-size: 0.9rem;
-    border: 1px solid #2d5a3d;
+    background: rgba(201, 241, 58, 0.25);
+    border: 1px solid rgba(165, 207, 31, 0.5);
     border-radius: 999px;
-    padding: 0.3rem 0.85rem;
+    padding: 0.3rem 0.9rem;
     white-space: nowrap;
   }
 
   .service-card h2 {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     margin-bottom: 0.7rem;
   }
 
   .service-card p {
-    color: #a9bfa9;
-    font-size: 0.92rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
     line-height: 1.65;
     flex: 1;
-    margin-bottom: 1.2rem;
+    margin-bottom: 1.3rem;
+  }
+
+  .card-link {
+    color: var(--pine-2);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    align-self: flex-start;
+  }
+
+  .card-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
 
   /* Why us */
   .why-section {
-    padding: 4rem 0;
+    padding: 5rem 0;
   }
 
   .why-section h2 {
-    font-size: 1.8rem;
-    margin-bottom: 1.8rem;
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+    margin-bottom: 2rem;
   }
 
   .why-list {
@@ -268,37 +247,39 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   }
 
   .why-list li {
-    color: #b8c9b4;
-    font-size: 1rem;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
     line-height: 1.6;
-    padding: 0.7rem 0 0.7rem 2rem;
+    padding: 1rem 0 1rem 2.4rem;
     position: relative;
-    border-bottom: 1px solid #1a3a24;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .why-list li:first-child {
+    border-top: 1px solid var(--line);
   }
 
   .why-list li::before {
     content: '✓';
     position: absolute;
-    left: 0;
-    color: #9fc4a4;
+    left: 0.2rem;
+    color: var(--pine-2);
     font-weight: 700;
   }
 
   /* Portfolio */
   .portfolio-section {
-    background: #0f2418;
-    padding: 4rem 0;
-    border-top: 1px solid #1a3a24;
-    border-bottom: 1px solid #1a3a24;
+    background: var(--paper-alt);
+    padding: 5rem 0;
   }
 
   .portfolio-section h2 {
-    font-size: 1.8rem;
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
     margin-bottom: 0.8rem;
   }
 
   .portfolio-intro {
-    color: #a9bfa9;
+    color: var(--ink-soft);
     margin-bottom: 2.2rem;
   }
 
@@ -309,37 +290,45 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   }
 
   .portfolio-card {
-    background: #12281b;
-    border: 1px solid #1f3d2a;
-    border-radius: 12px;
-    padding: 1.6rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+
+  .portfolio-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
   }
 
   .portfolio-card h3 {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     margin-bottom: 0.6rem;
   }
 
   .portfolio-card p {
-    color: #a9bfa9;
-    font-size: 0.92rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
     line-height: 1.6;
     margin-bottom: 1rem;
   }
 
-  /* CTA */
-  .cta-section {
+  /* CTA band */
+  .cta-band {
+    background: var(--lime);
     padding: 4.5rem 0;
   }
 
-  .cta-section h2 {
-    font-size: 2rem;
+  .cta-band h2 {
+    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
     margin-bottom: 1rem;
   }
 
-  .cta-section p {
-    color: #b8c9b4;
-    font-size: 1.05rem;
+  .cta-band p {
+    color: rgba(14, 22, 19, 0.75);
+    font-size: 1.08rem;
     line-height: 1.7;
     margin-bottom: 0.5rem;
   }
@@ -349,10 +338,6 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
   }
 
   @media (max-width: 900px) {
-    .page-hero h1 {
-      font-size: 1.9rem;
-    }
-
     .services-list,
     .portfolio-grid {
       grid-template-columns: 1fr;
@@ -368,8 +353,8 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
     .services-section,
     .why-section,
     .portfolio-section,
-    .cta-section {
-      padding: 3rem 0;
+    .cta-band {
+      padding: 3.5rem 0;
     }
   }
 </style>

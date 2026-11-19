@@ -12,37 +12,40 @@ export async function getStaticPaths() {
 
 const { lang } = Astro.props;
 const t = getTranslations(lang);
+const c = t.contact;
 ---
 
 <Base lang={lang} t={t}>
   <section class="page-hero">
-    <div class="page-hero-bg"></div>
-    <div class="page-hero-overlay"></div>
+    <div class="wrap">
+      <h1>{c.title}</h1>
+      <p class="page-hero-text">{c.intro}</p>
+    </div>
   </section>
 
   <section class="section">
-    <div class="container">
+    <div class="wrap">
       <div class="contact-grid">
         <!-- Info -->
         <div class="contact-info">
           <div class="contact-block">
-            <h3>📍 Address</h3>
-            <p>{t.contact.address}</p>
+            <h3>📍 {c.address ? 'Adresse' : 'Address'}</h3>
+            <p>{c.address}</p>
           </div>
 
           <div class="contact-block">
-            <h3>✉️ {t.contact.email}</h3>
+            <h3>✉️ {c.email}</h3>
             <p><a href="mailto:info@wwfp.global">info@wwfp.global</a></p>
           </div>
 
           <div class="contact-block">
-            <h3>📞 {t.contact.phone}</h3>
-            <p>{t.contact.phoneChris}: <a href="tel:+436505972706">+43 650 597 2706</a></p>
-            <p>{t.contact.phoneDieter}: <a href="tel:+4366473430620">+43 664 734 30 620</a></p>
+            <h3>📞 {c.phone}</h3>
+            <p>{c.phoneChris}: <a href="tel:+436505972706">+43 650 597 2706</a></p>
+            <p>{c.phoneDieter}: <a href="tel:+4366473430620">+43 664 734 30 620</a></p>
           </div>
 
           <div class="contact-block">
-            <h3>🌐 {t.contact.social}</h3>
+            <h3>🌐 {c.social}</h3>
             <div class="social-links">
               <a href="https://wa.me/436505972706" target="_blank" class="social-link">💬 WhatsApp</a>
               <a href="https://t.me/wwfp_people_org" target="_blank" class="social-link">✈️ Telegram</a>
@@ -55,22 +58,22 @@ const t = getTranslations(lang);
 
         <!-- Form -->
         <div class="contact-form card">
-          <h3 class="mb-md">Write us</h3>
+          <h3>{c.formMessage ? 'Schreib uns' : 'Write us'}</h3>
           <form>
             <div class="form-group">
-              <label for="name">{t.contact.formName}</label>
+              <label for="name">{c.formName}</label>
               <input type="text" id="name" name="name" required />
             </div>
             <div class="form-group">
-              <label for="email">{t.contact.formEmail}</label>
+              <label for="email">{c.formEmail}</label>
               <input type="email" id="email" name="email" required />
             </div>
             <div class="form-group">
-              <label for="message">{t.contact.formMessage}</label>
+              <label for="message">{c.formMessage}</label>
               <textarea id="message" name="message" rows="5" required></textarea>
             </div>
-            <button type="submit" class="btn btn--primary">{t.contact.formSubmit}</button>
-            <p class="form-note">{t.contact.formNote}</p>
+            <button type="submit" class="btn btn--primary">{c.formSubmit}</button>
+            <p class="form-note">{c.formNote}</p>
           </form>
         </div>
       </div>
@@ -79,85 +82,143 @@ const t = getTranslations(lang);
 </Base>
 
 <style>
-.page-hero { position: relative; padding: var(--space-xl) var(--space-md); overflow: hidden; background: #0d1f15; display: flex; align-items: center; justify-content: center; text-align: center; }
-.page-hero-bg { position: absolute; inset: 0; background-image: url("/images/Kontakt.jpg"); background-size: cover; background-position: center; opacity: 0.5; z-index: 0; }
-.page-hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 1; }
-.page-hero-content { display: none; }
-.page-hero-text { color: #90ee90; font-size: 1.15rem; max-width: 700px; margin: 0 auto; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
 
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: var(--space-lg);
-  max-width: 900px;
-  margin: 0 auto;
-}
+  h1, h2, h3 {
+    color: var(--ink);
+  }
 
-.contact-block {
-  margin-bottom: var(--space-md);
-}
+  /* Hero */
+  .page-hero {
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
 
-.contact-block h3 {
-  margin-bottom: 0.3rem;
-}
+  .page-hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-.social-links {
-  display: flex;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
 
-.social-link {
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-size: 0.9rem;
-}
+  .page-hero-text {
+    color: var(--ink-soft);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 680px;
+  }
 
-.social-link:hover {
-  border-color: var(--color-forest);
-}
+  .section {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+  }
 
-.form-group {
-  margin-bottom: var(--space-sm);
-}
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 3rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
 
-.form-group label {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-size: 0.9rem;
-  color: var(--color-text-light);
-}
+  .contact-block {
+    margin-bottom: var(--space-md);
+  }
 
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  background: var(--color-paper);
-}
+  .contact-block h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.35rem;
+  }
 
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: var(--color-forest);
-}
+  .contact-block p {
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    margin-bottom: 0.3rem;
+  }
 
-.form-note {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  margin-top: var(--space-sm);
-  font-style: italic;
-}
+  .social-links {
+    display: flex;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
 
-@media (max-width: 768px) {
-  .contact-grid { grid-template-columns: 1fr; }
-  .page-hero { padding: var(--space-xl) 0; }
-  .page-hero-bg { background-size: cover; background-position: center; }
-.page-hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 1; }
-  .page-hero-text { font-size: 1rem; padding: 0 var(--space-sm); }
-}
+  .social-link {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    background: #fff;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .social-link:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .contact-form {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2.2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .contact-form h3 {
+    font-size: 1.4rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .form-group {
+    margin-bottom: var(--space-sm);
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color var(--transition);
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--lime-deep);
+  }
+
+  .form-note {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    margin-top: var(--space-sm);
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .contact-grid { grid-template-columns: 1fr; }
+  }
 </style>

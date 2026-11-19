@@ -357,5 +357,13 @@ export const en = {
     join3Text: "Web, AI, video, design, crafts, organization — we build and produce ourselves and are looking for reinforcements. Tell us what you can do.",
     join3Cta: "Tell us what I can do",
     joinCta: "Get in touch",
+    fact1Title: "Independent",
+    fact1Text: "No money from governments, corporations or parties — private donations only.",
+    fact2Title: "Self-sustaining",
+    fact2Text: "Our own services fund our mission 100%.",
+    fact3Title: "Globally rooted",
+    fact3Text: "From Dornbirn through Chaouen to the world — a network of free people.",
+    heroAlt: "Person walking down a road with the word freedom painted on it",
+    photoAlt: "Volunteers sorting plastic waste at a WWFP environmental project",
   },
 };

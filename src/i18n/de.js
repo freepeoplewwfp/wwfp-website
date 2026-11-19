@@ -350,5 +350,13 @@ export const de = {
     join3Text: "Web, AI, Video, Design, Handwerk, Organisation — wir bauen und produzieren selbst und suchen Verstärkung. Sag uns, was du kannst.",
     join3Cta: "Was ich kann, anbieten",
     joinCta: "Kontakt aufnehmen",
+    fact1Title: "Unabhängig",
+    fact1Text: "Kein Geld von Regierungen, Konzernen oder Parteien — nur private Spenden.",
+    fact2Title: "Selbsttragend",
+    fact2Text: "Unsere eigenen Leistungen finanzieren unsere Mission zu 100 %.",
+    fact3Title: "Global verwurzelt",
+    fact3Text: "Von Dornbirn über Chaouen in die Welt — ein Netzwerk freier Menschen.",
+    heroAlt: "Mensch, der eine Straße entlangläuft, auf der Freiheit steht",
+    photoAlt: "Einsatzteam sortiert Plastikmüll bei einem WWFP-Umweltprojekt",
   },
 };

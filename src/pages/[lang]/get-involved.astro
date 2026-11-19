@@ -16,18 +16,17 @@ const t = getTranslations(lang);
 
 <Base lang={lang} t={t}>
   <section class="page-hero">
-    <div class="page-hero-bg"></div>
-    <div class="container page-hero-content">
+    <div class="wrap">
       <h1>{t.getInvolved.title}</h1>
       <p class="page-hero-text">{t.getInvolved.intro}</p>
     </div>
   </section>
 
   <section class="section">
-    <div class="container">
+    <div class="wrap">
       <div class="involvement-grid">
         <!-- Passive -->
-        <div class="card involvement-card">
+        <div class="inv-card">
           <div class="card-icon">🌱</div>
           <h2>{t.getInvolved.passiveTitle}</h2>
           <p class="mb-md">{t.getInvolved.passiveText}</p>
@@ -39,7 +38,7 @@ const t = getTranslations(lang);
         </div>
 
         <!-- Active -->
-        <div class="card involvement-card involvement-card--active">
+        <div class="inv-card inv-card--active">
           <div class="card-icon">🤝</div>
           <h2>{t.getInvolved.activeTitle}</h2>
           <p class="mb-md">{t.getInvolved.activeText}</p>
@@ -60,49 +59,112 @@ const t = getTranslations(lang);
 </Base>
 
 <style>
-.page-hero { position: relative; padding: var(--space-xl) 0; overflow: hidden; background: transparent; justify-content: center; display: flex; align-items: center; }
-.page-hero-bg { position: absolute; inset: 0; background-image: url('/images/wwfp-21.jpg'); background-size: cover; background-position: center; }
-.page-hero-content { position: relative; z-index: 1; text-align: center; width: 100%; background: transparent; }
-.page-hero h1 { color: #aaffaa; margin-bottom: var(--space-sm); text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
-.page-hero-text { color: #90ee90; font-size: 1.15rem; max-width: 700px; margin: 0 auto; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
 
-.involvement-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
-  max-width: 900px;
-  margin: 0 auto;
-}
+  h1, h2, h3 {
+    color: var(--ink);
+  }
 
-.involvement-card--active {
-  border: 2px solid var(--color-forest);
-}
+  .page-hero {
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
 
-.card-icon {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-sm);
-}
+  .page-hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-.check-list {
-  list-style: none;
-  padding: 0;
-}
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
 
-.check-list li {
-  padding: 0.4rem 0;
-  padding-left: 1.8rem;
-  position: relative;
-}
+  .page-hero-text {
+    color: var(--ink-soft);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 700px;
+  }
 
-.check-list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  color: var(--color-leaf);
-  font-weight: bold;
-}
+  .section {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+  }
 
-@media (max-width: 768px) {
-  .involvement-grid { grid-template-columns: 1fr; }
-}
+  .involvement-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .inv-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2.2rem;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+
+  .inv-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .inv-card--active {
+    border: 2px solid var(--lime-deep);
+    background: linear-gradient(180deg, rgba(201, 241, 58, 0.08) 0%, #fff 40%);
+  }
+
+  .inv-card h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .inv-card p {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-sm);
+  }
+
+  .check-list li {
+    padding: 0.45rem 0;
+    padding-left: 1.9rem;
+    position: relative;
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+  }
+
+  .check-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0.2rem;
+    color: var(--pine-2);
+    font-weight: 700;
+  }
+
+  @media (max-width: 768px) {
+    .involvement-grid { grid-template-columns: 1fr; }
+  }
 </style>

@@ -12,52 +12,51 @@ export async function getStaticPaths() {
 
 const { lang } = Astro.props;
 const t = getTranslations(lang);
+const sp = t.support;
 ---
 
 <Base lang={lang} t={t}>
   <section class="page-hero">
-    <div class="page-hero-bg"></div>
-    <div class="page-hero-overlay"></div>
-    <div class="container page-hero-content">
-      <span class="page-hero-support">Support Our Work</span>
-      <span class="page-hero-wwfp">WWFP</span>
-      <p class="page-hero-resttext">is financed exclusively through private donations. We do not accept money from governments, corporations, or political parties. This is how we stay independent.</p>
+    <div class="wrap">
+      <p class="kicker kicker-center">WWFP</p>
+      <h1>{sp.title}</h1>
+      <p class="page-hero-text">{sp.intro}</p>
     </div>
   </section>
 
   <section class="section">
-    <div class="container">
-      <p class="support-lead">Unsere Sponsoren stellen sicher, dass WWFP weltweit eingesetzt werden kann. Wir ehren diese Unterstützung, indem wir Spenden sparsam und verantwortungsvoll einsetzen.</p>
+    <div class="wrap">
+      <p class="support-lead">{sp.introText2}</p>
 
       <div class="donation-grid">
-        <!-- Bank Transfer -->
-        <div class="card donation-card">
+        <!-- Bank Transfer (Wise / Christian Karg) -->
+        <div class="donation-card" id="donateOnce">
           <div class="card-icon">🏦</div>
-          <h3>{t.support.bankTitle}</h3>
-          <p>{t.support.bankText}</p>
+          <h3>{sp.bankTitle}</h3>
+          <p>{sp.bankText}</p>
           <div class="bank-details">
-            <p><strong>{t.support.bankHolder}</strong></p>
-            <p>{t.support.bankIBAN}</p>
-            <p>{t.support.bankBIC}</p>
-            <p>{t.support.bankAddress}</p>
+            <p><strong>{sp.bankHolder}</strong></p>
+            <p>{sp.bankIBAN}</p>
+            <p>{sp.bankBIC}</p>
+            <p>{sp.bankAddress}</p>
           </div>
-          <p class="bank-note">{t.support.bankNote}</p>
-          <p class="bank-note" style="font-weight: 700; color: var(--color-primary);">⚠️ Wichtig! Verwendungszweck: Spende an WWFP</p>
+          <p class="bank-note">{sp.bankNote}</p>
+          <p class="bank-note bank-note--warn">⚠️ Verwendungszweck: Spende an WWFP</p>
         </div>
 
         <!-- PayPal -->
-        <div class="card donation-card">
+        <div class="donation-card" id="donateMonthly">
           <div class="card-icon">💳</div>
-          <h3>{t.support.paypalTitle}</h3>
-          <p>{t.support.paypalText}</p>
+          <h3>{sp.paypalTitle}</h3>
+          <p>{sp.paypalText}</p>
           <a href="#" class="btn btn--primary mt-md" onclick="return false;">
-            {t.support.paypalButton}
+            {sp.paypalButton}
           </a>
-          <p class="paypal-note">PayPal link coming soon</p>
+          <p class="bank-note">PayPal link coming soon</p>
         </div>
 
-        <!-- Bank Transfer 2 - Raiffeisenbank -->
-        <div class="card donation-card">
+        <!-- Bank Transfer 2 — Raiffeisenbank (Dieter Scheikl) -->
+        <div class="donation-card" id="becomeMember">
           <div class="card-icon">🏦</div>
           <h3>Banküberweisung</h3>
           <p>Überweise deine Spende direkt auf unser Bankkonto. Jeder Betrag hilft, Lebensräume zu schaffen und unseren Heimatplaneten zu schützen.</p>
@@ -68,133 +67,172 @@ const t = getTranslations(lang);
             <p>Raiffeisenbank im Rheintal</p>
           </div>
           <p class="bank-note">Private account — NPO business account coming soon.</p>
-          <p class="bank-note" style="font-weight: 700; color: var(--color-primary);">⚠️ Wichtig! Verwendungszweck: Spende an WWFP</p>
+          <p class="bank-note bank-note--warn">⚠️ Verwendungszweck: Spende an WWFP</p>
         </div>
       </div>
 
       <!-- Transparency -->
       <div class="transparency-box mt-lg">
-        <h3>📊 {t.support.transparencyTitle}</h3>
-        <p>Wir verwenden alle Spenden sparsam und verantwortungsvoll. Geld ist ein Mittel zum Zweck — wir bündeln unsere Energie und schaffen weltweit Lebensräume.</p>
+        <h3>📊 {sp.transparencyTitle}</h3>
+        <p>{sp.transparencyText}</p>
       </div>
-
     </div>
   </section>
 </Base>
 
 <style>
-/* Hero — dark base, centered text, no absolute positioning that causes overflow */
-.page-hero {
-  position: relative;
-  padding: var(--space-xl) var(--space-md);
-  overflow: hidden;
-  background: #0d1f15;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-.page-hero-bg {
-  position: absolute;
-  inset: 0;
-  background-image: url('/images/Support-banner-15.jpg');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.5;
-  z-index: 0;
-}
-.page-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.3);
-  z-index: 1;
-}
-.page-hero-content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 600px;
-}
-.page-hero-support {
-  color: #aaffaa;
-  font-size: 3rem;
-  font-weight: 700;
-  line-height: 1.1;
-  text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.9);
-  display: block;
-  margin-bottom: 0.5rem;
-}
-.page-hero-wwfp {
-  color: #90ee90;
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1;
-  text-shadow: 0 0 3px #000, 0 0 6px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.9);
-  display: block;
-  margin-bottom: 1rem;
-}
-.page-hero-resttext {
-  color: #c0e8c0;
-  font-size: 1rem;
-  line-height: 1.6;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-  margin: 0 auto;
-  max-width: 400px;
-}
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
 
-.support-lead {
-  font-size: 1.1rem;
-  color: var(--color-text-light);
-  max-width: 800px;
-  margin: 0 auto var(--space-md);
-  text-align: center;
-}
+  h1, h2, h3 {
+    color: var(--ink);
+  }
 
-.donation-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: var(--space-md);
-  max-width: 1100px;
-  margin: 0 auto;
-}
+  .kicker-center {
+    display: flex;
+    justify-content: center;
+  }
 
-.card-icon {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-sm);
-}
+  /* Hero */
+  .page-hero {
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
 
-.bank-details {
-  background: var(--color-bg-alt);
-  border-radius: var(--radius);
-  padding: var(--space-sm);
-  margin-top: var(--space-sm);
-  font-size: 0.9rem;
-}
+  .page-hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-.bank-details p { margin: 0.2rem 0; }
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
 
-.bank-note, .paypal-note {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  margin-top: var(--space-sm);
-  font-style: italic;
-}
+  .page-hero-text {
+    color: var(--ink-soft);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 680px;
+  }
 
-.transparency-box {
-  background: var(--color-bg-alt);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md);
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  font-size: 0.95rem;
-}
+  .section {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+  }
 
-@media (max-width: 768px) {
-  .donation-grid { grid-template-columns: 1fr; }
-  .page-hero { padding: var(--space-lg) var(--space-sm); }
-  .page-hero-support { font-size: 2rem; }
-  .page-hero-wwfp { font-size: 2rem; }
-  .page-hero-resttext { font-size: 0.9rem; }
-}
+  .support-lead {
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-width: 800px;
+    margin: 0 auto var(--space-md);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  .donation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .donation-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .donation-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--lime-deep);
+  }
+
+  .donation-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .donation-card > p {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .card-icon {
+    font-size: 2.4rem;
+    margin-bottom: var(--space-sm);
+  }
+
+  .bank-details {
+    background: var(--paper-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--space-sm);
+    margin-top: var(--space-sm);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  .bank-details p {
+    margin: 0.25rem 0;
+  }
+
+  .bank-details strong {
+    color: var(--pine-2);
+  }
+
+  .bank-note {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    margin-top: var(--space-sm);
+    font-style: italic;
+  }
+
+  .bank-note--warn {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--pine-2);
+  }
+
+  .transparency-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    max-width: 100%;
+    margin: 0 auto;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .transparency-box h3 {
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .transparency-box p {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 980px) {
+    .donation-grid { grid-template-columns: 1fr; max-width: 560px; }
+  }
 </style>
