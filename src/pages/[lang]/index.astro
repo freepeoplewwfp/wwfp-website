@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
-import { shops as shopData } from '../../data/shops.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -13,1192 +12,492 @@ export async function getStaticPaths() {
 
 const { lang } = Astro.props;
 const t = getTranslations(lang);
+const h = t.homeNew;
+const s = t.services;
+
+const services = [
+  { icon: '🌐', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
+  { icon: '🤖', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
+  { icon: '🎬', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
+  { icon: '🎨', title: s.designTitle, text: s.designText, price: s.designPrice },
+  { icon: '🖥️', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
+];
+
+const pillars = [
+  { title: t.home.pillar1Title, text: t.home.pillar1Text },
+  { title: t.home.pillar2Title, text: t.home.pillar2Text },
+  { title: t.home.pillar3Title, text: t.home.pillar3Text },
+  { title: t.home.pillar4Title, text: t.home.pillar4Text },
+];
+
+const joinCards = [
+  { title: h.join1Title, text: h.join1Text, cta: h.join1Cta },
+  { title: h.join2Title, text: h.join2Text, cta: h.join2Cta },
+  { title: h.join3Title, text: h.join3Text, cta: h.join3Cta },
+];
 ---
 
-<style>
-/* All scoped styles remain here */
-* {
-  box-sizing: border-box;
-}
-
-#calibration-grid {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 10000;
-  display: none;
-  width: 100vw;
-  height: 100vh;
-  border: 2px solid rgba(124, 252, 0, 0.5);
-}
-
-.grid-line-v {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(124, 252, 0, 0.3);
-}
-
-.grid-line-h {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(124, 252, 0, 0.3);
-}
-
-.grid-label {
-  position: absolute;
-  font-size: 10px;
-  color: rgba(124, 252, 0, 0.6);
-  font-family: monospace;
-}
-
-#layout-editor {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 260px;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  padding: 15px;
-  border-radius: 12px;
-  z-index: 9999;
-  font-family: sans-serif;
-  font-size: 13px;
-  border: 1px solid #7cfc00;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  display: none;
-}
-
-#editor-header {
-  font-weight: bold;
-  margin-bottom: 15px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #444;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #7cfc00;
-}
-
-.editor-target {
-  background: rgba(124, 252, 0, 0.2);
-  padding: 8px;
-  border-radius: 6px;
-  margin-bottom: 15px;
-  text-align: center;
-  font-weight: bold;
-  border: 1px dashed #7cfc00;
-}
-
-.slider-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.slider-row label {
-  width: 40px;
-  font-size: 11px;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.slider-row input {
-  flex: 1;
-  cursor: pointer;
-}
-
-.slider-row .val {
-  width: 40px;
-  text-align: right;
-  font-family: monospace;
-  color: #7cfc00;
-}
-
-.lock-btn {
-  width: 100%;
-  padding: 10px;
-  background: #7cfc00;
-  color: black;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: background 0.2s;
-  text-transform: uppercase;
-  font-size: 12px;
-}
-
-.lock-btn:hover {
-  background: #adff2f;
-}
-
-.lock-btn.locked {
-  background: #444;
-  color: #888;
-  cursor: not-allowed;
-}
-
-.banner-space {
-  position: relative;
-  width: 100%;
-  height: auto;
-  background-color: #051a0f;
-  overflow: hidden;
-  display: block;
-}
-
-/* Per-banner gradient overlays — adapt text readability to image darkness */
-#space-1::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 15, 10, 0.3) 0%, rgba(5, 15, 10, 0.1) 40%, rgba(5, 15, 10, 0.4) 80%, rgba(5, 15, 10, 0.6) 100%); z-index: 1; pointer-events: none; }
-#space-2::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10, 15, 25, 0.4) 0%, rgba(10, 15, 25, 0.15) 50%, rgba(10, 15, 25, 0.5) 100%); z-index: 1; pointer-events: none; }
-#space-3::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(5, 15, 10, 0.1) 0%, rgba(5, 15, 10, 0.4) 70%, rgba(5, 15, 10, 0.6) 100%); z-index: 1; pointer-events: none; }
-#space-4::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 5, 8, 0.5) 0%, rgba(3, 5, 8, 0.2) 50%, rgba(3, 5, 8, 0.6) 100%); z-index: 1; pointer-events: none; }
-
-.banner-image {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  opacity: 0.55;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.banner-content {
-  position: absolute;
-  top: 10%;
-  left: 50%;
-  z-index: 3;
-  text-align: center;
-  width: auto;
-}
-
-/* Position classes removed — all positioning is now inline styles per element */
-.content-left, .content-right, .content-left-text, .content-right-text {
-  z-index: 3;
-  margin: 0;
-  padding: 0;
-}
-
-/* Director's Panel — Layer Selector */
-.layer-selector, .element-selector {
-  margin-bottom: 12px;
-}
-.layer-label {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  opacity: 0.8;
-  margin-bottom: 4px;
-}
-#layer-select, #element-select {
-  width: 100%;
-  padding: 6px 8px;
-  background: rgba(0,0,0,0.5);
-  color: #7cfc00;
-  border: 1px solid #444;
-  border-radius: 4px;
-  font-size: 12px;
-  cursor: pointer;
-}
-#layer-select option, #element-select option {
-  background: #111;
-  color: #ccc;
-}
-/* Per-element lock — just a visual marker, no screen-wide effect */
-.elem-locked {
-  outline: 1px dashed rgba(255, 100, 100, 0.5);
-  outline-offset: 4px;
-}
-.elem-locked::after {
-  content: ' 🔒';
-  font-size: 0.7em;
-  opacity: 0.7;
-}
-
-.typewriter-text {
-  font-family: var(--font-head);
-  font-size: 2rem;
-  font-weight: 800;
-  color: rgba(60, 95, 85, 0.75);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  margin: 0;
-  -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.35);
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
-}
-
-.banner-title {
-  font-family: var(--font-head);
-  font-size: 2.1rem;
-  font-weight: 800;
-  margin-bottom: var(--space-md);
-  line-height: 1.3;
-  padding: 2px 6px;
-}
-
-/* Per-banner text colors — each adapted to its image tone */
-#space-1 .banner-text { background: linear-gradient(180deg, rgba(60, 100, 90, 0.95) 0%, rgba(140, 180, 160, 0.9) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.4); filter: drop-shadow(0 0 8px rgba(124, 252, 0, 0.12)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
-#space-1 .banner-title { background: linear-gradient(180deg, rgba(70, 110, 100, 0.95) 0%, rgba(150, 190, 170, 0.9) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.45); filter: drop-shadow(0 0 10px rgba(124, 252, 0, 0.15)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)); }
-
-#space-2 .banner-text { color: rgba(70, 75, 95, 0.85); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.3); text-shadow: 0 0 1px rgba(5, 5, 15, 0.5); }
-#space-2 .banner-title { color: rgba(80, 85, 105, 0.85); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.3); text-shadow: 0 0 1px rgba(5, 5, 15, 0.5); }
-
-#space-3 .banner-text { color: rgba(90, 80, 60, 0.85); -webkit-text-stroke: 0.4px rgba(180, 200, 0, 0.3); text-shadow: 0 0 1px rgba(10, 5, 0, 0.5); }
-#space-3 .banner-title { color: rgba(100, 90, 70, 0.85); -webkit-text-stroke: 0.4px rgba(180, 200, 0, 0.3); text-shadow: 0 0 1px rgba(10, 5, 0, 0.5); }
-
-#space-4 .banner-text { color: rgba(65, 75, 90, 0.85); -webkit-text-stroke: 0.4px rgba(100, 200, 50, 0.3); text-shadow: 0 0 1px rgba(0, 0, 5, 0.5); }
-#space-4 .banner-title { color: rgba(75, 85, 100, 0.85); -webkit-text-stroke: 0.4px rgba(100, 200, 50, 0.3); text-shadow: 0 0 1px rgba(0, 0, 5, 0.5); }
-
-.banner-text {
-  font-size: 0.84rem;
-  opacity: 1;
-  line-height: 1.7;
-  padding: 4px 8px;
-}
-
-@keyframes countdownPulse { 0%, 100% { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(5, 15, 10, 0.4); } 50% { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 15px rgba(124, 252, 0, 0.2), 0 0 25px rgba(5, 15, 10, 0.5); } }
-
-.fade-in-element {
-  opacity: 1;
-  transition: opacity 2s ease-in-out;
-}
-
-.fade-in-element.visible {
-  opacity: 1;
-}
-
-.cursor {
-  display: inline-block;
-  width: 3px;
-  background-color: var(--color-leaf);
-  margin-left: 5px;
-  animation: blink 0.7s infinite;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.video-hero {
-  position: relative;
-  height: 100vh;
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.video-hero-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 90%;
-  z-index: 0;
-}
-
-.video-hero-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-size: 115%;
-  background-position: center 90%;
-  z-index: 0;
-  display: none;
-}
-
-.video-hero-bg {
-  z-index: 1;
-}
-
-.video-hero-bg:not([src]) {
-  z-index: 0;
-}
-
-.video-hero-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(0, 0, 0, 0.2) 50%,
-    rgba(26, 58, 36, 0.6) 100%
-  );
-}
-
-.video-hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 var(--space-md);
-  max-width: 800px;
-}
-
-.video-play-btn {
-  background: rgba(0, 0, 0, 0.6);
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 50px;
-  color: var(--color-cream);
-  font-size: 1.2rem;
-  font-weight: 600;
-  padding: 16px 32px;
-  cursor: pointer;
-  transition: background 0.3s, transform 0.3s;
-  backdrop-filter: blur(8px);
-}
-
-.video-play-btn:hover {
-  background: rgba(0, 0, 0, 0.8);
-  transform: scale(1.05);
-}
-
-.video-replay-btn {
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50px;
-  color: var(--color-cream);
-  font-size: 1rem;
-  font-weight: 500;
-  padding: 12px 28px;
-  cursor: pointer;
-  transition: background 0.3s, transform 0.3s;
-  backdrop-filter: blur(8px);
-}
-
-.video-replay-btn:hover {
-  background: rgba(0, 0, 0, 0.7);
-  transform: scale(1.05);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-@media (max-width: 768px) {
-  body { overflow-x: hidden; }
-  .video-hero { height: auto; aspect-ratio: 16/9; min-height: 0; padding-top: 0; }
-  .video-hero-bg { object-fit: contain; object-position: center center; height: 100%; }
-  .video-hero-poster { background-size: contain; background-position: center center; background-repeat: no-repeat; background-color: #000; }
-  .video-hero-overlay { background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.1) 50%, rgba(26,58,36,0.4) 100%); }
-  .video-play-btn { font-size: 1rem; padding: 12px 24px; }
-  .video-replay-btn { font-size: 0.9rem; padding: 10px 22px; }
-
-  /* Mobile: Banner containers stack vertically, full width */
-  .banner-space { height: auto !important; }
-  .banner-content {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    max-width: 90% !important;
-    width: 90% !important;
-    margin: 12px auto !important;
-    text-align: center !important;
-    padding: 8px !important;
-  }
-  .banner-title { font-size: 1.5rem !important; }
-  .banner-text { font-size: 0.85rem !important; }
-  .typewriter-text { font-size: 1.3rem !important; }
-  .revolution-text { font-size: 2rem !important; }
-  #countdown-clock { font-size: 1.2rem !important; gap: 10px !important; }
-  #layout-editor { display: none !important; }
-
-  /* Ebene 2 image responsive */
-  #pos-2-image img { max-width: 200px !important; }
-  #pos-2-logo img { max-width: 80px !important; }
-
-  /* SVG diagram smaller on mobile */
-  #pos-3-diagram svg { width: 280px !important; height: 280px !important; }
-}
-</style>
-
 <Base lang={lang} t={t}>
-  <!-- Fullscreen Video Hero -->
-  <section id="top" class="video-hero">
-    <video class="video-hero-bg" id="heroVideo" playsinline preload="metadata" crossorigin="anonymous" poster="/videos/about-us-frame.jpg"></video>
-    <div class="video-hero-poster" id="heroPoster" style="background-image: url('/videos/about-us-frame.jpg'); display: block;"></div>
-    <div class="video-hero-overlay"></div>
-    <div class="video-hero-content">
-      <button class="video-play-btn" id="playBtn">▶ Play with Sound</button>
-      <button class="video-replay-btn" id="replayBtn" style="display:none">▶ Replay</button>
-    </div>
-  </section>
-
-  <section class="banner-space" id="space-1">
-    <img src="/Website Banners/Firewall.jpg" alt="Banner 1" class="banner-image" />
-
-    <div class="banner-content" id="pos-identity" style="position: absolute; top: 5%; left: 50%; transform: translate(-50%, 0)">
-      <h1 class="typewriter-text" id="typewriter">WWFP · Identity</h1>
-    </div>
-
-    <div class="banner-content content-left fade-in-element" id="pos-left-title" style="position: absolute; top: 13%; left: 12%; max-width: 320px">
-      <h2 class="banner-title">Wer wir sind</h2>
-    </div>
-
-    <div class="banner-content content-right fade-in-element" id="pos-right-title" style="position: absolute; top: 17%; left: 70%; max-width: 320px">
-      <h2 class="banner-title">Wie wir uns finanzieren</h2>
-    </div>
-
-    <div class="banner-content fade-in-element" id="pos-warning" style="position: absolute; top: 26%; left: 50%; max-width: 18%; transform: translate(-50%, 0)">
-      <p class="banner-text" style="font-weight: bold; font-size: 0.9rem; color: rgba(70, 100, 90, 0.8); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.35); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); text-align: center; line-height: 1.4; width: 280px; margin: 0 auto; letter-spacing: 0.02em;">
-        Dein Handy wird bald<br>nicht mehr dir gehören.
-      </p>
-    </div>
-
-    <div class="banner-content content-left" id="pos-left-text" style="position: absolute; top: 19%; left: 9%; max-width: 20%">
-      <p class="banner-text">
-        Die Free People Organization ist ein gemeinnütziger Verein, der sich selbst trägt.
-        Ein internationales Netzwerk von Menschen, die nicht gegen Probleme protestieren,
-        sondern anfangen, so zu leben, wie es sein sollte. Wir bauen Lebensräume,
-        schützen die Umwelt und schaffen Orte, an denen Wissen, Kunst und gemeinschaftliches
-        Arbeiten fließen. Wo Menschen gedeihen, statt zu überleben.
-      </p>
-    </div>
-
-
-    <div class="banner-content content-right-text" id="pos-right-text" style="position: absolute; top: 29%; left: 74%; max-width: 14%">
-      <p class="banner-text">
-        Durch eigene wirtschaftliche Geschäftsbetriebe — nicht durch Spenden allein. Jeder Euro fließt zu 100% in unsere Zwecke.<br><br>
-        Einnahmen → Hostel-Infrastruktur → Räume für Menschen die mithelfen → produzieren und verkaufen → neue Einnahmen → weitere Lebensräume.
-      </p>
-    </div>
-
-    <div class="banner-content" id="pos-revolution" style="position: absolute; top: 83%; left: 50%; transform: translate(-50%, 0); z-index: 10">
-      <style>
-        .revolution-text { font-family: 'Impact', 'Arial Black', 'Helvetica Neue', sans-serif; font-size: 3.5rem; font-weight: 900; letter-spacing: 0.02em; margin: 0; text-align: center; }
-        .rev-letter { display: inline-block; opacity: 0; animation: revRise 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; color: rgba(70, 105, 90, 0.7); -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.4); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
-        .rev-e { display: inline-block; opacity: 0; animation: revRise 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, revWobble 2s ease-in-out 1.5s infinite; color: rgba(70, 105, 90, 0.7); -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.4); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
-        @keyframes revRise {
-          0% { opacity: 0; transform: translateY(60px) rotate(-15deg) scale(0.3); filter: blur(15px) brightness(0.2); }
-          40% { opacity: 0.6; transform: translateY(-8px) rotate(3deg) scale(1.15); filter: blur(2px) brightness(0.8); }
-          70% { opacity: 0.9; transform: translateY(2px) rotate(-1deg) scale(0.95); filter: blur(0px) brightness(1.2); }
-          100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); filter: blur(0px) brightness(1); text-shadow: 0 0 15px rgba(124, 252, 0, 0.3), 0 0 30px rgba(0, 80, 0, 0.2); }
-        }
-        @keyframes revWobble {
-          0%, 100% { transform: rotate(0deg) translateY(0); }
-          20% { transform: rotate(-4deg) translateY(-2px); }
-          40% { transform: rotate(3deg) translateY(1px); }
-          60% { transform: rotate(-2deg) translateY(-1px); }
-          80% { transform: rotate(1deg) translateY(0); }
-        }
-        .rev-letter.glowing { animation: revPulse 2.5s ease-in-out infinite; opacity: 1 !important; }
-        .rev-e.glowing { animation: revPulse 2.5s ease-in-out infinite, revWobble 2s ease-in-out infinite; opacity: 1 !important; }
-        @keyframes revPulse {
-          0%, 100% { color: rgba(70, 105, 90, 0.7); -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.4); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
-          50% { color: rgba(85, 125, 105, 0.8); -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.4); text-shadow: 0 0 4px rgba(80, 120, 100, 0.3); }
-        }
-      </style>
-      <h1 class="revolution-text">
-        <span class="rev-letter" style="animation-delay: 0s">R</span><span class="rev-letter" style="animation-delay: 0.15s">(</span><span class="rev-e" style="animation-delay: 0.3s">e</span><span class="rev-letter" style="animation-delay: 0.45s">)</span><span class="rev-letter" style="animation-delay: 0.6s">v</span><span class="rev-letter" style="animation-delay: 0.75s">o</span><span class="rev-letter" style="animation-delay: 0.9s">l</span><span class="rev-letter" style="animation-delay: 1.05s">u</span><span class="rev-letter" style="animation-delay: 1.2s">t</span><span class="rev-letter" style="animation-delay: 1.35s">i</span><span class="rev-letter" style="animation-delay: 1.5s">o</span><span class="rev-letter" style="animation-delay: 1.65s">n</span>
-      </h1>
-    </div>
-
-    <div class="banner-content fade-in-element" id="pos-countdown" style="position: absolute; top: 41%; left: 50%; transform: translate(-50%, 0)">
-      <div id="countdown-clock" style="display: flex; gap: 20px; justify-content: center; align-items: center; font-family: monospace; font-weight: bold; color: rgba(180, 255, 180, 0.9); font-size: 1.8rem; -webkit-text-stroke: 0.5px rgba(124, 252, 0, 0.5); text-shadow: 0 0 4px rgba(0, 0, 0, 0.8), 0 0 12px rgba(124, 252, 0, 0.25); animation: countdownPulse 3s ease-in-out infinite;">
-        <div style="text-align: center;"><span id="days">--</span><div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.8;">Days</div></div>
-        <div style="font-size: 1.5rem;">:</div>
-        <div style="text-align: center;"><span id="hours">--</span><div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.8;">Hours</div></div>
-        <div style="font-size: 1.5rem;">:</div>
-        <div style="text-align: center;"><span id="minutes">--</span><div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.8;">Mins</div></div>
-        <div style="font-size: 1.5rem;">:</div>
-        <div style="text-align: center;"><span id="seconds">--</span><div style="font-size: 0.7rem; text-transform: uppercase; opacity: 0.8;">Secs</div></div>
+  <!-- 1 · Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">{h.eyebrow}</p>
+      <h1>{t.home.heroTitle}</h1>
+      <p class="lede">{t.home.heroSubtitle}</p>
+      <div class="hero-cta">
+        <a class="btn" href={`/${lang}/services`}>{h.servicesKicker}</a>
+        <a class="btn btn-ghost" href={`/${lang}/get-involved`}>{h.joinKicker}</a>
       </div>
-      <p style="text-align: center; margin-top: 10px; color: rgba(150, 200, 170, 0.8); font-size: 0.9rem; font-weight: normal; letter-spacing: 0.15em; text-transform: uppercase; -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.4); text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);">until lockdown</p>
-    </div>
-
-    <!-- Countdown script — direct, always runs -->
-    <script>
-      (function() {
-        var targetDate = new Date('2026-12-31T23:59:59').getTime();
-        function update() {
-          var now = new Date().getTime();
-          var distance = targetDate - now;
-          if (distance < 0) {
-            var clock = document.getElementById('countdown-clock');
-            if (clock) clock.innerHTML = 'LOCKDOWN REACHED';
-            return;
-          }
-          var days = Math.floor(distance / (1000 * 60 * 60 * 24));
-          var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-          var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-          var seconds = Math.floor((distance % (1000 * 60)) / 1000);
-          var d = days.toString().padStart(2, '0');
-          var h = hours.toString().padStart(2, '0');
-          var m = minutes.toString().padStart(2, '0');
-          var s = seconds.toString().padStart(2, '0');
-          var dEl = document.getElementById('days');
-          var hEl = document.getElementById('hours');
-          var mEl = document.getElementById('minutes');
-          var sEl = document.getElementById('seconds');
-          if (dEl) dEl.textContent = d;
-          if (hEl) hEl.textContent = h;
-          if (mEl) mEl.textContent = m;
-          if (sEl) sEl.textContent = s;
-        }
-        update();
-        setInterval(update, 1000);
-      })();
-    </script>
-
-    <!-- Google Lockdown Info Text -->
-    <div class="banner-content fade-in-element" id="pos-google-info" style="position: absolute; top: 59%; left: 50%; max-width: 23%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <p class="banner-text" style="font-size: 0.8rem; line-height: 1.6; text-align: center; color: rgba(60, 90, 80, 0.75); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.35); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);">
-        Starting in 2027, a silent update, nonconsensually pushed by Google, will block every Android app whose developer hasn't registered with Google, signed their contract, paid up, and handed over government ID. Every app and every device, worldwide, with no opt-out.
-      </p>
-    </div>
-
-    <div class="banner-content fade-in-element" id="pos-widerstand" style="position: absolute; top: 70%; left: 82%; max-width: 22%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <p class="banner-text" style="font-size: 1.2rem; font-weight: bold; font-style: italic; text-align: center; color: rgba(180, 255, 180, 0.7); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.4); text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);">
-        Wenn Recht zu Unrecht wird, wird Widerstand zur Pflicht!
-      </p>
-    </div>
-
-    <div class="banner-content fade-in-element" id="pos-spread" style="position: absolute; top: 78%; left: 50%; transform: translate(-50%, 0); z-index: 10">
-      <a href="https://keepandroidopen.org" target="_blank" rel="noopener noreferrer" style="color: rgba(65, 95, 85, 0.75); font-size: 0.9rem; font-weight: normal; text-decoration: none; -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.35); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); border-bottom: 1px solid rgba(65, 95, 85, 0.3); letter-spacing: 0.05em; transition: all 0.3s; padding-bottom: 2px; transition: color 0.3s;">↓ Spread the word</a>
-    </div>
-
-    <div class="banner-content fade-in-element" id="pos-chatcontrol" style="position: absolute; top: 48%; left: 19%; max-width: 17%; transform: translate(-50%, 0); z-index: 10">
-      <h2 class="banner-title" style="font-size: 1.3rem;">Chatkontrolle</h2>
-      <p class="banner-text" style="font-size: 0.78rem; line-height: 1.5;">
-        Die EU plant die automatische Scannung aller privaten Nachrichten — Chats, E-Mails, Fotos. Keine Ausnahme, keine Einwilligung. Was als Schutz für Kinder verkauft wird, ist die größte Überwachungsmaschine der Geschichte. Ende-zu-Ende-Verschlüsselung, das Fundament privater Kommunikation, wird ausgehebelt. Wenn deine Nachrichten gescannt werden, sind sie nicht mehr privat.
-        <a href="https://www.youtube.com/watch?v=Ax5CioDM7Ks" target="_blank" rel="noopener noreferrer" style="color: rgba(65, 95, 85, 0.75); text-decoration: none; border-bottom: 1px solid rgba(65, 95, 85, 0.3); padding-bottom: 1px; -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.35); text-shadow: 0 0 2px rgba(0, 0, 0, 0.6);">Mehr erfahren →</a>
-      </p>
+      <p class="trust">{h.trustLine}</p>
     </div>
   </section>
 
-  {import.meta.env.DEV && (
-  <div id="layout-editor">
-    <div id="editor-header">Director's Mode <span>⚙️</span></div>
+  <!-- 2 · Services — the core section -->
+  <section class="services" id="leistungen">
+    <div class="wrap">
+      <p class="kicker">{h.servicesKicker}</p>
+      <h2>{h.servicesTitle}</h2>
+      <p class="section-lede">{h.servicesText}</p>
 
-    <!-- Layer Selector -->
-    <div class="layer-selector">
-      <label class="layer-label">Layer</label>
-      <select id="layer-select">
-        <option value="space-1">1 · Firewall</option>
-        <option value="space-2">2 · GrapheneOS</option>
-        <option value="space-3">3 · Connected</option>
-        <option value="space-4">4 · Kontakt</option>
-      </select>
-    </div>
+      <div class="service-grid">
+        {services.map(svc => (
+          <article class="service-card">
+            <div class="service-icon">{svc.icon}</div>
+            <h3>{svc.title}</h3>
+            <p>{svc.text}</p>
+            <div class="service-foot">
+              <span class="price">{svc.price}</span>
+              <a class="card-link" href={`/${lang}/contact`}>{h.servicesCta} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
 
-    <!-- Element Selector (populated dynamically) -->
-    <div class="element-selector">
-      <label class="layer-label">Element</label>
-      <select id="element-select"><option value="">— select —</option></select>
-    </div>
-
-    <div class="editor-target" id="active-target">Select an element</div>
-    <div class="slider-row">
-      <label>Top</label>
-      <input type="range" min="0" max="100" value="0" data-prop="top">
-      <span class="val">0%</span>
-    </div>
-    <div class="slider-row">
-      <label>Left</label>
-      <input type="range" min="0" max="100" value="0" data-prop="left">
-      <span class="val">0%</span>
-    </div>
-    <div class="slider-row">
-      <label>Width</label>
-      <input type="range" min="10" max="90" value="30" data-prop="max-width">
-      <span class="val">30%</span>
-    </div>
-    <div class="slider-row">
-      <label>Opacity</label>
-      <input type="range" min="0" max="100" value="100" data-prop="opacity">
-      <span class="val">100%</span>
-    </div>
-    <div class="slider-row">
-      <label>Grid</label>
-      <input type="checkbox" id="toggle-grid" style="width: auto; flex: none; cursor: pointer;">
-      <span class="val" id="grid-status">OFF</span>
-    </div>
-
-    <!-- Lock / Unlock individual container -->
-    <button id="lock-container-btn" class="lock-btn">🔒 Lock Container</button>
-
-    <!-- Export positions to console -->
-    <button id="export-btn" class="lock-btn" style="margin-top: 8px; background: #246; color: white;">📋 Export Positions</button>
-  </div>
-  )}
-
-
-  <section class="banner-space" id="space-2">
-    <img src="/Website Banners/graphene-os-aifreeimages.jpg" alt="Banner 2 — GrapheneOS" class="banner-image" />
-
-    <!-- GrapheneOS Description -->
-    <div class="banner-content fade-in-element" id="pos-2-grapheneos-text" style="position: absolute; top: 19%; left: 80%; max-width: 12%; z-index: 10">
-      <p class="banner-text" style="font-size: 0.82rem; line-height: 1.6;">
-        GrapheneOS ist ein Open-Source-Betriebssystem für Smartphones, das Privatsphäre und Sicherheit von Grund auf neu denkt. Keine Google-Dienste, keine Verfolgung, keine Werbung. Kompatibel mit Android-Apps, aber auf deine Freiheit gebaut. Sandbox-basiert, gehärtet, mit verbesserten Berechtigungen und exploit-resistent. Dein Handy gehört wieder dir.
-      </p>
-      <a href="https://grapheneos.org/" target="_blank" rel="noopener noreferrer" style="color: rgba(55, 60, 80, 0.75); font-size: 0.85rem; text-decoration: none; border-bottom: 1px solid rgba(55, 60, 80, 0.3); -webkit-text-stroke: 0.4px rgba(124, 252, 0, 0.3); text-shadow: 0 0 1px rgba(5, 5, 15, 0.5); padding-bottom: 1px;">Mehr erfahren →</a>
-    </div>
-
-    <!-- Second GrapheneOS Image -->
-    <div class="banner-content fade-in-element" id="pos-2-image" style="position: absolute; top: 14%; left: 6%; z-index: 10">
-      <img src="/Website Banners/grapheneos-aifreeimages-2.jpg" alt="GrapheneOS" style="max-width: 413px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);" />
-    </div>
-
-    <!-- karg.design Shop Card / Button -->
-    <div class="banner-content fade-in-element" id="pos-2-shopcard" style="position: absolute; top: 64%; left: 29%; max-width: 10%; z-index: 10">
-      <a href="https://karg.design" target="_blank" rel="noopener noreferrer" style="display: block; background: rgba(0, 0, 0, 0.6); border: 2px solid rgba(144, 238, 144, 0.4); border-radius: 12px; padding: 15px; text-decoration: none; backdrop-filter: blur(10px); transition: all 0.3s;">
-        <h3 style="color: rgba(144, 238, 144, 1); font-size: 1.05rem; font-weight: bold; margin: 0 0 6px 0; text-shadow: 0 0 10px rgba(0, 100, 0, 0.5);">karg.design</h3>
-        <p style="color: rgba(200, 220, 200, 0.8); font-size: 0.6rem; margin: 0 0 9px 0; line-height: 1.5;">Web-Entwicklung • AI-Services • Video-Produktion • Design • Hosting</p>
-        <div style="display: inline-block; background: rgba(144, 238, 144, 0.2); border: 1px solid rgba(144, 238, 144, 0.5); border-radius: 6px; padding: 6px 15px; color: rgba(144, 238, 144, 1); font-weight: bold; font-size: 0.68rem; text-align: center;">→ Buy Now</div>
-      </a>
-    </div>
-
-    <!-- karg.design Skills Description -->
-    <div class="banner-content fade-in-element" id="pos-2-skills" style="position: absolute; top: 55%; left: 2%; max-width: 24%; z-index: 10">
-      <h3 class="banner-title" style="font-size: 1.3rem;">karg.design für WWFP</h3>
-      <p class="banner-text" style="font-size: 0.78rem; line-height: 1.5;">
-        karg.design ist die Web-Development-Abteilung von WWFP. 100% der Einnahmen fließen in den Verein. Wir bieten professionelle Web-Entwicklung, AI-Lösungen, Video-Produktion und Hosting an. Unsere Skills finanzieren die Mission: Lebensräume bauen, Umwelt schützen, Gemeinschaften stärken. Wenn du bei uns etwas bestellst, unterstützt du keine Firma — du unterstützt Menschen.
-      </p>
-    </div>
-
-    <!-- WWFP Logo -->
-    <div class="banner-content fade-in-element" id="pos-2-logo" style="position: absolute; top: 27%; left: 11%; transform: translate(-50%, 0); z-index: 10">
-      <img src="/wwfp-logo-signature.png" alt="WWFP Logo" style="max-width: 110px; opacity: 0.85;" />
-    </div>
-
-    <!-- wwfp.global watermark to cover aifreeimages.com text -->
-    <div class="banner-content" id="pos-2-watermark" style="position: absolute; top: 92%; left: 85%; bottom: 2%; right: 2%; z-index: 5">
-      <span style="font-family: var(--font-head); font-size: 1rem; font-weight: bold; color: #83c5e6; letter-spacing: 0.05em; padding: 6px 12px; background: #0a0f1a; border-radius: 4px;">wwfp.global</span>
-    </div>
-  </section>
-
-  <section class="banner-space" id="space-3">
-    <img src="/Website Banners/getting connected.jpg" alt="Banner 3 — Getting Connected" class="banner-image" />
-
-    <!-- Title -->
-    <div class="banner-content fade-in-element" id="pos-3-title" style="position: absolute; top: 7%; left: 50%; max-width: 33%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <h2 class="banner-title" style="font-size: 2.8rem; text-align: center; -webkit-text-stroke: 0.3px rgba(0, 0, 0, 0.5);">Self-Sustainable Society</h2>
-      <p class="banner-text" style="font-size: 1.02rem; text-align: center; margin-top: 8px; max-width: 500px; margin-left: auto; margin-right: auto; -webkit-text-stroke: 0.2px rgba(0, 0, 0, 0.4);">Ein Kreislauf der sich selbst trägt. Menschen mit Land, Freiwillige mit Energie, und Handwerker mit Künnen — zusammen schaffen wir autarke Lebensräume, unabhängig von Regierungen und Misswirtschaft.</p>
-    </div>
-
-    <!-- SVG Circle Diagram -->
-    <div class="banner-content fade-in-element" id="pos-3-diagram" style="position: absolute; top: 43%; left: 50%; transform: translate(-50%, 0); z-index: 10">
-      <svg viewBox="0 0 400 400" width="400" height="400" style="max-width: 100%;">
-        <!-- Connection lines (circle) -->
-        <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(144, 238, 144, 0.3)" stroke-width="2" stroke-dasharray="8 4">
-          <animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3s" repeatCount="indefinite" />
-        </circle>
-
-        <!-- Arrows along the circle -->
-        <g style="filter: drop-shadow(0 0 4px rgba(124, 252, 0, 0.4));">
-          <!-- Node 1: Menschen (top) -->
-          <circle cx="200" cy="60" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="200" y="56" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Landbesitzer</text>
-          <text x="200" y="70" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">Land & Vertrag</text>
-
-          <!-- Node 2: Wissen teilen (top-right) -->
-          <circle cx="322" cy="130" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="322" y="127" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Aufbau</text>
-          <text x="322" y="140" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">Hostel & Infrastruktur</text>
-
-          <!-- Node 3: Produzieren (bottom-right) -->
-          <circle cx="322" cy="270" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="322" y="267" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Vermarkten</text>
-          <text x="322" y="280" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">Tourismus & Shop</text>
-
-          <!-- Node 4: Verkaufen (bottom) -->
-          <circle cx="200" cy="340" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="200" y="337" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Einnahmen</text>
-          <text x="200" y="350" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">50% Zimmer + 15% Kunst</text>
-
-          <!-- Node 5: Lebensräume (bottom-left) -->
-          <circle cx="78" cy="270" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="78" y="267" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Autarkie</text>
-          <text x="78" y="280" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">unabhängig leben</text>
-
-          <!-- Node 6: Aufnehmen (top-left) -->
-          <circle cx="78" cy="130" r="45" fill="rgba(10, 20, 15, 0.85)" stroke="rgba(144, 238, 144, 0.5)" stroke-width="2" />
-          <text x="78" y="127" text-anchor="middle" fill="rgba(144, 238, 144, 0.9)" font-size="11" font-weight="bold" font-family="sans-serif">Freiwillige</text>
-          <text x="78" y="140" text-anchor="middle" fill="rgba(180, 255, 180, 0.6)" font-size="8" font-family="sans-serif">Hilfe & Wohnen</text>
-
-          <!-- Animated flow arrows between nodes -->
-          <g fill="rgba(144, 238, 144, 0.7)">
-            <polygon points="245,72 255,80 245,88" />
-            <polygon points="310,175 318,185 308,190" />
-            <polygon points="288,310 300,305 295,318" />
-            <polygon points="155,328 145,320 155,312" />
-            <polygon points="90,225 82,215 92,210" />
-            <polygon points="132,90 120,95 125,82" />
-          </g>
-        </g>
-
-        <!-- Center text -->
-        <text x="200" y="195" text-anchor="middle" fill="rgba(144, 238, 144, 0.5)" font-size="14" font-weight="bold" font-family="sans-serif">WWFP</text>
-        <text x="200" y="215" text-anchor="middle" fill="rgba(180, 255, 180, 0.4)" font-size="9" font-family="sans-serif">Kreislauf</text>
-      </svg>
-    </div>
-
-    <!-- Hostel & Tourismus text -->
-    <div class="banner-content fade-in-element" id="pos-3-hostel" style="position: absolute; top: 51%; left: 8%; max-width: 18%; z-index: 10">
-      <h3 class="banner-title" style="font-size: 1.5rem; text-align: center;">Land & Hostel</h3>
-      <p class="banner-text" style="font-size: 0.88rem; line-height: 1.5; text-align: center;">
-        Menschen mit Landbesitz in schwer zugänglichen Regionen gehen einen Vertrag mit WWFP ein — 10 Jahre bis lebenslang. Wir bauen ein autarkes Feriendomizil auf und vermarkten es. Das Land bleibt im Besitz der Familien. WWFP erhält 50% der Zimmervermietung. Zusätzliche Geschäfte vor Ort (Restaurant, Läden) gehören zu 100% den Menschen vor Ort.
-      </p>
-    </div>
-
-    <!-- Community text -->
-    <div class="banner-content fade-in-element" id="pos-3-community" style="position: absolute; top: 51%; left: 73%; max-width: 280px; right: 5%; z-index: 10">
-      <h3 class="banner-title" style="font-size: 1.5rem; text-align: center;">Freiwillige & Handwerk</h3>
-      <p class="banner-text" style="font-size: 0.88rem; line-height: 1.5; text-align: center;">
-        Freiwillige helfen beim Aufbau, erhalten Unterkunft und Verpflegung gratis. Wer sich bewährt wird Aktives Mitglied mit Stimmrecht — und ggf. Lohn. Handwerkskunst der Menschen vor Ort wird über unsere Shop-Plattform vermarktet: 15% des Verkaufs fließen an WWFP, der Rest an die Künstler.
-      </p>
-    </div>
-  </section>
-
-  <section class="banner-space" id="space-4">
-    <img src="/Website Banners/Kontakt.jpg" alt="Banner 4 — Kontakt" class="banner-image" />
-
-    <!-- Title -->
-    <div class="banner-content fade-in-element" id="pos-4-title" style="position: absolute; top: 8%; left: 50%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <h2 class="banner-title" style="font-size: 2.8rem; text-align: center;">Werde Teil der Bewegung</h2>
-      <p class="banner-text" style="font-size: 1.02rem; text-align: center; margin-top: 8px; max-width: 500px; margin-left: auto; margin-right: auto;">Wir suchen Menschen die bereit sind, die Welt mit uns neu zu denken. Schreib uns, komm vorbei, oder werde Mitglied.</p>
-    </div>
-
-    <!-- Social Media Links -->
-    <div class="banner-content fade-in-element" id="pos-4-social" style="position: absolute; top: 82%; left: 50%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <div style="display: flex; gap: 25px; justify-content: center; align-items: center;">
-        <a href="https://wa.me/436602755613" target="_blank" rel="noopener noreferrer" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; gap: 8px;">
-          <div style="width: 55px; height: 55px; border-radius: 50%; background: rgba(37, 211, 102, 0.2); border: 2px solid rgba(37, 211, 102, 0.5); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">💬</div>
-          <span style="color: rgba(144, 238, 144, 0.8); font-size: 0.75rem; font-family: sans-serif;">WhatsApp</span>
-        </a>
-        <a href="https://facebook.com/wwfp" target="_blank" rel="noopener noreferrer" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; gap: 8px;">
-          <div style="width: 55px; height: 55px; border-radius: 50%; background: rgba(24, 119, 242, 0.2); border: 2px solid rgba(24, 119, 242, 0.5); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📘</div>
-          <span style="color: rgba(144, 238, 144, 0.8); font-size: 0.75rem; font-family: sans-serif;">Facebook</span>
-        </a>
-        <a href="https://instagram.com/wwfp" target="_blank" rel="noopener noreferrer" style="display: flex; flex-direction: column; align-items: center; text-decoration: none; gap: 8px;">
-          <div style="width: 55px; height: 55px; border-radius: 50%; background: rgba(225, 48, 108, 0.2); border: 2px solid rgba(225, 48, 108, 0.5); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📸</div>
-          <span style="color: rgba(144, 238, 144, 0.8); font-size: 0.75rem; font-family: sans-serif;">Instagram</span>
-        </a>
+      <div class="service-bar">
+        <p>{s.ctaText}</p>
+        <a class="btn" href={`/${lang}/contact`}>{s.ctaBtn} →</a>
       </div>
     </div>
+  </section>
 
-    <!-- Passive Mitglieder -->
-    <div class="banner-content fade-in-element" id="pos-4-passive" style="position: absolute; top: 65%; left: 6%; max-width: 22%; z-index: 3; text-align: center">
-      <h3 class="banner-title" style="font-size: 1.5rem; text-align: center;">Passives Mitglied</h3>
-      <p class="banner-text" style="font-size: 0.9rem; line-height: 1.6; text-align: center;">
-        Unterstütze unsere Ansichten und Aktionen bei einzelnen Veranstaltungen. Keine Verpflichtungen, kein Stimmrecht. Komm einfach vorbei, wenn du kannst.
-      </p>
-      <div style="text-align: center;"><ul style="list-style: none; padding: 0; margin: 12px auto 0 auto; display: inline-block; text-align: left; color: rgba(180, 255, 180, 0.7); font-size: 0.82rem; line-height: 1.8;">
-        <li>✓ Unterstützung bei Veranstaltungen</li>
-        <li>✓ Folgen & teilen in Social Media</li>
-        <li>✓ Keine Verpflichtungen, keine Bindung</li>
-      </ul></div>
-    </div>
-
-    <!-- Aktive Mitglieder -->
-    <div class="banner-content fade-in-element" id="pos-4-active" style="position: absolute; top: 65%; left: 68%; max-width: 85%; right: 8%; z-index: 3; text-align: center">
-      <h3 class="banner-title" style="font-size: 1.5rem; text-align: center;">Aktives Mitglied</h3>
-      <p class="banner-text" style="font-size: 0.9rem; line-height: 1.6; text-align: center;">
-        Arbeite an Projekten, erhalte Stimmrecht und Zugang zu kostenlosem Wohnen und Verpflegung. Deine Zeit ist das Wertvollste was du geben kannst.
-      </p>
-      <div style="text-align: center;"><ul style="list-style: none; padding: 0; margin: 12px auto 0 auto; display: inline-block; text-align: left; color: rgba(180, 255, 180, 0.7); font-size: 0.82rem; line-height: 1.8;">
-        <li>✓ Stimmrecht in der Generalversammlung</li>
-        <li>✓ Kostenloses Wohnen und Verpflegung</li>
-        <li>✓ Projektunterstützung & Reisefinanzierung</li>
-        <li>✓ Direkt an Lösungen arbeiten</li>
-      </ul></div>
-    </div>
-
-    <!-- Contact CTA -->
-    <div class="banner-content fade-in-element" id="pos-4-cta" style="position: absolute; top: 71%; left: 50%; bottom: 5%; transform: translate(-50%, 0); z-index: 3; text-align: center">
-      <a href="/de/contact" style="display: inline-block; background: rgba(0, 0, 0, 0.6); border: 2px solid rgba(144, 238, 144, 0.4); border-radius: 50px; padding: 14px 36px; color: rgba(144, 238, 144, 1); font-weight: bold; font-size: 1.1rem; text-decoration: none; text-shadow: 0 0 10px rgba(0, 100, 0, 0.5); backdrop-filter: blur(10px); transition: all 0.3s;">→ Kontakt aufnehmen</a>
+  <!-- 3 · Mission -->
+  <section class="mission" id="mission">
+    <div class="wrap">
+      <p class="kicker kicker-center">{h.missionKicker}</p>
+      <h2 class="center">{t.home.pillarsTitle}</h2>
+      <p class="section-lede center">{h.missionIntro}</p>
+      <div class="pillar-grid">
+        {pillars.map(p => (
+          <article class="pillar-card">
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+      <div class="center cta-row">
+        <a class="btn btn-ghost" href={`/${lang}/what-we-do`}>{h.missionMore} →</a>
+      </div>
     </div>
   </section>
 
-  <script is:inline>
-    (function() {
-      var vid = document.getElementById('heroVideo');
-      var btn = document.getElementById('playBtn');
-      var replayBtn = document.getElementById('replayBtn');
-      var poster = document.getElementById('heroPoster');
-      var hlsLoaded = false;
+  <!-- 4 · Independence / funding -->
+  <section class="fund" id="unabhaengigkeit">
+    <div class="wrap wrap-narrow">
+      <p class="kicker kicker-center">{h.fundKicker}</p>
+      <h2 class="center">{h.fundTitle}</h2>
+      <p class="fund-text">{h.fundText}</p>
+      <div class="center cta-row">
+        <a class="btn" href={`/${lang}/support`}>{h.fundCta} →</a>
+      </div>
+    </div>
+  </section>
 
-      function loadHeroVideo(callback) {
-        if (hlsLoaded) { callback(); return; }
-        if (vid && vid.canPlayType('application/vnd.apple.mpegurl')) {
-          vid.src = '/videos/about-us-hls/index.m3u8';
-          hlsLoaded = true;
-          callback();
-        } else {
-          var hs = document.createElement('script');
-          hs.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
-          hs.onload = function() {
-            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-              var hls = new Hls();
-              hls.loadSource('/videos/about-us-hls/index.m3u8');
-              hls.attachMedia(vid);
-              hlsLoaded = true;
-              callback();
-            }
-          };
-          document.head.appendChild(hs);
-        }
-      }
-
-      if (btn) {
-        btn.addEventListener('click', function() {
-          if (!vid) return;
-          loadHeroVideo(function() {
-            vid.muted = false;
-            vid.loop = false;
-            vid.play().catch(e => console.error("Playback failed", e));
-            if (poster) poster.style.display = 'none';
-            btn.style.display = 'none';
-          });
-        });
-      }
-      if (replayBtn) {
-        replayBtn.addEventListener('click', function() {
-          if (vid) {
-            vid.currentTime = 0;
-            vid.play().catch(e => console.error("Playback failed", e));
-            if (poster) poster.style.display = 'none';
-            replayBtn.style.display = 'none';
-          }
-        });
-      }
-      if (vid) {
-        vid.addEventListener('ended', function() {
-          vid.style.display = 'none';
-          if (poster) poster.style.display = 'block';
-          if (replayBtn) replayBtn.style.display = 'inline-block';
-        });
-      }
-
-      function startTypewriter(elementId, text, loop = true) {
-        const textElement = document.getElementById(elementId);
-        if (!textElement) return;
-        let charIndex = 0;
-        let isDeleting = false;
-        let typeSpeed = 150;
-        function type() {
-          const currentText = text.substring(0, charIndex);
-          textElement.innerHTML = currentText + '<span class="cursor">|</span>';
-          if (!isDeleting && charIndex < text.length) {
-            charIndex++;
-            typeSpeed = 150;
-          } else if (isDeleting && charIndex > 0) {
-            charIndex--;
-            typeSpeed = 70;
-          } else {
-            if (!loop && isDeleting) return;
-            isDeleting = !isDeleting;
-            typeSpeed = isDeleting ? 1000 : 500;
-          }
-          setTimeout(type, typeSpeed);
-        }
-        type();
-      }
-
-      startTypewriter('typewriter', "WWFP · Identity", true);
-
-      // R(e)volution — add glow after all letters appear
-      (function() {
-        var revLetters = document.querySelectorAll('.rev-letter, .rev-e');
-        if (revLetters.length === 0) return;
-        // Total animation time: last letter delay (1.65s) + letter duration (1.2s) = 2.85s
-        setTimeout(function() {
-          revLetters.forEach(function(l) { l.classList.add('glowing'); });
-        }, 2900);
-      })();
-
-      function startRealCountdown() {
-        var targetDate = new Date('2026-12-31T23:59:59').getTime();
-        function update() {
-          var now = new Date().getTime();
-          var distance = targetDate - now;
-          if (distance < 0) {
-            var clock = document.getElementById('countdown-clock');
-            if (clock) clock.innerHTML = "LOCKDOWN REACHED";
-            return;
-          }
-          var days = Math.floor(distance / (1000 * 60 * 60 * 24));
-          var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-          var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-          var seconds = Math.floor((distance % (1000 * 60)) / 1000);
-          var d = days.toString().padStart(2, '0');
-          var h = hours.toString().padStart(2, '0');
-          var m = minutes.toString().padStart(2, '0');
-          var s = seconds.toString().padStart(2, '0');
-          var dEl = document.getElementById('days');
-          var hEl = document.getElementById('hours');
-          var mEl = document.getElementById('minutes');
-          var sEl = document.getElementById('seconds');
-          if (dEl) dEl.textContent = d;
-          if (hEl) hEl.textContent = h;
-          if (mEl) mEl.textContent = m;
-          if (sEl) sEl.textContent = s;
-        }
-        update();
-        setInterval(update, 1000);
-      }
-
-      startRealCountdown();
-
-      const observerOptions = { threshold: 0.2 };
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, observerOptions);
-
-      document.querySelectorAll('.fade-in-element').forEach(el => observer.observe(el));
-
-      // Show Director's Panel only in dev mode (localhost)
-      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-        var panel = document.getElementById('layout-editor');
-        if (panel) panel.style.display = 'block';
-      }
-
-      // === Director's Mode — Container-based editor with persistent lock ===
-      var currentLayer = null;
-      var currentElement = null;
-
-      function loadLockedPositions() {
-        try {
-          var saved = JSON.parse(localStorage.getItem('wwfp-locked-positions') || '{}');
-          Object.keys(saved).forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) {
-              el.style.top = saved[id].top;
-              el.style.left = saved[id].left;
-              if (saved[id].maxWidth) el.style.maxWidth = saved[id].maxWidth;
-              if (saved[id].opacity !== undefined && saved[id].opacity !== '') el.style.opacity = saved[id].opacity;
-              el.classList.add('elem-locked');
-            }
-          });
-        } catch(e) { console.error('Load locked positions failed:', e); }
-      }
-
-      function getLockedData() {
-        try { return JSON.parse(localStorage.getItem('wwfp-locked-positions') || '{}'); }
-        catch(e) { return {}; }
-      }
-
-      function isLocked(id) {
-        return id in getLockedData();
-      }
-
-      function saveLock(id, target) {
-        var saved = getLockedData();
-        saved[id] = {
-          top: target.style.top || '',
-          left: target.style.left || '',
-          maxWidth: target.style.maxWidth || '',
-          opacity: target.style.opacity || ''
-        };
-        localStorage.setItem('wwfp-locked-positions', JSON.stringify(saved));
-      }
-
-      function removeLock(id) {
-        var saved = getLockedData();
-        delete saved[id];
-        localStorage.setItem('wwfp-locked-positions', JSON.stringify(saved));
-      }
-
-      // Apply locked positions immediately on page load
-      loadLockedPositions();
-
-      function populateElements() {
-        var layerSelect = document.getElementById('layer-select');
-        var elementSelect = document.getElementById('element-select');
-        currentLayer = layerSelect.value;
-        elementSelect.innerHTML = '<option value="">— select —</option>';
-        if (!currentLayer) return;
-        var layer = document.getElementById(currentLayer);
-        if (!layer) return;
-        layer.querySelectorAll('.banner-content').forEach(function(el) {
-          var opt = document.createElement('option');
-          opt.value = el.id;
-          opt.textContent = el.id + (isLocked(el.id) ? ' LOCKED' : '');
-          elementSelect.appendChild(opt);
-        });
-      }
-
-      function updateLockButton() {
-        var btn = document.getElementById('lock-container-btn');
-        if (!btn || !currentElement) return;
-        if (isLocked(currentElement)) {
-          btn.innerText = 'Unlock Container';
-          btn.style.background = '#c44';
-          btn.style.color = 'white';
-        } else {
-          btn.innerText = 'Lock Container';
-          btn.style.background = '';
-          btn.style.color = '';
-        }
-      }
-
-      function updateSliders(target) {
-        document.querySelectorAll('#layout-editor input[type="range"]').forEach(function(slider) {
-          var prop = slider.getAttribute('data-prop');
-          if (prop === 'max-width') {
-            var mw = parseInt(target.style.maxWidth) || 30;
-            slider.value = mw;
-            var vd = slider.nextElementSibling;
-            if (vd) vd.innerText = mw + '%';
-          } else if (prop === 'opacity') {
-            var op = Math.round((parseFloat(target.style.opacity) || 1) * 100);
-            slider.value = op;
-            var vd2 = slider.nextElementSibling;
-            if (vd2) vd2.innerText = op + '%';
-          } else {
-            var val = parseInt(target.style[prop]) || 0;
-            slider.value = val;
-            var vd3 = slider.nextElementSibling;
-            if (vd3) vd3.innerText = val + '%';
-          }
-        });
-      }
-
-      document.getElementById('layer-select').addEventListener('change', populateElements);
-
-      document.getElementById('element-select').addEventListener('change', function() {
-        currentElement = this.value;
-        var target = document.getElementById(currentElement);
-        var display = document.getElementById('active-target');
-        if (!target) {
-          if (display) display.innerText = 'Select an element';
-          updateLockButton();
-          return;
-        }
-        if (display) display.innerText = currentElement + (isLocked(currentElement) ? ' LOCKED' : '');
-        updateSliders(target);
-        updateLockButton();
-      });
-
-      document.querySelectorAll('#layout-editor input[type="range"]').forEach(function(slider) {
-        slider.addEventListener('input', function() {
-          if (!currentElement) return;
-          if (isLocked(currentElement)) return;
-          var prop = this.getAttribute('data-prop');
-          var val = this.value;
-          var target = document.getElementById(currentElement);
-          if (!target) return;
-          if (prop === 'max-width') target.style.maxWidth = val + '%';
-          else if (prop === 'opacity') target.style.opacity = val / 100;
-          else target.style[prop] = val + '%';
-          var vd = this.nextElementSibling;
-          if (vd && vd.classList.contains('val')) vd.innerText = val + '%';
-        });
-      });
-
-      document.getElementById('lock-container-btn').addEventListener('click', function() {
-        if (!currentElement) return;
-        var target = document.getElementById(currentElement);
-        if (!target) return;
-        if (isLocked(currentElement)) {
-          removeLock(currentElement);
-          target.classList.remove('elem-locked');
-        } else {
-          saveLock(currentElement, target);
-          target.classList.add('elem-locked');
-        }
-        var display = document.getElementById('active-target');
-        if (display) display.innerText = currentElement + (isLocked(currentElement) ? ' LOCKED' : '');
-        updateLockButton();
-        populateElements();
-      });
-
-      document.getElementById('export-btn').addEventListener('click', function() {
-        var layers = ['space-1', 'space-2', 'space-3', 'space-4'];
-        var saved = getLockedData();
-        var output = '=== EXPORTED POSITIONS ===\n';
-        layers.forEach(function(lid) {
-          var layer = document.getElementById(lid);
-          if (!layer) return;
-          output += '\n[' + lid + ']\n';
-          layer.querySelectorAll('.banner-content').forEach(function(el) {
-            var locked = isLocked(el.id) ? 'LOCKED' : 'unlocked';
-            var pos = saved[el.id] || { top: el.style.top||'', left: el.style.left||'', maxWidth: el.style.maxWidth||'', opacity: el.style.opacity||'' };
-            output += '  ' + el.id + ': top=' + pos.top + ' left=' + pos.left + ' max-width=' + pos.maxWidth + ' opacity=' + pos.opacity + ' [' + locked + ']\n';
-          });
-        });
-        console.log(output);
-        var display = document.getElementById('active-target');
-        if (display) display.innerText = 'Positions in console (F12)';
-      });
-
-      document.addEventListener('click', function(e) {
-        var target = e.target.closest('.banner-content');
-        if (!target) return;
-        var layer = target.closest('.banner-space');
-        if (!layer) return;
-        var layerId = layer.id;
-        var elementId = target.id;
-        document.getElementById('layer-select').value = layerId;
-        populateElements();
-        document.getElementById('element-select').value = elementId;
-        currentLayer = layerId;
-        currentElement = elementId;
-        var display = document.getElementById('active-target');
-        if (display) display.innerText = elementId + (isLocked(elementId) ? ' LOCKED' : '');
-        updateSliders(target);
-        updateLockButton();
-      });
-
-      // Re-apply locked positions after Astro hot-reload
-      setTimeout(loadLockedPositions, 500);
-      populateElements();
-    })();
-
-    // Initialize Calibration Grid
-    (function() {
-      const grid = document.getElementById('calibration-grid');
-      const toggle = document.getElementById('toggle-grid');
-      const valDisplay = document.getElementById('grid-status');
-
-      if (grid && toggle) {
-        toggle.addEventListener('change', function() {
-          grid.style.display = this.checked ? 'grid' : 'none';
-          if (valDisplay) valDisplay.innerText = this.checked ? 'ON' : 'OFF';
-        });
-
-        // Create Grid Lines
-        for (let i = 1; i < 10; i++) {
-          const vLine = document.createElement('div');
-          vLine.className = 'grid-line-v';
-          vLine.style.left = (i * 10) + '%';
-          grid.appendChild(vLine);
-
-          const hLine = document.createElement('div');
-          hLine.className = 'grid-line-h';
-          hLine.style.top = (i * 10) + '%';
-          grid.appendChild(hLine);
-
-          const vLabel = document.createElement('div');
-          vLabel.className = 'grid-label';
-          vLabel.innerText = (i * 10) + '%';
-          vLabel.style.left = (i * 10) + '%';
-          vLabel.style.top = '5px';
-          grid.appendChild(vLabel);
-
-          const hLabel = document.createElement('div');
-          hLabel.className = 'grid-label';
-          hLabel.innerText = (i * 10) + '%';
-          hLabel.style.top = (i * 10) + '%';
-          hLabel.style.left = '5px';
-          grid.appendChild(hLabel);
-        }
-      }
-    })();
-  </script>
+  <!-- 5 · Get involved -->
+  <section class="join" id="mitmachen">
+    <div class="wrap">
+      <p class="kicker kicker-center">{h.joinKicker}</p>
+      <h2 class="center">{h.joinTitle}</h2>
+      <p class="section-lede center">{h.joinText}</p>
+      <div class="join-grid">
+        {joinCards.map(card => (
+          <article class="join-card">
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+            <a class="card-link" href={`/${lang}/get-involved`}>{card.cta} →</a>
+          </article>
+        ))}
+      </div>
+      <div class="center cta-row">
+        <a class="btn" href={`/${lang}/contact`}>{h.joinCta} →</a>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  :global(.wrap) {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .wrap-narrow {
+    max-width: 780px;
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .cta-row {
+    margin-top: 2.5rem;
+  }
+
+  .kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9fc4a4;
+    margin-bottom: 1rem;
+  }
+
+  .kicker-center {
+    text-align: center;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-head);
+    color: #eef4ec;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 2.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-lede {
+    color: #a9bfa9;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 720px;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-lede.center {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    background: #4a7c4e;
+    color: #f2f7f0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 0.85rem 1.8rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background var(--transition), transform var(--transition);
+  }
+
+  .btn:hover {
+    background: #5f9463;
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid #2d5a3d;
+    color: #cfe0d0;
+  }
+
+  .btn-ghost:hover {
+    background: rgba(45, 90, 61, 0.25);
+    color: #eef4ec;
+  }
+
+  /* 1 · Hero */
+  .hero {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(74, 124, 78, 0.22) 0%, transparent 60%),
+      linear-gradient(180deg, #0e2315 0%, #0a1a0f 100%);
+    padding: 6.5rem 0 5.5rem;
+    text-align: center;
+  }
+
+  .hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero h1 {
+    font-size: 2.7rem;
+    max-width: 860px;
+    margin-bottom: 1.4rem;
+  }
+
+  .lede {
+    color: #b8c9b4;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    max-width: 640px;
+    margin-bottom: 2.2rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .trust {
+    font-size: 0.85rem;
+    color: #7d9484;
+    letter-spacing: 0.02em;
+  }
+
+  /* 2 · Services */
+  .services {
+    background: #0f2418;
+    padding: 5rem 0;
+    border-top: 1px solid #1a3a24;
+    border-bottom: 1px solid #1a3a24;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-card {
+    background: #12281b;
+    border: 1px solid #1f3d2a;
+    border-radius: 12px;
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--transition), transform var(--transition);
+  }
+
+  .service-card:hover {
+    border-color: #4a7c4e;
+    transform: translateY(-3px);
+  }
+
+  .service-icon {
+    font-size: 1.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .service-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .service-card p {
+    color: #a9bfa9;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    flex: 1;
+    margin-bottom: 1.3rem;
+  }
+
+  .service-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  .price {
+    font-weight: 700;
+    color: #9fc4a4;
+    font-size: 0.95rem;
+    border: 1px solid #2d5a3d;
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    white-space: nowrap;
+  }
+
+  .card-link {
+    color: #cfe0d0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .card-link:hover {
+    color: #eef4ec;
+    text-decoration: underline;
+  }
+
+  .service-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: #12281b;
+    border: 1px solid #1f3d2a;
+    border-radius: 12px;
+    padding: 1.6rem 1.8rem;
+  }
+
+  .service-bar p {
+    color: #a9bfa9;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    max-width: 640px;
+  }
+
+  /* 3 · Mission */
+  .mission {
+    padding: 5rem 0;
+  }
+
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .pillar-card {
+    background: #0f2418;
+    border: 1px solid #1a3a24;
+    border-left: 3px solid #4a7c4e;
+    border-radius: 10px;
+    padding: 1.6rem 1.8rem;
+  }
+
+  .pillar-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .pillar-card p {
+    color: #a9bfa9;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  /* 4 · Funding */
+  .fund {
+    background: linear-gradient(180deg, #0e2315 0%, #0a1a0f 100%);
+    padding: 5rem 0;
+    border-top: 1px solid #1a3a24;
+  }
+
+  .fund-text {
+    color: #b8c9b4;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 0.5rem;
+  }
+
+  /* 5 · Join */
+  .join {
+    background: #0f2418;
+    padding: 5rem 0 5.5rem;
+    border-top: 1px solid #1a3a24;
+  }
+
+  .join-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .join-card {
+    background: #12281b;
+    border: 1px solid #1f3d2a;
+    border-radius: 12px;
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .join-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .join-card p {
+    color: #a9bfa9;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    flex: 1;
+    margin-bottom: 1.2rem;
+  }
+
+  .join-card .card-link {
+    align-self: flex-start;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      padding: 4.5rem 0 4rem;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+    }
+
+    .lede {
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      font-size: 1.7rem;
+    }
+
+    .service-grid,
+    .join-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .wrap {
+      padding: 0 1.25rem;
+    }
+
+    .services,
+    .mission,
+    .fund,
+    .join {
+      padding: 3.5rem 0;
+    }
+
+    .hero h1 {
+      font-size: 1.7rem;
+    }
+
+    .service-grid,
+    .pillar-grid,
+    .join-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .service-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

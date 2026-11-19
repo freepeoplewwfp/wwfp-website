@@ -4,30 +4,29 @@ import { languages } from '../i18n/config.js';
 const { lang, t } = Astro.props;
 
 const navItems = [
-  { key: 'home', href: `${lang}` },
-  { key: 'souk', href: `${lang}/shop` },
-  { key: 'services', href: `${lang}/services` },
-  { key: 'events', href: `${lang}/events` },
-  { key: 'freedom', href: `${lang}#space-1` },
-  { key: 'codeOfConduct', href: `${lang}/code-of-conduct` },
-  { key: 'privacy', href: `${lang}/privacy` },
-  { key: 'contact', href: `${lang}/contact` },
+  { key: 'home', href: `${lang}`, fb: 'Start' },
+  { key: 'services', href: `${lang}/services`, fb: 'Leistungen' },
+  { key: 'whatWeDo', href: `${lang}/what-we-do`, fb: 'Was wir tun' },
+  { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Mitmachen' },
+  { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
+  { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
 
-// Donate dropdown options
+const label = (key, fb) => (t.nav && t.nav[key]) || fb;
+
 const donateOptions = {
   popular: [
-    { key: 'donateOnce', label: t.nav.donateOnce || 'Spende machen' },
-    { key: 'donateInName', label: t.nav.donateInName || 'In jemandes Namen spenden' },
-    { key: 'donateMonthly', label: t.nav.donateMonthly || 'Monatlicher Beitrag' },
-    { key: 'becomeMember', label: t.nav.becomeMember || 'Mitglied werden' },
-    { key: 'becomePartner', label: t.nav.becomePartner || 'Partner werden' },
+    { key: 'donateOnce', label: label('donateOnce', 'Spende machen') },
+    { key: 'donateInName', label: label('donateInName', 'In jemandes Namen spenden') },
+    { key: 'donateMonthly', label: label('donateMonthly', 'Monatlicher Beitrag') },
+    { key: 'becomeMember', label: label('becomeMember', 'Mitglied werden') },
+    { key: 'becomePartner', label: label('becomePartner', 'Partner werden') },
   ],
   more: [
-    { key: 'donateGift', label: t.nav.donateGift || 'Spenden statt Geschenke' },
-    { key: 'legacy', label: t.nav.legacy || 'Vermächtnis / Testament' },
-    { key: 'goodsDonation', label: t.nav.goodsDonation || 'Sachspenden' },
-    { key: 'corporatePartner', label: t.nav.corporatePartner || 'Unternehmens-Partnerschaft' },
+    { key: 'donateGift', label: label('donateGift', 'Spenden statt Geschenke') },
+    { key: 'legacy', label: label('legacy', 'Vermächtnis / Testament') },
+    { key: 'goodsDonation', label: label('goodsDonation', 'Sachspenden') },
+    { key: 'corporatePartner', label: label('corporatePartner', 'Unternehmens-Partnerschaft') },
   ],
 };
 ---
@@ -47,27 +46,27 @@ const donateOptions = {
 
     <nav class="site-nav" id="siteNav">
       {navItems.map(item => (
-        <a href={`/${item.href}`} class="nav-link">{t.nav[item.key] || item.key}</a>
+        <a href={`/${item.href}`} class="nav-link">{label(item.key, item.fb)}</a>
       ))}
 
       <div class="nav-actions">
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
-          🎁 <span>{t.nav.gifts || 'Gifts'}</span>
+          🎁 <span>{label('gifts', 'Gifts')}</span>
         </a>
 
         <div class="donate-dropdown">
           <button class="nav-btn nav-btn-donate" id="donateBtn">
-            💙 <span>{t.nav.donate || 'Donate'}</span> ▾
+            💙 <span>{label('donate', 'Unterstützen')}</span> ▾
           </button>
           <div class="donate-menu" id="donateMenu">
             <div class="donate-section">
-              <div class="donate-section-title">{t.nav.donatePopular || 'Beliebte Wege zu helfen'}</div>
+              <div class="donate-section-title">{label('donatePopular', 'Beliebte Wege zu helfen')}</div>
               {donateOptions.popular.map(opt => (
                 <a href={`/${lang}/support#${opt.key}`} class="donate-link">{opt.label}</a>
               ))}
             </div>
             <div class="donate-section">
-              <div class="donate-section-title">{t.nav.donateMore || 'Weitere Möglichkeiten'}</div>
+              <div class="donate-section-title">{label('donateMore', 'Weitere Möglichkeiten')}</div>
               {donateOptions.more.map(opt => (
                 <a href={`/${lang}/support#${opt.key}`} class="donate-link">{opt.label}</a>
               ))}
@@ -110,9 +109,9 @@ const donateOptions = {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--color-paper);
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 1px 4px rgba(45, 32, 19, 0.06);
+  background: rgba(10, 26, 15, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #1a3a24;
 }
 
 .header-inner {
@@ -123,7 +122,8 @@ const donateOptions = {
   position: relative;
   min-height: 64px;
   width: 100%;
-  max-width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 /* Logo — far left */
@@ -137,15 +137,15 @@ const donateOptions = {
 }
 
 .logo-img {
-  height: 44px;
+  height: 40px;
   width: auto;
 }
 
 .logo-text {
   font-family: var(--font-head);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-weight: bold;
-  color: #8ba888;
+  color: #9fc4a4;
 }
 
 /* Desktop nav — right side, next to actions */
@@ -159,19 +159,18 @@ const donateOptions = {
 
 .nav-link {
   font-size: 0.9rem;
-  color: var(--color-text);
+  color: #c8d8c0;
   text-decoration: none;
   transition: color var(--transition);
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  color: var(--color-forest);
+  color: #eef4ec;
 }
 
 /* Desktop language switcher — right side */
 .lang-switcher {
-  position: relative;
   position: relative;
 }
 
@@ -199,22 +198,23 @@ const donateOptions = {
 }
 
 .nav-btn-gifts {
-  background: #1a3a2a;
+  background: transparent;
+  border: 1px solid #1f3d2a;
   color: #c8d8c0;
 }
 
 .nav-btn-gifts:hover {
-  background: #2a5a3a;
-  color: #fff;
+  border-color: #4a7c4e;
+  color: #eef4ec;
 }
 
 .nav-btn-donate {
-  background: #2d6a4f;
-  color: #fff;
+  background: #4a7c4e;
+  color: #f2f7f0;
 }
 
 .nav-btn-donate:hover {
-  background: #408060;
+  background: #5f9463;
 }
 
 /* Donate dropdown */
@@ -227,8 +227,8 @@ const donateOptions = {
   position: absolute;
   top: 100%;
   right: 0;
-  background: var(--color-paper);
-  border: 1px solid var(--color-border);
+  background: #0f2418;
+  border: 1px solid #1f3d2a;
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   min-width: 280px;
@@ -246,13 +246,13 @@ const donateOptions = {
 }
 
 .donate-section:not(:last-child) {
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid #1a3a24;
 }
 
 .donate-section-title {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--color-text-muted, #888);
+  color: #7d9484;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.4rem 1.2rem;
@@ -262,14 +262,14 @@ const donateOptions = {
   display: block;
   padding: 0.5rem 1.2rem;
   font-size: 0.85rem;
-  color: var(--color-text);
+  color: #c8d8c0;
   text-decoration: none;
   transition: background var(--transition);
 }
 
 .donate-link:hover {
-  background: var(--color-bg-alt, #f5f5f0);
-  color: var(--color-forest);
+  background: #12281b;
+  color: #eef4ec;
 }
 
 .lang-switcher-mobile {
@@ -278,12 +278,12 @@ const donateOptions = {
 
 .lang-btn {
   background: none;
-  border: 1px solid var(--color-border);
+  border: 1px solid #1f3d2a;
   border-radius: var(--radius);
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: var(--color-text);
+  color: #c8d8c0;
 }
 
 .lang-dropdown {
@@ -291,8 +291,8 @@ const donateOptions = {
   position: absolute;
   top: 100%;
   right: 0;
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
+  background: #0f2418;
+  border: 1px solid #1f3d2a;
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   min-width: 160px;
@@ -308,17 +308,17 @@ const donateOptions = {
 .lang-option {
   padding: 0.5rem 1rem;
   font-size: 0.85rem;
-  color: var(--color-text);
+  color: #c8d8c0;
   text-decoration: none;
 }
 
 .lang-option:hover {
-  background: var(--color-bg-alt);
+  background: #12281b;
 }
 
 .lang-option.active {
   font-weight: 600;
-  color: var(--color-forest);
+  color: #9fc4a4;
 }
 
 /* Hamburger — hidden on desktop */
@@ -335,40 +335,43 @@ const donateOptions = {
 .nav-toggle span {
   width: 24px;
   height: 2px;
-  background: #c8d8c0;
+  background: #9fc4a4;
   border-radius: 2px;
 }
 
 @media (max-width: 900px) {
   .header-inner {
-    padding: 0.8rem var(--space-md);
-    min-height: 72px;
+    padding: 0.8rem 1.25rem;
+    min-height: 64px;
   }
 
-  /* Hamburger — left side, clearly separated from logo */
+  /* Hamburger — left side */
   .nav-toggle {
     display: flex;
     position: absolute;
-    left: var(--space-sm);
+    left: 0.9rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 101;
   }
 
-  /* Logo — right of hamburger, not overlapping */
+  /* Logo — right of hamburger */
   .logo {
     position: absolute;
-    left: 75px;
+    left: 58px;
     top: 50%;
     transform: translateY(-50%);
   }
 
-  /* Mobile language switcher — right side, compact */
-  .lang-switcher { display: none; }
+  /* Mobile language switcher — right side */
+  .lang-switcher {
+    display: none;
+  }
+
   .lang-switcher-mobile {
     display: block;
     position: absolute;
-    right: var(--space-sm);
+    right: 0.9rem;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -380,12 +383,14 @@ const donateOptions = {
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--color-paper);
+    background: #0a1a0f;
     flex-direction: column;
     align-items: flex-start;
-    padding: 1rem var(--space-md);
-    border-bottom: 1px solid var(--color-border);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #1a3a24;
     box-shadow: var(--shadow);
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
   }
 
   .site-nav.open {
@@ -393,13 +398,14 @@ const donateOptions = {
   }
 
   .site-nav .nav-link {
-    padding: 0.5rem 0;
+    padding: 0.55rem 0;
     font-size: 1rem;
+    width: 100%;
   }
 
   .nav-actions {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 0.5rem;
     padding: 0.5rem 0;
     width: 100%;
@@ -452,22 +458,5 @@ const donateOptions = {
   document.getElementById('donateBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     document.getElementById('donateMenu')?.classList.toggle('open');
-  });
-
-  // Toggle hidden sections (Souk sections if needed)
-  document.querySelectorAll('[data-toggle]').forEach(el => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      const key = el.getAttribute('data-toggle');
-      const section = document.getElementById(key);
-      if (section) {
-        const isHidden = !section.classList.contains('section--visible');
-        document.querySelectorAll('.section--hidden').forEach(s => s.classList.remove('section--visible'));
-        if (isHidden) {
-          section.classList.add('section--visible');
-          section.scrollIntoView({ behavior: 'smooth' });
-        }
-      }
-    });
   });
 </script>

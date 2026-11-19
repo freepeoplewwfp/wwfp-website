@@ -18,6 +18,7 @@ const year = new Date().getFullYear();
         <ul style="margin-top: 1.8rem;">
           <li><a href={`/${lang}/get-involved`}>{t.getInvolved.passiveTitle.replace('Become a ', '')}</a></li>
           <li><a href={`/${lang}/get-involved`}>{t.getInvolved.activeTitle.replace('Become an ', '')}</a></li>
+          <li><a href={`/${lang}/what-we-do`}>{t.nav.whatWeDo || 'Was wir tun'}</a></li>
           <li><a href={`/${lang}/support`}>{t.nav.support}</a></li>
         </ul>
       </div>
@@ -35,8 +36,9 @@ const year = new Date().getFullYear();
 
       <div class="footer-col">
         <ul style="margin-top: 1.8rem;">
+          <li><a href={`/${lang}/services`}>{t.nav.services || 'Leistungen'}</a></li>
           <li><a href={`/${lang}/code-of-conduct`}>{t.codeOfConduct.title}</a></li>
-          <li><a href={`/${lang}/values`}>{t.nav.values}</a></li>
+          <li><a href={`/${lang}/values`}>{t.values && t.values.title ? t.values.title : 'Werte'}</a></li>
         </ul>
       </div>
     </div>
