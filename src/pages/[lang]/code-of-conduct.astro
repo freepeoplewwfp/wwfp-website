@@ -16,12 +16,14 @@ const t = getTranslations(lang);
 
 <Base lang={lang} t={t}>
   <section class="page-hero">
-    <div class="page-hero-bg"></div>
-    <div class="page-hero-overlay"></div>
+    <div class="wrap">
+      <h1>{t.codeOfConduct.title}</h1>
+      <p class="page-hero-text">{t.codeOfConduct.intro}</p>
+    </div>
   </section>
 
   <section class="section">
-    <div class="container">
+    <div class="wrap">
       <div class="coc-sections">
         {t.codeOfConduct.sections.map((section, i) => (
           <details class="coc-section" open={i < 3}>
@@ -41,63 +43,111 @@ const t = getTranslations(lang);
 </Base>
 
 <style>
-.page-hero { position: relative; padding: var(--space-xl) var(--space-md); overflow: hidden; background: #0d1f15; display: flex; align-items: center; justify-content: center; text-align: center; }
-.page-hero-bg { position: absolute; inset: 0; background-image: url("/images/Firewall.jpg"); background-size: cover; background-position: center; opacity: 0.5; z-index: 0; }
-.page-hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); z-index: 1; }
-.page-hero-content { display: none; }
-.page-hero-text { color: #90ee90; font-size: 1.15rem; max-width: 700px; margin: 0 auto; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
 
-.coc-sections {
-  max-width: 800px;
-  margin: 0 auto;
-}
+  h1, h2, h3 { color: var(--ink); }
 
-.coc-section {
-  border-bottom: 1px solid var(--color-border);
-}
+  .page-hero {
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
 
-.coc-summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 0;
-  cursor: pointer;
-  list-style: none;
-  font-size: 1.1rem;
-  color: var(--color-forest-deep);
-}
+  .page-hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-.coc-summary::-webkit-details-marker { display: none; }
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
 
-.coc-number {
-  background: var(--color-forest);
-  color: var(--color-cream);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  font-weight: bold;
-}
+  .page-hero-text {
+    color: var(--ink-soft);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 680px;
+  }
 
-.coc-title {
-  font-family: var(--font-head);
-  flex: 1;
-}
+  .section {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+  }
 
-.coc-chevron {
-  transition: transform var(--transition);
-  color: var(--color-text-muted);
-}
+  .coc-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
 
-details[open] .coc-chevron {
-  transform: rotate(180deg);
-}
+  .coc-section {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.4rem;
+    box-shadow: var(--shadow);
+    transition: border-color var(--transition);
+  }
 
-.coc-content {
-  padding: 0 0 var(--space-sm) 48px;
-  color: var(--color-text-light);
-}
+  .coc-section[open] {
+    border-color: var(--lime-deep);
+  }
+
+  .coc-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    cursor: pointer;
+    list-style: none;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+
+  .coc-summary::-webkit-details-marker { display: none; }
+
+  .coc-number {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+
+  .coc-section[open] .coc-number {
+    background: var(--lime-deep);
+    color: var(--ink);
+  }
+
+  .coc-title {
+    font-family: var(--font-head);
+    flex: 1;
+  }
+
+  .coc-chevron {
+    transition: transform var(--transition);
+    color: var(--ink-faint);
+  }
+
+  details[open] .coc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .coc-content {
+    padding: 0.9rem 0 0.3rem 48px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
 </style>
