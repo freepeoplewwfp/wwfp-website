@@ -13,15 +13,29 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 
+// Goodies-Sortiment (Vistaprint, 2026-11-27).
+// Modell: Bestellung auf Anfrage — wir kaufen NICHT in Vorkasse ein,
+// sondern bestellen den Artikel, sobald die Spende eingeht und der
+// Spender ihn ausgewählt hat. Preise sind Vorläufige, mit Chris zu finalisieren.
 const gifts = [
   { featured: true, emoji: '🥃', badge: 'Limited Edition', title: 'Woascht Wohl Gift Box', desc: 'Premium handcrafted spirits from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and spirits.', price: '€150' },
-  { img: '/images/gifts/hoodie.png', alt: 'WWFP Hoodie', title: 'WWFP Hoodie', desc: 'B&C Unisex Hoodie — best quality, khaki with WWFP logo. Available in multiple sizes. Warm, comfortable, meaningful.', price: '€90' },
-  { img: '/images/gifts/tshirt.png', alt: 'WWFP T-Shirt', title: 'WWFP T-Shirt', desc: 'Fruit of the Loom® Basic T-Shirt in Unisex — royal blue with WWFP design. Available in multiple sizes.', price: '€45' },
+  { img: '/images/gifts/tshirt.webp', alt: 'WWFP T-Shirt', title: 'WWFP T-Shirt', desc: 'Fruit of the Loom® Basic T-Shirt in Unisex — with WWFP design. Available in multiple sizes.', price: '€45' },
   { img: '/images/gifts/kids-tshirt.png', alt: 'WWFP Kids T-Shirt', title: 'WWFP Kids T-Shirt', desc: 'Roly® Beagle T-Shirt for kids — comfortable and fun with WWFP design. For the youngest members of the movement.', price: '€35' },
-  { img: '/images/gifts/rucksack.png', alt: 'WWFP Rucksack', title: 'WWFP Rucksack', desc: 'Rucksack Daily by Tranzip — 15.6" laptop compartment, navy blue with WWFP patch. Perfect for hiking, travel, or everyday use.', price: '€60' },
-  { img: '/images/gifts/thermobecher.png', alt: 'WWFP Thermobecher', title: 'WWFP Thermobecher', desc: 'Urban Thermobecher 350ml — black with WWFP logo. Keeps your drink hot for hours. Perfect for mountain trips.', price: '€30' },
-  { img: '/images/gifts/wasserflasche.png', alt: 'WWFP Water Bottle', title: 'WWFP Water Bottle', desc: 'Oregon stainless steel water bottle with carabiner — 400ml, black with WWFP logo. Durable, eco-friendly, perfect for outdoor adventures.', price: '€35' },
-  { img: '/images/gifts/tragetasche.png', alt: 'WWFP Cotton Bag', title: 'WWFP Cotton Bag', desc: 'Large VistaPrint® cotton tote bag — 38 x 47 cm, two-tone black with WWFP design. Sustainable alternative to plastic bags.', price: '€25' },
+  { img: '/images/gifts/langarmshirt.webp', alt: 'WWFP Longsleeve', title: 'WWFP Longsleeve', desc: 'Fruit of the Loom® Basic Longsleeve — with WWFP design. Warm for the colder season, available in multiple sizes.', price: '€55' },
+  { img: '/images/gifts/baseball-shirt.webp', alt: 'WWFP Baseball Shirt', title: 'WWFP Baseball Shirt', desc: 'Men\'s long-sleeve baseball shirt — with WWFP design. Casual, comfortable, statement-ready.', price: '€60' },
+  { img: '/images/gifts/kaffeetasse.webp', alt: 'WWFP Coffee Mug', title: 'WWFP Coffee Mug', desc: 'Two-tone green/white mug with Free People logo and WWFP quotes — the best companion for your morning coffee.', price: '€15' },
+  { img: '/images/gifts/erste-hilfe-set.webp', alt: 'WWFP First Aid Set', title: 'First Aid Set (17 pieces)', desc: '17-piece first aid set with alcohol swabs by Bullet — perfect for hiking, camping and outdoor days.', price: '€30' },
+  { img: '/images/gifts/trainingstasche.webp', alt: 'WWFP Sports Bag', title: 'WWFP Sports Bag', desc: 'Roomy, robust sports and travel bag — for training, the beach or the weekend away.', price: '€110' },
+  { img: '/images/gifts/wasserflasche.webp', alt: 'WWFP Water Bottle', title: 'WWFP Water Bottle', desc: 'Oregon stainless steel water bottle with carabiner — 400ml. Durable, eco-friendly, perfect for outdoor adventures.', price: '€35' },
+  { img: '/images/gifts/thermobecher.webp', alt: 'WWFP Thermobecher', title: 'WWFP Thermobecher', desc: 'Urban Thermobecher 350ml — with WWFP design. Keeps your drink hot for hours. Perfect for mountain trips.', price: '€30' },
+  { img: '/images/gifts/tragetasche.webp', alt: 'WWFP Cotton Bag', title: 'WWFP Cotton Bag', desc: 'Large cotton tote bag — 38 x 47 cm, with WWFP design. Sustainable alternative to plastic bags.', price: '€25' },
+  { img: '/images/gifts/regenschirm.webp', alt: 'WWFP Umbrella', title: 'WWFP Umbrella', desc: 'Marksman Arch umbrella — protection from the rain, with WWFP design.', price: '€55' },
+  { img: '/images/gifts/mikrofleece-jacke.webp', alt: 'WWFP Fleece Jacket', title: 'WWFP Fleece Jacket', desc: 'Projob microfleece jacket — warm, light and comfortable, with WWFP design.', price: '€120' },
+  { img: '/images/gifts/kapuzenjacke.webp', alt: 'WWFP Hoodie', title: 'WWFP Hoodie', desc: 'Projob 2116 hoodie — with WWFP design. Warm, comfortable, meaningful.', price: '€130' },
+  { img: '/images/gifts/foto-schluesselanhaenger.webp', alt: 'WWFP Photo Keychain', title: 'Photo Keychain', desc: 'Your favorite WWFP moment on a keychain — a little piece of the movement, always with you.', price: '€20' },
+  { img: '/images/gifts/schluesselanhaenger.png', alt: 'WWFP Flashlight Keychain', title: 'Flashlight Keychain', desc: 'McQueen flashlight keychain — a small light with a big symbol.', price: '€8' },
+  { img: '/images/gifts/visitenkartenmagnete.webp', alt: 'WWFP Card Magnets', title: 'WWFP Card Magnets', desc: 'Business-card-size magnets — a tiny WWFP souvenir for your fridge or office.', price: '€5' },
+  { img: '/images/gifts/rucksack.webp', alt: 'WWFP Rucksack', soon: true, badge: 'Coming soon — min. 50 pcs', title: 'WWFP Rucksack', desc: 'Rucksack Daily by Tranzip — 15.6" laptop compartment, with WWFP patch. Minimum order of 50 pieces: as soon as donations make the order worthwhile, this pack becomes available.', price: '€70' },
 ];
 ---
 
@@ -30,8 +44,9 @@ const gifts = [
     <div class="wrap">
       <h1>🎁 Gifts that Give Back</h1>
       <p class="page-hero-text">
-        Every gift you buy supports WWFP's mission. 100% of proceeds go directly to our projects —
-        protecting nature, empowering communities, and building a sustainable future.
+        Every gift supports WWFP's mission. We order your article right after your
+        donation arrives — no warehouse, no pre-purchase. Choose what you like,
+        donate, and we'll have it made and shipped to you.
       </p>
     </div>
   </section>
@@ -40,7 +55,7 @@ const gifts = [
     <div class="wrap">
       <div class="gifts-grid">
         {gifts.map(g => (
-          <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''}`}>
+          <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''}`}>
             {g.badge && <div class="gift-badge">{g.badge}</div>}
             <div class="gift-img">
               {g.img ? <img src={g.img} alt={g.alt} /> : <span>{g.emoji}</span>}
@@ -48,7 +63,9 @@ const gifts = [
             <h2>{g.title}</h2>
             <p class="gift-desc">{g.desc}</p>
             <div class="gift-price">{g.price}</div>
-            <a href="#" class="gift-btn">Gift This →</a>
+            <a href={`/${lang}/support`} class="gift-btn">
+              {g.soon ? 'Notify Me →' : 'Gift This →'}
+            </a>
           </div>
         ))}
 
@@ -63,8 +80,10 @@ const gifts = [
 
       <div class="gifts-notice">
         <p>
-          💚 Every purchase is a donation. 100% of proceeds flow into WWFP's charitable projects —
-          no profit distribution to members.
+          💚 On-demand, for you: we buy nothing in advance. When your donation
+          arrives and you have chosen your article, we order it and ship it to
+          you — and the remainder flows 100% into WWFP's charitable projects,
+          with no profit distribution to members.
         </p>
       </div>
     </div>
@@ -154,6 +173,7 @@ const gifts = [
   .gift-card--soon {
     background: var(--paper);
     border-style: dashed;
+    position: relative;
   }
 
   .gift-img {
@@ -208,6 +228,10 @@ const gifts = [
 
   .gift-btn:hover {
     background: var(--pine);
+  }
+
+  .gift-card--soon .gift-btn {
+    background: var(--ink-faint);
   }
 
   .gifts-notice {
