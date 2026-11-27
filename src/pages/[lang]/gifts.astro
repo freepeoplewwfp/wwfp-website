@@ -23,7 +23,7 @@ const gifts = [
   { img: '/images/gifts/kids-tshirt.png', alt: 'WWFP Kids T-Shirt', title: 'WWFP Kids T-Shirt', desc: 'Roly® Beagle T-Shirt for kids — comfortable and fun with WWFP design. For the youngest members of the movement.', price: '€35' },
   { img: '/images/gifts/langarmshirt.webp', alt: 'WWFP Longsleeve', title: 'WWFP Longsleeve', desc: 'Fruit of the Loom® Basic Longsleeve — with WWFP design. Warm for the colder season, available in multiple sizes.', price: '€55' },
   { img: '/images/gifts/baseball-shirt.webp', alt: 'WWFP Baseball Shirt', title: 'WWFP Baseball Shirt', desc: 'Men\'s long-sleeve baseball shirt — with WWFP design. Casual, comfortable, statement-ready.', price: '€60' },
-  { img: '/images/gifts/kaffeetasse.webp', alt: 'WWFP Coffee Mug', title: 'WWFP Coffee Mug', desc: 'Two-tone green/white mug with Free People logo and WWFP quotes — the best companion for your morning coffee.', price: '€15' },
+  { img: '/images/gifts/kaffeetasse.webp', extras: ['/images/gifts/kaffeetasse-2.webp', '/images/gifts/kaffeetasse-3.webp'], alt: 'WWFP Coffee Mug', title: 'WWFP Coffee Mug', desc: 'Two-tone green/white mug with Free People logo and WWFP quotes — printed all around, the best companion for your morning coffee.', price: '€15' },
   { img: '/images/gifts/erste-hilfe-set.webp', alt: 'WWFP First Aid Set', title: 'First Aid Set (17 pieces)', desc: '17-piece first aid set with alcohol swabs by Bullet — perfect for hiking, camping and outdoor days.', price: '€30' },
   { img: '/images/gifts/trainingstasche.webp', alt: 'WWFP Sports Bag', title: 'WWFP Sports Bag', desc: 'Roomy, robust sports and travel bag — for training, the beach or the weekend away.', price: '€110' },
   { img: '/images/gifts/wasserflasche.webp', alt: 'WWFP Water Bottle', title: 'WWFP Water Bottle', desc: 'Oregon stainless steel water bottle with carabiner — 400ml. Durable, eco-friendly, perfect for outdoor adventures.', price: '€35' },
@@ -60,6 +60,11 @@ const gifts = [
             <div class="gift-img">
               {g.img ? <img src={g.img} alt={g.alt} /> : <span>{g.emoji}</span>}
             </div>
+            {g.extras && (
+              <div class="gift-img-thumbs">
+                {g.extras.map(e => <img src={e} alt={g.alt} />)}
+              </div>
+            )}
             <h2>{g.title}</h2>
             <p class="gift-desc">{g.desc}</p>
             <div class="gift-price">{g.price}</div>
@@ -193,6 +198,20 @@ const gifts = [
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  .gift-img-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .gift-img-thumbs img {
+    flex: 1;
+    height: 90px;
+    object-fit: contain;
+    background: var(--paper-alt);
+    border-radius: var(--radius);
   }
 
   .gift-card h2 {
