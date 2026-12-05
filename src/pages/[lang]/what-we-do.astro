@@ -14,10 +14,10 @@ const { lang } = Astro.props;
 const t = getTranslations(lang);
 
 const projects = [
-  { img: '/images/chaouen/chaouen-1.jpg', alt: 'Habitat in Chaouen, Marokko', title: t.whatWeDo.project1Title, text: t.whatWeDo.project1Text },
-  { img: '/images/wwfp-14.jpg', alt: 'Umwelteininsatz', title: t.whatWeDo.project2Title, text: t.whatWeDo.project2Text },
-  { img: '/images/wwfp-10.jpg', alt: 'Wissen teilen', title: t.whatWeDo.project3Title, text: t.whatWeDo.project3Text },
-  { img: '/images/wwfp-11.jpg', alt: 'Gemeinschaft im Einsatz', title: t.whatWeDo.project4Title, text: t.whatWeDo.project4Text },
+  { img: t.purpose.items.infra.img, alt: t.purpose.items.infra.title, title: t.purpose.items.infra.title, text: t.purpose.items.infra.text },
+  { img: t.purpose.items.energy.img, alt: t.purpose.items.energy.title, title: t.purpose.items.energy.title, text: t.purpose.items.energy.text },
+  { img: t.purpose.items.assist.img, alt: t.purpose.items.assist.title, title: t.purpose.items.assist.title, text: t.purpose.items.assist.text },
+  { img: t.purpose.items.autark.img, alt: t.purpose.items.autark.title, title: t.purpose.items.autark.title, text: t.purpose.items.autark.text },
 ];
 
 const gallery = ['/images/wwfp-12.jpg', '/images/wwfp-13.jpg', '/images/wwfp-16.jpg', '/images/wwfp-18.jpg', '/images/wwfp-19.jpg'];
@@ -26,8 +26,9 @@ const gallery = ['/images/wwfp-12.jpg', '/images/wwfp-13.jpg', '/images/wwfp-16.
 <Base lang={lang} t={t}>
   <section class="page-hero">
     <div class="wrap">
-      <h1>{t.whatWeDo.title}</h1>
-      <p class="page-hero-text">{t.whatWeDo.intro}</p>
+      <p class="kicker">{t.purpose.kicker}</p>
+      <h1>{t.purpose.title}</h1>
+      <p class="page-hero-text">{t.purpose.intro}</p>
     </div>
   </section>
 

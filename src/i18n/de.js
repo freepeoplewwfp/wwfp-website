@@ -1,4 +1,32 @@
 export const de = {
+  purpose: {
+    kicker: 'Unser gemeinnütziger Zweck',
+    title: 'Vier konkrete Wege, die Welt besser zu machen',
+    intro: 'Keine Slogans, sondern gelebte Arbeit. Das ist, wofür WWFP als gemeinnütziger Verein existiert – finanziert zu hundert Prozent durch unsere eigenen Leistungen, unsere Shops und private Spenden. Ohne Geld von Regierungen, Firmen oder politischen Parteien.',
+    cta: 'Unsere Arbeit im Detail',
+    items: {
+      infra: {
+        img: '/images/wwfp-purpose-infra.jpg',
+        title: 'Infrastruktur für Minderbemittelte',
+        text: 'Wasser, Energie, Unterkünfte: Wir bauen und betreiben konkrete Infrastruktur dort, wo die Menschen am wenigsten haben – vom Hostel im 50/50-Modell in Chaouen, Marokko, bis zu Gemeinschaftsprojekten weltweit.',
+      },
+      energy: {
+        img: '/images/wwfp-purpose-energy.jpg',
+        title: 'Forschung neuer Energiegewinnung',
+        text: 'Unser eigenes Labor: Wir entwickeln und testen alternative Energiegewinnung – ein 10-kW-Dual-Fuel-Aggregat mit Elektrolyse-Gas und ein 4-Rad-Fahrzeug mit Gasantrieb, das wir selbst gebaut haben.',
+      },
+      assist: {
+        img: '/images/wwfp-purpose-assist.jpg',
+        title: 'Assistenz für Menschen mit Behinderung',
+        text: 'Smart-Glasses mit Kamera und lokaler KI, die Sehbehinderten ihre Umgebung beschreiben, und GrapheneOS-Telefone für echte Privatsphäre: Wir entwickeln Technik gemeinsam mit Menschen mit Behinderung – nicht nur für sie.',
+      },
+      autark: {
+        img: '/images/wwfp-purpose-autark.jpg',
+        title: 'Autarke Lebensräume',
+        text: 'Gemeinschaften, die sich selbst tragen: erneuerbare Energie, gemeinsames Bauen, eigene Nahrung. Orte, an denen Menschen unabhängig von Märkten und Subventionen leben.',
+      },
+    },
+  },
   meta: {
     title: 'WWFP — Woascht Wohl & Free People Organization',
     description: 'Habitat-Rechte und Umweltschutz. Land und sauberes Wasser für jeden Menschen, der auf diesem Planeten geboren wird.',
@@ -32,7 +60,7 @@ export const de = {
     getInvolved: 'Mitmachen',
   },
   home: {
-    heroTitle: 'Land und sauberes Wasser für jeden Menschen, der auf diesem Planeten geboren wird.',
+    heroTitle: 'Wir bauen, was Menschen brauchen — Wasser, Energie, Bildung, ein eigenes Leben.',
     heroSubtitle: 'Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.',
     heroCta: 'Werde Teil der Bewegung',
     heroCtaSecondary: 'Unterstütze unsere Arbeit',

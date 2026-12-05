@@ -1,4 +1,32 @@
 export const pl = {
+  purpose: {
+    kicker: 'Our charitable purpose',
+    title: 'Four concrete ways to make the world better',
+    intro: 'Not slogans, but lived work. This is what WWFP exists as a non-profit organization for – funded one hundred percent through our own services, our shops and private donations. No money from governments, companies or political parties.',
+    cta: 'Our work in detail',
+    items: {
+      infra: {
+        img: '/images/wwfp-purpose-infra.jpg',
+        title: 'Infrastructure for the underserved',
+        text: 'Water, energy, shelter: We build and operate concrete infrastructure where people have the least – from the hostel on a 50/50 model in Chaouen, Morocco, to community projects worldwide.',
+      },
+      energy: {
+        img: '/images/wwfp-purpose-energy.jpg',
+        title: 'Research into new energy production',
+        text: 'Our own laboratory: We develop and test alternative energy production – a 10 kW dual-fuel unit running on electrolysis gas and a four-wheel vehicle with gas drive that we built ourselves.',
+      },
+      assist: {
+        img: '/images/wwfp-purpose-assist.jpg',
+        title: 'Assistive technology for people with disabilities',
+        text: 'Smart glasses with camera and local AI that describe the surroundings to visually impaired people, and GrapheneOS phones for real privacy: We develop technology together with people with disabilities – not just for them.',
+      },
+      autark: {
+        img: '/images/wwfp-purpose-autark.jpg',
+        title: 'Self-sufficient living communities',
+        text: 'Communities that support themselves: renewable energy, building together, growing our own food. Places where people live independently of markets and subsidies.',
+      },
+    },
+  },
   meta: {
     title: 'WWFP — Woascht Wohl & Free People Organization',
     description: 'Prawo do siedliska i ochrona środowiska. Ziemia i czysta woda dla każdej osoby urodzonej na tej planecie.',
@@ -99,7 +127,7 @@ export const pl = {
     privacy: 'Privacy',
   },
   home: {
-    heroTitle: 'Ziemia i czysta woda dla każdej osoby urodzonej na tej planecie.',
+    heroTitle: 'We build what people need — water, energy, education, a life of their own.',
     heroSubtitle: 'Wszyscy jesteśmy wolnymi ludźmi. Nie ma problemów, są tylko rozwiązania.',
     heroCta: 'Dołącz do ruchu',
     heroCtaSecondary: 'Wesprzyj naszą pracę',

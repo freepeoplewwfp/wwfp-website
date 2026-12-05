@@ -23,11 +23,11 @@ const services = [
   { icon: '🖥️', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
 ];
 
-const pillars = [
-  { title: t.home.pillar1Title, text: t.home.pillar1Text },
-  { title: t.home.pillar2Title, text: t.home.pillar2Text },
-  { title: t.home.pillar3Title, text: t.home.pillar3Text },
-  { title: t.home.pillar4Title, text: t.home.pillar4Text },
+const purposes = [
+  t.purpose.items.infra,
+  t.purpose.items.energy,
+  t.purpose.items.assist,
+  t.purpose.items.autark,
 ];
 
 const joinCards = [
@@ -72,23 +72,27 @@ const facts = [
     </div>
   </section>
 
-  <!-- 3 · Mission -->
-  <section class="mission">
+  <!-- 3 · Purpose — vier konkrete Arbeitsfelder -->
+  <section class="purpose">
     <div class="wrap">
-      <p class="kicker">{h.missionKicker}</p>
-      <h2 class="mission-title">{t.home.pillarsTitle}</h2>
-      <p class="section-lede">{h.missionIntro}</p>
-      <div class="pillar-grid">
-        {pillars.map((p, i) => (
-          <article class="pillar-card">
-            <span class="pillar-num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
+      <p class="kicker">{t.purpose.kicker}</p>
+      <h2 class="purpose-title">{t.purpose.title}</h2>
+      <p class="section-lede">{t.purpose.intro}</p>
+      <div class="purpose-grid">
+        {purposes.map(p => (
+          <article class="purpose-card">
+            <div class="purpose-img">
+              <img src={p.img} alt={p.title} loading="lazy" />
+            </div>
+            <div class="purpose-body">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
           </article>
         ))}
       </div>
       <div class="cta-row">
-        <a class="btn btn--ghost-dark" href={`/${lang}/what-we-do`}>{h.missionMore} →</a>
+        <a class="btn btn--ghost-dark" href={`/${lang}/what-we-do`}>{t.purpose.cta} →</a>
       </div>
     </div>
   </section>
@@ -317,67 +321,63 @@ const facts = [
     margin-bottom: 0;
   }
 
-  /* 3 · Mission */
-  .mission {
+  /* 3 · Purpose */
+  .purpose {
     padding: 6rem 0;
   }
 
-  .mission-title {
+  .purpose-title {
     font-size: clamp(1.9rem, 3.8vw, 2.7rem);
     max-width: 700px;
     margin-bottom: 1.2rem;
   }
 
-  .pillar-grid {
+  .purpose-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.6rem;
+    gap: 1.8rem;
   }
 
-  .pillar-card {
-    position: relative;
+  .purpose-card {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 2.2rem 2rem 1.8rem;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     transition: transform var(--transition), box-shadow var(--transition);
   }
 
-  .pillar-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: var(--lime);
-  }
-
-  .pillar-card:hover {
+  .purpose-card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 
-  .pillar-num {
+  .purpose-img {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .purpose-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
-    font-family: var(--font-head);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--pine-2);
-    margin-bottom: 0.9rem;
   }
 
-  .pillar-card h3 {
-    font-size: 1.3rem;
-    margin-bottom: 0.7rem;
+  .purpose-body {
+    padding: 1.8rem 2rem 2rem;
   }
 
-  .pillar-card p {
+  .purpose-body h3 {
+    font-size: 1.35rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .purpose-body p {
     color: var(--ink-soft);
-    font-size: 0.97rem;
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.7;
     margin-bottom: 0;
   }
 
@@ -653,7 +653,7 @@ const facts = [
       gap: 1.8rem;
     }
 
-    .pillar-grid,
+    .purpose-grid,
     .join-grid,
     .service-grid {
       grid-template-columns: 1fr;
@@ -664,7 +664,7 @@ const facts = [
       align-items: flex-start;
     }
 
-    .mission,
+    .purpose,
     .services,
     .join {
       padding: 4rem 0;
