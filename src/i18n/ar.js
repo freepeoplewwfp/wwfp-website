@@ -1,32 +1,33 @@
 export const ar = {
-  purpose: {
-    kicker: 'Our charitable purpose',
-    title: 'Four concrete ways to make the world better',
-    intro: 'Not slogans, but lived work. This is what WWFP exists as a non-profit organization for – funded one hundred percent through our own services, our shops and private donations. No money from governments, companies or political parties.',
-    cta: 'Our work in detail',
+    purpose: {
+    kicker: 'هدفنا الخيري',
+    title: 'أربعة مسارات عملية لجعل العالم أفضل',
+    intro: 'ليست شعارات، بل عملٌ حيّ. لهذا توجد WWFP كمنظمة غير ربحية – مموّلة بالكامل من خدماتنا الخاصة ومعارضنا والتبرعات الخاصة. بلا أموال من الحكومات أو الشركات أو الأحزاب السياسية.',
+    cta: 'عملنا بالتفصيل',
     items: {
       infra: {
         img: '/images/wwfp-purpose-infra.jpg',
-        title: 'Infrastructure for the underserved',
-        text: 'Water, energy, shelter: We build and operate concrete infrastructure where people have the least – from the hostel on a 50/50 model in Chaouen, Morocco, to community projects worldwide.',
+        title: 'بنية تحتية لأكثر الناس حاجة',
+        text: 'ماء وطاقة ومسكن: نبني ونشغّل بنية تحتية ملموسة حيث يملك الناس أقلّ ما يكون – من النزل بنموذج 50/50 في شاون (المغرب) إلى مشاريع مجتمعية حول العالم.',
       },
       energy: {
         img: '/images/wwfp-purpose-energy.jpg',
-        title: 'Research into new energy production',
-        text: 'Our own laboratory: We develop and test alternative energy production – a 10 kW dual-fuel unit running on electrolysis gas and a four-wheel vehicle with gas drive that we built ourselves.',
+        title: 'بحث في طرق جديدة لتوليد الطاقة',
+        text: 'مختبرنا الخاص: نطوّر ونختبر مصادر طاقة بديلة – مولّد ثنائي الوقود بقوة 10 كيلوواط يعمل بالغاز الناتج عن التحليل الكهربائي، ومركبة رباعية الدفع بالغاز بنيناها بأيدينا.',
       },
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
-        title: 'Assistive technology for people with disabilities',
-        text: 'Smart glasses with camera and local AI that describe the surroundings to visually impaired people, and GrapheneOS phones for real privacy: We develop technology together with people with disabilities – not just for them.',
+        title: 'دعم ذوي الإعاقة',
+        text: 'نظارات ذكية مع كاميرا وذكاء اصطناعي محلي يصفان المحيط للمكفوفين وضعاف البصر، وهواتف GrapheneOS لخصوصية حقيقية: نطوّر التقنية مع أشخاص من ذوي الإعاقة – معهم، لا فقط من أجلهم.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',
-        title: 'Self-sufficient living communities',
-        text: 'Communities that support themselves: renewable energy, building together, growing our own food. Places where people live independently of markets and subsidies.',
+        title: 'مواطنُ حياة مكتفية ذاتيًا',
+        text: 'مجتمعات تعيش على ذاتها: طاقة متجددة، بناء مشترك، غذاء ذاتي. أماكن يعيش فيها الناس مستقلّين عن الأسواق والدعم الحكومي.',
       },
     },
   },
+  
   meta: {
     title: 'WWFP — منظمة ووشت وول و الشعب الحر',
     description: 'حقوق الموئل وحماية البيئة. أرض ومياه نظيفة لكل إنسان يولد على هذا الكوكب.',

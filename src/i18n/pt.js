@@ -1,32 +1,33 @@
 export const pt = {
-  purpose: {
-    kicker: 'Our charitable purpose',
-    title: 'Four concrete ways to make the world better',
-    intro: 'Not slogans, but lived work. This is what WWFP exists as a non-profit organization for – funded one hundred percent through our own services, our shops and private donations. No money from governments, companies or political parties.',
-    cta: 'Our work in detail',
+    purpose: {
+    kicker: 'O nosso fim de utilidade pública',
+    title: 'Quatro caminhos concretos para tornar o mundo melhor',
+    intro: 'Não são slogans, mas trabalho vivido. É para isso que a WWFP existe como organização sem fins lucrativos – financiada a cem por cento pelos nossos próprios serviços, as nossas shops e doações privadas. Sem dinheiro de governos, empresas ou partidos políticos.',
+    cta: 'O nosso trabalho em detalhe',
     items: {
       infra: {
         img: '/images/wwfp-purpose-infra.jpg',
-        title: 'Infrastructure for the underserved',
-        text: 'Water, energy, shelter: We build and operate concrete infrastructure where people have the least – from the hostel on a 50/50 model in Chaouen, Morocco, to community projects worldwide.',
+        title: 'Infraestrutura para os mais desfavorecidos',
+        text: 'Água, energia, alojamento: construímos e gerimos infraestrutura concreta onde as pessoas têm menos – do albergue no modelo 50/50 em Chaouen (Marrocos) aos projetos comunitários em todo o mundo.',
       },
       energy: {
         img: '/images/wwfp-purpose-energy.jpg',
-        title: 'Research into new energy production',
-        text: 'Our own laboratory: We develop and test alternative energy production – a 10 kW dual-fuel unit running on electrolysis gas and a four-wheel vehicle with gas drive that we built ourselves.',
+        title: 'Pesquisa de novas formas de produção de energia',
+        text: 'O nosso próprio laboratório: desenvolvemos e testamos energias alternativas – um agregado dual-fuel de 10 kW a gás de eletrólise e um veículo de quatro rodas com propulsão a gás que nós mesmos construímos.',
       },
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
-        title: 'Assistive technology for people with disabilities',
-        text: 'Smart glasses with camera and local AI that describe the surroundings to visually impaired people, and GrapheneOS phones for real privacy: We develop technology together with people with disabilities – not just for them.',
+        title: 'Assistência a pessoas com deficiência',
+        text: 'Smart-glasses com câmara e IA local que descrevem o ambiente a pessoas com deficiência visual, e telemóveis GrapheneOS para privacidade real: desenvolvemos tecnologia em conjunto com pessoas com deficiência – não só para elas.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',
-        title: 'Self-sufficient living communities',
-        text: 'Communities that support themselves: renewable energy, building together, growing our own food. Places where people live independently of markets and subsidies.',
+        title: 'Ambientes de vida autossuficientes',
+        text: 'Comunidades que se sustentam sozinhas: energia renovável, construção partilhada, alimentação própria. Lugares onde as pessoas vivem de forma independente dos mercados e das subvenções.',
       },
     },
   },
+  
   meta: {
     title: 'WWFP — Woascht Wohl & Free People Organization',
     description: 'Direitos ao habitat e proteção ambiental. Terra e água limpa para cada pessoa nascida neste planeta.',
