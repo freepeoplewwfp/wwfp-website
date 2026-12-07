@@ -318,5 +318,7 @@ export const fr = {
     join3Text: "Web, AI, Video, Design, Handwerk, Organisation — wir bauen und produzieren selbst und suchen Verstärkung. Sag uns, was du kannst.",
     join3Cta: "Was ich kann, anbieten",
     joinCta: "Kontakt aufnehmen",
+    heroAlt: "Personne marchant sur une route où le mot liberté est peint",
+    photoAlt: "Communauté qui jardine et cuisine ensemble lors d'un projet de l'association WWFP",
   },
 };
