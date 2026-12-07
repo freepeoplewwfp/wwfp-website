@@ -1,0 +1,381 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const isDe = lang === 'de';
+---
+
+<Base lang={lang} t={t}>
+  <section class="chat-page">
+    <div class="wrap">
+      <p class="eyebrow">{isDe ? 'Unsere App' : 'Our app'}</p>
+      <h1>{isDe ? 'Free People Chat' : 'Free People Chat'}</h1>
+      <p class="lede">
+        {isDe
+          ? 'Sichere, offene Kommunikation — von uns gebaut, auf unserem Server, frei von Store-Kontrollen.'
+          : 'Secure, open communication — built by us, on our server, free from store controls.'}
+      </p>
+
+      <div class="download-card">
+        <div class="download-info">
+          <h2>{isDe ? 'Jetzt herunterladen' : 'Download now'}</h2>
+          <p>
+            {isDe
+              ? 'Version 1.0.3 · Android 7 oder neuer · von WWFP signiert'
+              : 'Version 1.0.3 · Android 7 or newer · signed by WWFP'}
+          </p>
+        </div>
+        <a class="download-btn" href="https://app.wwfp.global/free-people-chat-1.0.3.apk" download>
+          {isDe ? 'APK herunterladen' : 'Download APK'} · 177 MB
+        </a>
+        <p class="checksum">
+          SHA-256: <code>599f6fb50bd3746cd7d5b7f2833ae1d17640ef0b79e5eaf1e18a47b60fb0e6f9</code>
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Warum wir diese App gebaut haben' : 'Why we built this app'}</h2>
+        <p>
+          {isDe
+            ? 'Die EU-Digitalökosystem-Verordnung (DECR) — oft „Chatkontrolle" genannt — trifft Apps, die über große Stores vertrieben werden. Solche Apps können verpflichtet werden, bestimmte Nachweise zu erbringen und langfristig könnten Prüfpflichten entstehen. Genau deshalb verteilen wir unsere App nicht über Google Play oder den App Store, sondern direkt von unserem eigenen Server.'
+            : 'The EU Digital Ecosystems Regulation (DECR) — often called "chat control" — affects apps distributed through major stores. Such apps may be required to provide certain evidence, and long-term audit obligations may arise. That is exactly why we do not distribute our app through Google Play or the App Store, but directly from our own server.'}
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Unsere Sicherheitsstandards' : 'Our security standards'}</h2>
+        <div class="standards-grid">
+          <div class="standard">
+            <span class="icon">🔐</span>
+            <h3>{isDe ? 'Ende-zu-Ende-Verschlüsselung' : 'End-to-end encryption'}</h3>
+            <p>
+              {isDe
+                ? 'Die App nutzt Matrix mit Megolm-Verschlüsselung. Der Server sieht nur verschlüsselte Pakete — nicht den Inhalt deiner Nachrichten.'
+                : 'The app uses Matrix with Megolm encryption. The server only sees encrypted packets — not the content of your messages.'}
+            </p>
+          </div>
+          <div class="standard">
+            <span class="icon">🖥️</span>
+            <h3>{isDe ? 'Eigener Server' : 'Our own server'}</h3>
+            <p>
+              {isDe
+                ? 'matrix.wwfp.global läuft auf unserer Hardware in Dornbirn. Kein Tracking, keine Werbenetzwerke, keine Abhängigkeit von Tech-Konzernen.'
+                : 'matrix.wwfp.global runs on our hardware in Dornbirn. No tracking, no ad networks, no dependence on tech giants.'}
+            </p>
+          </div>
+          <div class="standard">
+            <span class="icon">📖</span>
+            <h3>{isDe ? 'Open Source' : 'Open source'}</h3>
+            <p>
+              {isDe
+                ? 'Die App basiert auf FluffyChat (AGPL-3.0). Der vollständige Quellcode ist auf app.wwfp.global verfügbar — jeder kann prüfen, was die App macht.'
+                : 'The app is based on FluffyChat (AGPL-3.0). The full source code is available on app.wwfp.global — anyone can inspect what the app does.'}
+            </p>
+          </div>
+          <div class="standard">
+            <span class="icon">📦</span>
+            <h3>{isDe ? 'Kein App Store' : 'No app store'}</h3>
+            <p>
+              {isDe
+                ? 'Die APK wird direkt von app.wwfp.global verteilt. Damit umgehen wir die Vertriebspflichten der DECR — zumindest für jetzt.'
+                : 'The APK is distributed directly from app.wwfp.global. This bypasses the DECR distribution obligations — at least for now.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Ehrliche Grenzen' : 'Honest limitations'}</h2>
+        <p>
+          {isDe
+            ? '100 % Schutz gibt es in der IT nicht. Wir sind deutlich besser geschützt als eine Store-App, aber es gibt Grenzen:'
+            : 'There is no 100 % protection in IT. We are significantly better protected than a store app, but there are limits:'}
+        </p>
+        <ul>
+          <li>
+            {isDe
+              ? 'Metadaten: Wenn jemand Zugriff auf den Server bekommt, sieht er wer mit wem und wann geschrieben hat — der Inhalt bleibt verschlüsselt.'
+              : 'Metadata: If someone gets access to the server, they can see who wrote to whom and when — the content remains encrypted.'}
+          </li>
+          <li>
+            {isDe
+              ? 'Endgeräte: Ein kompromittiertes Smartphone kann alles sehen. E2EE schützt den Transport, nicht das Gerät selbst.'
+              : 'Devices: A compromised smartphone can see everything. E2EE protects the transport, not the device itself.'}
+          </li>
+          <li>
+            {isDe
+              ? 'Build-Vertrauen: Wir bauen die App selbst. Für volle Vertraubarkeit wäre ein reproduzierbarer Build ideal, den jeder selbst verifizieren kann.'
+              : 'Build trust: We build the app ourselves. For full verifiability, a reproducible build that everyone can verify independently would be ideal.'}
+          </li>
+          <li>
+            {isDe
+              ? 'Rechtslage: Die EU könnte die Definitionen erweitern. „Nicht im Store" ist heute ein Vorteil, aber kein Stein der Weisen.'
+              : 'Legal situation: The EU may expand the definitions. "Not in a store" is an advantage today, but not a magic bullet.'}
+          </li>
+        </ul>
+        <p class="conclusion">
+          {isDe
+            ? 'Was wir haben: Kontrolle, Transparenz, Unabhängigkeit. Das ist der beste Schutz, den wir aktuell anbieten können — ein fortlaufender Prozess, kein Endzustand.'
+            : 'What we have: control, transparency, independence. That is the best protection we can currently offer — an ongoing process, not an end state.'}
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Installation' : 'Installation'}</h2>
+        <ol>
+          <li>{isDe ? 'APK herunterladen und auf dem Gerät öffnen.' : 'Download the APK and open it on the device.'}</li>
+          <li>
+            {isDe
+              ? 'Android fragt nach der Erlaubnis für „Unbekannte Apps" — für den Browser zulassen.'
+              : 'Android will ask for permission to install "unknown apps" — allow it for the browser.'}
+          </li>
+          <li>{isDe ? 'Installieren und die App öffnen.' : 'Install and open the app.'}</li>
+          <li>{isDe ? '„Anmelden" → „Mit Aktivierungscode anmelden".' : '"Log in" → "Log in with activation code".'}</li>
+          <li>{isDe ? 'Deinen persönlichen Aktivierungscode eingeben.' : 'Enter your personal activation code.'}</li>
+          <li>
+            {isDe
+              ? 'Profilnamen und Verschlüsselungs-Passphrase einrichten — fertig.'
+              : 'Set up profile name and encryption passphrase — done.'}
+          </li>
+        </ol>
+        <p class="note">
+          {isDe
+            ? 'Aktivierungscodes sind persönlich. Gib sie nicht weiter — sie öffnen den Zugang zu deinem Konto.'
+            : 'Activation codes are personal. Do not share them — they open access to your account.'}
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Quellcode & Lizenz' : 'Source code & license'}</h2>
+        <p>
+          {isDe
+            ? 'Free People Chat ist unter AGPL-3.0-or-later lizenziert. Der vollständige Quellcode (inkl. unserer Änderungen) steht auf app.wwfp.global zum Download bereit. Wenn du die App änderst und weiterverbreitest, musst du den Quellcode ebenfalls anbieten.'
+            : 'Free People Chat is licensed under AGPL-3.0-or-later. The full source code (including our changes) is available for download on app.wwfp.global. If you modify the app and redistribute it, you must also offer the source code.'}
+        </p>
+        <a class="source-link" href="https://app.wwfp.global/free-people-chat-1.0.3-source.tar.gz">
+          {isDe ? 'Quellcode herunterladen (tar.gz)' : 'Download source code (tar.gz)'}
+        </a>
+      </div>
+
+      <a class="back-link" href={`/${lang}/`}>
+        ← {isDe ? 'Zurück zur Startseite' : 'Back to homepage'}
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chat-page {
+    padding: 5rem 0 4rem;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lime-deep);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    color: var(--ink);
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .lede {
+    font-size: 1.15rem;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+  }
+
+  .download-card {
+    background: var(--pine);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .download-info h2 {
+    color: #fff;
+    font-size: 1.4rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .download-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.6rem;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    transition: transform var(--transition);
+    align-self: flex-start;
+  }
+
+  .download-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .checksum {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.82rem;
+    margin-bottom: 0;
+    word-break: break-all;
+  }
+
+  .checksum code {
+    font-size: 0.82rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .card h2 {
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .card p {
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .card ul, .card ol {
+    padding-left: 1.5rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  .card li {
+    margin-bottom: 0.6rem;
+  }
+
+  .standards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .standard {
+    background: var(--paper-alt);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+  }
+
+  .standard .icon {
+    font-size: 1.6rem;
+    display: block;
+    margin-bottom: 0.7rem;
+  }
+
+  .standard h3 {
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .standard p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .conclusion {
+    font-weight: 600;
+    color: var(--pine-2);
+    border-left: 3px solid var(--lime);
+    padding-left: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .note {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    border-left: 3px solid var(--lime);
+    padding-left: 1rem;
+    margin-top: 1rem;
+  }
+
+  .source-link {
+    display: inline-block;
+    color: var(--pine-2);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid var(--lime);
+    padding-bottom: 2px;
+  }
+
+  .source-link:hover {
+    color: var(--ink);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--pine-2);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .back-link:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 720px) {
+    .standards-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .download-card {
+      padding: 1.4rem;
+    }
+
+    .download-btn {
+      width: 100%;
+    }
+  }
+</style>
