@@ -385,6 +385,6 @@ export const de = {
     fact3Title: "Global verwurzelt",
     fact3Text: "Von Dornbirn über Chaouen in die Welt — ein Netzwerk freier Menschen.",
     heroAlt: "Mensch, der eine Straße entlangläuft, auf der Freiheit steht",
-    photoAlt: "Einsatzteam sortiert Plastikmüll bei einem WWFP-Umweltprojekt",
+    photoAlt: "Gemeinschaft gärtnert und kocht zusammen bei einem WWFP-Vereinsprojekt",
   },
 };

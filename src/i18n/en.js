@@ -392,6 +392,6 @@ export const en = {
     fact3Title: "Globally rooted",
     fact3Text: "From Dornbirn through Chaouen to the world — a network of free people.",
     heroAlt: "Person walking down a road with the word freedom painted on it",
-    photoAlt: "Volunteers sorting plastic waste at a WWFP environmental project",
+    photoAlt: "Community gardening and cooking together at a WWFP association project",
   },
 };
