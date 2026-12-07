@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "prebuild": "python3 /home/chris/rechnungswesen/projects_gen.py"
+    "prebuild": "python3 /home/chris/rechnungswesen/projects_gen.py || echo 'projects.json: lokal nicht verfügbar, nutze Repo-Version'"
   },
   "dependencies": {
     "astro": "^7.1.3"
