@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "prebuild": "python3 /home/chris/rechnungswesen/projects_gen.py"
   },
   "dependencies": {
     "astro": "^7.1.3"

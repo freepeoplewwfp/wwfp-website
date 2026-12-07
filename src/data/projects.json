@@ -1,0 +1,68 @@
+{
+  "vereins_kontostand_eur": 350.0,
+  "vereins_kontoinhaber": "WWFP — Woascht Wohl & Free People",
+  "vereins_iban": "AT28 3742 0000 0037 7648",
+  "vereins_bic": "RVVGAT2B420",
+  "hinweis_vereins_konto": "Offizielles WWFP-Vereinskonto — private Spenden. Kein Geld von Regierungen, Firmen oder Parteien.",
+  "merch_revenue_eur": 783.0,
+  "total_einnahmen_eur": 783.0,
+  "total_ausgaben_eur": 199.0,
+  "saldo_eur": 584.0,
+  "projects": [
+    {
+      "id": "smart-glasses",
+      "icon": "👓",
+      "name": {
+        "de": "Smart-Glasses für Menschen mit Behinderung",
+        "en": "Smart Glasses for People with Disabilities"
+      },
+      "text": {
+        "de": "Kamera plus lokale KI, die sehbehinderten Menschen ihre Umgebung beschreiben — entwickelt gemeinsam mit Menschen mit Behinderung, nicht nur für sie.",
+        "en": "Camera plus local AI that describes the environment to visually impaired people — developed together with people with disabilities, not just for them."
+      },
+      "status": "laufend",
+      "target_eur": 840.0,
+      "raised_eur": 228.0,
+      "spent_eur": 0.0,
+      "progress": 27,
+      "funded": false
+    },
+    {
+      "id": "infra",
+      "icon": "🖥️",
+      "name": {
+        "de": "Vereins-Infrastruktur & Server",
+        "en": "Association Infrastructure & Servers"
+      },
+      "text": {
+        "de": "Server, Internet (DREI), Netzwerk und die Technik, die unsere Arbeit weltweit tragen — laufend finanziert, kein festes Ziel.",
+        "en": "Servers, internet (DREI), network and the technology that carry our work worldwide — funded continuously, no fixed target."
+      },
+      "status": "laufend",
+      "target_eur": 0.0,
+      "raised_eur": 0.0,
+      "spent_eur": 199.0,
+      "progress": null,
+      "funded": null
+    },
+    {
+      "id": "freie-zuweisung",
+      "icon": "🌍",
+      "name": {
+        "de": "Freie Zuweisung an WWFP",
+        "en": "Free Allocation to WWFP"
+      },
+      "text": {
+        "de": "Du entscheidest nicht, wohin es geht — wir setzen dein Geld dort ein, wo es gerade am meisten hilft.",
+        "en": "You don't choose where it goes — we deploy your money where it helps most right now."
+      },
+      "status": "offen",
+      "target_eur": 0.0,
+      "raised_eur": 0.0,
+      "spent_eur": 0.0,
+      "progress": null,
+      "funded": null
+    }
+  ],
+  "updated_at": "07.12.2026"
+}
