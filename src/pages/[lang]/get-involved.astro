@@ -54,6 +54,50 @@ const t = getTranslations(lang);
       <div class="text-center mt-lg">
         <a href={`/${lang}/contact`} class="btn btn--primary">{t.getInvolved.cta}</a>
       </div>
+
+      <div class="seek-section mt-lg">
+        <h2 class="seek-title">📢 Wofür wir gerade Menschen suchen</h2>
+        <p class="seek-intro">WWFP baut eine unabhängige Infrastruktur auf — weltweit, ohne Geld von Regierungen, Firmen oder Parteien. Dafür suchen wir genau diese drei Gruppen von Menschen:</p>
+
+        <div class="seek-grid">
+          <div class="seek-card">
+            <div class="seek-icon">🌍</div>
+            <h3>Mitglieder mit Ideen & Förderungs-würdigen Projekten</h3>
+            <p>Wir suchen in aller Welt Menschen, die ihre eigene Idee mitbringen — ein Projekt, ein Ort, eine Initiative, die es wert ist, finanziert zu werden. Du bringst das Projekt, wir bringen die Struktur: über das WWFP-Vereinskonto und die Projekt-Finanzierung auf unserer <a href={`/${lang}/projects`}>Projekte-Seite</a> wird jede Spende sichtbar zuweisbar. So wächst ein Netzwerk unabhängiger Infrastruktur — von Menschen für Menschen, unabhängig von Politik und Wirtschaft.</p>
+            <ul class="check-list">
+              <li>Du bringst ein konkretes Projekt oder eine Idee mit</li>
+              <li>Wir begleiten Finanzierung, Buchung und Umsetzung</li>
+              <li>Dein Projekt wird öffentlich als WWFP-Projekt geführt</li>
+            </ul>
+          </div>
+
+          <div class="seek-card">
+            <div class="seek-icon">🎨</div>
+            <h3>Künstler, Kunsthandwerker & Artisten</h3>
+            <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise. Nach Registrierung und Genehmigung behalten die Kunsthandwerker den Großteil der Einnahmen; eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft — und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
+            <ul class="check-list">
+              <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
+              <li>Verkauf über den WWFP-Shop und unsere Shops</li>
+              <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
+            </ul>
+          </div>
+
+          <div class="seek-card">
+            <div class="seek-icon">🎪</div>
+            <h3>Freiwillige für Events</h3>
+            <p>Unser Aufbau wird finanziert — nicht nur mit Spenden, sondern mit Events: Weihnachtsmärkte, Flohmärkte, Konzerte, Feste. Dafür suchen wir Freiwillige, die mit anpacken: Aufbau, Verkauf, Küche, Organisation. Jeder Event-Tag bringt Einnahmen direkt in die unabhängige Infrastruktur — und Menschen zusammen, die das Gleiche wollen wie wir.</p>
+            <ul class="check-list">
+              <li>Events in deiner Nähe mitorganisieren oder bespielen</li>
+              <li>Einnahmen fließen sichtbar in die Projekt-Finanzierung</li>
+              <li>Kein Aufwand von uns — nur deine Zeit und deine Handschlagbereitschaft</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-center mt-lg">
+          <a href={`/${lang}/contact`} class="btn btn--primary">Ich bin dabei — Kontakt aufnehmen</a>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
@@ -166,5 +210,81 @@ const t = getTranslations(lang);
 
   @media (max-width: 768px) {
     .involvement-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Seek section — wofür wir Menschen suchen */
+  .seek-section {
+    max-width: 1100px;
+    margin: 4rem auto 0;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .seek-title {
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    text-align: center;
+    margin-bottom: 0.8rem;
+  }
+
+  .seek-intro {
+    max-width: 780px;
+    margin: 0 auto 2rem;
+    text-align: center;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  .seek-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+  }
+
+  .seek-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+
+  .seek-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .seek-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .seek-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.7rem;
+    color: var(--ink);
+  }
+
+  .seek-card > p {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 1rem;
+    flex: 1;
+  }
+
+  .seek-card a {
+    color: var(--pine-2);
+  }
+
+  .seek-card .check-list {
+    margin-top: 0;
+  }
+
+  @media (max-width: 980px) {
+    .seek-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
   }
 </style>
