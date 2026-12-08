@@ -59,21 +59,7 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
           <p class="bank-note">PayPal link coming soon</p>
         </div>
 
-        <!-- Bank Transfer 2 — Raiffeisenbank (Dieter Scheikl) -->
-        <div class="donation-card" id="becomeMember">
-          <div class="card-icon">🏦</div>
-          <h3>Banküberweisung</h3>
-          <p>Überweise deine Spende direkt auf unser Bankkonto. Jeder Betrag hilft, Lebensräume zu schaffen und unseren Heimatplaneten zu schützen.</p>
-          <div class="bank-details">
-            <p><strong>Account Holder: Dieter Scheikl</strong></p>
-            <p>IBAN: AT13 3742 0000 0030 4295</p>
-            <p>SWIFT/BIC: RVVGAT2B420</p>
-            <p>Raiffeisenbank im Rheintal</p>
-          </div>
-          <p class="bank-note">Alternatives privates Konto — primär ist das WWFP-Vereinskonto oben.</p>
-          <p class="bank-note bank-note--warn">⚠️ Verwendungszweck: Spende an WWFP</p>
         </div>
-      </div>
 
       <!-- Projekt-Finanzierung & Transparenz -->
       <section class="projects-section mt-lg">
@@ -197,7 +183,7 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
 
   .donation-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-md);
     max-width: 1200px;
     margin: 0 auto;
