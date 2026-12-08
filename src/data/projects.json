@@ -4,10 +4,11 @@
   "vereins_iban": "AT28 3742 0000 0037 7648",
   "vereins_bic": "RVVGAT2B420",
   "hinweis_vereins_konto": "Offizielles WWFP-Vereinskonto — private Spenden. Kein Geld von Regierungen, Firmen oder Parteien.",
-  "merch_revenue_eur": 783.0,
-  "total_einnahmen_eur": 783.0,
-  "total_ausgaben_eur": 199.0,
-  "saldo_eur": 584.0,
+  "vereins_konto_hinweis": "Startguthaben der Gründer — die ersten Einnahmen und Ausgaben erscheinen hier, sobald sie gebucht sind.",
+  "merch_revenue_eur": 0.0,
+  "total_einnahmen_eur": 0.0,
+  "total_ausgaben_eur": 0.0,
+  "saldo_eur": 0.0,
   "projects": [
     {
       "id": "smart-glasses",
@@ -22,9 +23,9 @@
       },
       "status": "laufend",
       "target_eur": 840.0,
-      "raised_eur": 228.0,
+      "raised_eur": 0.0,
       "spent_eur": 0.0,
-      "progress": 27,
+      "progress": 0,
       "funded": false
     },
     {
@@ -41,7 +42,7 @@
       "status": "laufend",
       "target_eur": 0.0,
       "raised_eur": 0.0,
-      "spent_eur": 199.0,
+      "spent_eur": 0.0,
       "progress": null,
       "funded": null
     },
@@ -64,5 +65,5 @@
       "funded": null
     }
   ],
-  "updated_at": "07.12.2026"
+  "updated_at": "08.12.2026"
 }

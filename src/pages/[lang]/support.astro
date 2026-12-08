@@ -78,18 +78,18 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
       <!-- Projekt-Finanzierung & Transparenz -->
       <section class="projects-section mt-lg">
         <h3>🎯 Projekt-Finanzierung — dein Geld mit Zweck</h3>
-        <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Diese Seite wird automatisch aus unserer Buchhaltung aktualisiert: nichts ist hier von Hand gemacht, nichts ist geschönt.</p>
+        <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung — aktuell steht das Startguthaben des Vereins, und jede echte Einnahme und Ausgabe erscheint hier, sobald sie gebucht ist.</p>
 
         <div class="account-grid">
           <div class="account-card">
             <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
             <div class="account-value">{money(P.vereins_kontostand_eur)}</div>
-            <div class="account-sub">Stand: {P.updated_at} · Offizielles Vereinskonto — {P.vereins_iban} · {P.vereins_bic}</div>
+            <div class="account-sub">Stand: {P.updated_at} · {P.vereins_konto_hinweis}</div>
           </div>
           <div class="account-card">
             <div class="account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
             <div class="account-value">{money(P.merch_revenue_eur)}</div>
-            <div class="account-sub">inkl. Shop & karg.design — 2026</div>
+            <div class="account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
           </div>
         </div>
 
@@ -105,8 +105,8 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
                     <div class="progress-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
                   </div>
                   <div class="progress-meta">
-                    <span>{money(p.raised_eur)} gesammelt</span>
-                    <span>Ziel: {money(p.target_eur)} ({p.progress}%)</span>
+                    <span>{p.raised_eur > 0 ? `${money(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
+                    <span>Ziel: {money(p.target_eur)}</span>
                   </div>
                   {p.funded && <div class="project-done">✅ Ziel erreicht — danke!</div>}
                 </>
