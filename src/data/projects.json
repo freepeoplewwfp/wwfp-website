@@ -1,5 +1,20 @@
 {
-  "vereins_kontostand_eur": 350.0,
+  "vereins_kontostand_eur": 333.33,
+  "vereins_kontostand_hinweis": "Startguthaben der Gründer — jede echte Einnahme und Ausgabe verändert diesen Stand.",
+  "gruendung_base_eur": 30000.0,
+  "gruendung_minus_eur": 29666.67,
+  "gruendung_text": {
+    "de": "Erstausstattung des Vereins — Server (MIFCOM), Internet (DREI), Netzwerk & Technik. Dieses Minus wird als erstes abgebaut, bevor ein Projekt finanziert wird."
+  },
+  "founding_documented_eur": 18500.0,
+  "founding_detail": [
+    {
+      "datum": "23.10.2026",
+      "gegenpart": "MIFCOM GmbH",
+      "beleg": "MIFCOM-WS-2026",
+      "betrag_eur": 18500.0
+    }
+  ],
   "vereins_kontoinhaber": "WWFP — Woascht Wohl & Free People",
   "vereins_iban": "AT28 3742 0000 0037 7648",
   "vereins_bic": "RVVGAT2B420",
@@ -7,8 +22,8 @@
   "vereins_konto_hinweis": "Startguthaben der Gründer — die ersten Einnahmen und Ausgaben erscheinen hier, sobald sie gebucht sind.",
   "merch_revenue_eur": 0.0,
   "total_einnahmen_eur": 0.0,
-  "total_ausgaben_eur": 0.0,
-  "saldo_eur": 0.0,
+  "total_ausgaben_eur": 16.67,
+  "saldo_eur": -16.67,
   "projects": [
     {
       "id": "smart-glasses",

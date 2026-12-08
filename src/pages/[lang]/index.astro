@@ -120,6 +120,17 @@ const facts = [
         </div>
       </div>
 
+      <div class="pf-debt-box">
+        <div class="pf-debt-icon">🖥️</div>
+        <div class="pf-debt-main">
+          <div class="pf-debt-label">Gründung — noch offenes Minus</div>
+          <div class="pf-debt-value">−{projectsData.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
+          <div class="pf-debt-sub">
+            {projectsData.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {projectsData.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {pfName(projectsData.gruendung_text)} Stand: {projectsData.updated_at}.
+          </div>
+        </div>
+      </div>
+
       <div class="pf-grid">
         {projectsData.projects.map(p => (
           <div class="pf-card">
@@ -788,6 +799,49 @@ const facts = [
     margin-top: 0.4rem;
   }
 
+  .pf-debt-box {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    background: #0e2a1c;
+    color: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.8rem;
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .pf-debt-icon { font-size: 2.4rem; line-height: 1; }
+
+  .pf-debt-main { flex: 1; }
+
+  .pf-debt-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    opacity: 0.8;
+    margin-bottom: 0.35rem;
+  }
+
+  .pf-debt-value {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--lime);
+    line-height: 1;
+  }
+
+  .pf-debt-sub {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.78);
+    margin-top: 0.55rem;
+    line-height: 1.55;
+  }
+
   .pf-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -886,5 +940,6 @@ const facts = [
   @media (max-width: 980px) {
     .pf-account-grid { grid-template-columns: 1fr; max-width: 520px; }
     .pf-grid { grid-template-columns: 1fr; max-width: 440px; }
+    .pf-debt-box { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
   }
 </style>

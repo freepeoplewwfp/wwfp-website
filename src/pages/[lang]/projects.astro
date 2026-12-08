@@ -42,6 +42,17 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
         </div>
       </div>
 
+      <div class="debt-box">
+        <div class="debt-icon">🖥️</div>
+        <div class="debt-main">
+          <div class="debt-label">Gründung — noch offenes Minus (Erstausstattung)</div>
+          <div class="debt-value">−{P.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
+          <div class="debt-sub">
+            {P.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {P.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {nameOf(P.gruendung_text)} Stand: {P.updated_at}.
+          </div>
+        </div>
+      </div>
+
       <div class="projects-grid">
         {P.projects.map(p => (
           <div class="project-card">
@@ -164,6 +175,49 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
     font-size: 0.8rem;
     color: var(--ink-faint);
     margin-top: 0.4rem;
+  }
+
+  .debt-box {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    background: #0e2a1c;
+    color: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.8rem;
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .debt-icon { font-size: 2.4rem; line-height: 1; }
+
+  .debt-main { flex: 1; }
+
+  .debt-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    opacity: 0.8;
+    margin-bottom: 0.35rem;
+  }
+
+  .debt-value {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--lime);
+    line-height: 1;
+  }
+
+  .debt-sub {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.78);
+    margin-top: 0.55rem;
+    line-height: 1.55;
   }
 
   .projects-grid {
@@ -310,5 +364,6 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
   @media (max-width: 980px) {
     .account-grid { grid-template-columns: 1fr; }
     .projects-grid { grid-template-columns: 1fr; max-width: 420px; }
+    .debt-box { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
   }
 </style>
