@@ -116,7 +116,8 @@ export const it = {
   },
 
   nav: {
-    home: "Home",
+
+    projects: 'Progetti',    home: "Home",
     support: "Sostegno",
     events: "Eventi",
     shop: "Negozio",

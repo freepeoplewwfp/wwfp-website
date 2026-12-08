@@ -1,0 +1,314 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+import projectsData from '../../data/projects.json';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const P = projectsData;
+const money = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €${x < 0 ? ' Minus' : ''}`;
+const nameOf = (o) => o?.[lang] || o?.de || o?.en;
+---
+
+<Base lang={lang} t={t}>
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="kicker kicker-center">WWFP</p>
+      <h1>🎯 Projekte</h1>
+      <p class="page-hero-text">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung — aktuell steht das Startguthaben des Vereins, und jede echte Einnahme und Ausgabe erscheint hier, sobald sie gebucht ist.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="account-grid">
+        <div class="account-card">
+          <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
+          <div class="account-value">{money(P.vereins_kontostand_eur)}</div>
+          <div class="account-sub">Stand: {P.updated_at} · {P.vereins_konto_hinweis || 'Startguthaben der Gründer'}</div>
+        </div>
+        <div class="account-card">
+          <div class="account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
+          <div class="account-value">{money(P.merch_revenue_eur)}</div>
+          <div class="account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        {P.projects.map(p => (
+          <div class="project-card">
+            <div class="project-icon">{p.icon}</div>
+            <h4>{nameOf(p.name)}</h4>
+            <p>{nameOf(p.text)}</p>
+            {p.note && <p class="project-note">{nameOf(p.note)}</p>}
+            {p.target_eur > 0 ? (
+              <>
+                <div class="progress-track">
+                  <div class="progress-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
+                </div>
+                <div class="progress-meta">
+                  <span>{p.raised_eur > 0 ? `${money(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
+                  <span>Ziel: {money(p.target_eur)}</span>
+                </div>
+                {p.funded && <div class="project-done">✅ Ziel erreicht — danke!</div>}
+              </>
+            ) : (
+              <div class="project-open">
+                {p.raised_eur > 0 ? `${money(p.raised_eur)} eingegangen` : 'Offenes Projekt — jeder Betrag hilft'}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div class="zweck-box">
+        <h4>💳 Zahlungszweck bei Überweisung</h4>
+        <p>Wähle einen Zweck und gib ihn im Verwendungszweck deiner Überweisung an:</p>
+        <div class="zweck-options">
+          {P.projects.map(p => (
+            <span class="zweck-tag">{p.icon} {nameOf(p.name)}</span>
+          ))}
+        </div>
+        <p class="zweck-link"><a href={`/${lang}/support`}>→ Zum Spenden mit Banküberweisung oder PayPal</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--ink);
+  }
+
+  .kicker-center {
+    display: flex;
+  }
+
+  .page-hero {
+    background: var(--paper);
+    padding: 5.5rem 0 3.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-hero .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .page-hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+    margin-bottom: 1.2rem;
+  }
+
+  .page-hero-text {
+    color: var(--ink-soft);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 720px;
+  }
+
+  .section {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+  }
+
+  .account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+    max-width: 900px;
+    margin: 0 auto 2.5rem;
+  }
+
+  .account-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.6rem;
+    box-shadow: var(--shadow);
+  }
+
+  .account-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .account-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--pine-2);
+  }
+
+  .account-sub {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-top: 0.4rem;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-md);
+    max-width: 1000px;
+    margin: 0 auto 2rem;
+  }
+
+  .project-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+
+  .project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .project-icon {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .project-card h4 {
+    font-size: 1.08rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .project-card p {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+    flex: 1;
+  }
+
+  .project-note {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--pine-2);
+    background: var(--paper-alt);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.8rem;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: var(--paper-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lime), var(--lime-deep));
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .project-done {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--pine-2);
+  }
+
+  .project-open {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+
+  .zweck-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.8rem;
+    max-width: 760px;
+    margin: 0 auto;
+    box-shadow: var(--shadow);
+  }
+
+  .zweck-box h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .zweck-box p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.9rem;
+  }
+
+  .zweck-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .zweck-tag {
+    background: var(--paper-alt);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .zweck-link {
+    margin-bottom: 0;
+    font-weight: 700;
+  }
+
+  .zweck-link a {
+    color: var(--pine-2);
+    text-decoration: none;
+  }
+
+  .zweck-link a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 980px) {
+    .account-grid { grid-template-columns: 1fr; }
+    .projects-grid { grid-template-columns: 1fr; max-width: 420px; }
+  }
+</style>

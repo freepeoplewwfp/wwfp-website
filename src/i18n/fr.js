@@ -116,7 +116,8 @@ export const fr = {
   },
 
   nav: {
-    home: "Accueil",
+
+    projects: 'Projets',    home: "Accueil",
     support: "Soutien",
     events: "Événements",
     shop: "Boutique",

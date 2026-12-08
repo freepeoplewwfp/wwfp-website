@@ -116,7 +116,8 @@ export const es = {
   },
 
   nav: {
-    home: 'Inicio',
+
+    projects: 'Proyectos',    home: 'Inicio',
     support: 'Apóyanos',
     events: 'Eventos',
     shop: 'Tienda',

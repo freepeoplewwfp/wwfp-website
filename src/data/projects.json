@@ -22,6 +22,7 @@
         "en": "Camera plus local AI that describes the environment to visually impaired people — developed together with people with disabilities, not just for them."
       },
       "status": "laufend",
+      "note": null,
       "target_eur": 840.0,
       "raised_eur": 0.0,
       "spent_eur": 0.0,
@@ -40,6 +41,10 @@
         "en": "Servers, internet (DREI), network and the technology that carry our work worldwide — funded continuously, no fixed target."
       },
       "status": "laufend",
+      "note": {
+        "de": "30.000 € Minus-Betrag — Verbindlichkeiten des Vereins für Infrastruktur und Server",
+        "en": "30,000 € liability — the association's infrastructure and server debt"
+      },
       "target_eur": 0.0,
       "raised_eur": 0.0,
       "spent_eur": 0.0,
@@ -58,6 +63,7 @@
         "en": "You don't choose where it goes — we deploy your money where it helps most right now."
       },
       "status": "offen",
+      "note": null,
       "target_eur": 0.0,
       "raised_eur": 0.0,
       "spent_eur": 0.0,

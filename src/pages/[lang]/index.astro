@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
+import projectsData from '../../data/projects.json';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -14,6 +15,9 @@ const { lang } = Astro.props;
 const t = getTranslations(lang);
 const h = t.homeNew;
 const s = t.services;
+
+const pfMoney = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €${x < 0 ? ' Minus' : ''}`;
+const pfName = (o) => o?.[lang] || o?.de || o?.en;
 
 const services = [
   { icon: '🌐', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
@@ -93,6 +97,58 @@ const facts = [
       </div>
       <div class="cta-row">
         <a class="btn btn--ghost-dark" href={`/${lang}/what-we-do`}>{t.purpose.cta} →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="project-funding">
+    <div class="wrap">
+      <p class="kicker kicker-center">Transparenz</p>
+      <h2 class="pf-title">🎯 Projekt-Finanzierung — dein Geld mit Zweck</h2>
+      <p class="section-lede center">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung: aktuell steht das Startguthaben des Vereins, und jede echte Einnahme und Ausgabe erscheint hier, sobald sie gebucht ist.</p>
+
+      <div class="pf-account-grid">
+        <div class="pf-account-card">
+          <div class="pf-account-label">WWFP-Vereinskonto (Raiffeisen)</div>
+          <div class="pf-account-value">{pfMoney(projectsData.vereins_kontostand_eur)}</div>
+          <div class="pf-account-sub">Stand: {projectsData.updated_at} · {projectsData.vereins_konto_hinweis}</div>
+        </div>
+        <div class="pf-account-card">
+          <div class="pf-account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
+          <div class="pf-account-value">{pfMoney(projectsData.merch_revenue_eur)}</div>
+          <div class="pf-account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
+        </div>
+      </div>
+
+      <div class="pf-grid">
+        {projectsData.projects.map(p => (
+          <div class="pf-card">
+            <div class="pf-icon">{p.icon}</div>
+            <h3>{pfName(p.name)}</h3>
+            <p>{pfName(p.text)}</p>
+            {p.note && <p class="pf-note">{pfName(p.note)}</p>}
+            {p.target_eur > 0 ? (
+              <>
+                <div class="pf-track">
+                  <div class="pf-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
+                </div>
+                <div class="pf-meta">
+                  <span>{p.raised_eur > 0 ? `${pfMoney(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
+                  <span>Ziel: {pfMoney(p.target_eur)}</span>
+                </div>
+                {p.funded && <div class="pf-done">✅ Ziel erreicht — danke!</div>}
+              </>
+            ) : (
+              <div class="pf-open">
+                {p.raised_eur > 0 ? `${pfMoney(p.raised_eur)} eingegangen` : 'Offenes Projekt — jeder Betrag hilft'}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div class="pf-cta-row">
+        <a class="btn btn--ghost-dark" href={`/${lang}/projects`}>Alle Projekte im Detail →</a>
       </div>
     </div>
   </section>
@@ -673,5 +729,162 @@ const facts = [
     .split {
       padding: 4rem 0;
     }
+  }
+
+  /* Project funding (Transparenz) */
+  .project-funding {
+    background: var(--paper-alt);
+    padding: 4.5rem 0;
+    text-align: center;
+  }
+
+  .project-funding .kicker-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .pf-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .pf-account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+    max-width: 900px;
+    margin: 2rem auto;
+  }
+
+  .pf-account-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.6rem;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .pf-account-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .pf-account-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--pine-2);
+  }
+
+  .pf-account-sub {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-top: 0.4rem;
+  }
+
+  .pf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    max-width: 1000px;
+    margin: 2rem auto;
+    text-align: left;
+  }
+
+  .pf-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+
+  .pf-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .pf-icon {
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .pf-card h3 {
+    font-size: 1.08rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .pf-card p {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+    flex: 1;
+  }
+
+  .pf-note {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--pine-2);
+    background: var(--paper-alt);
+    border-radius: var(--radius);
+    padding: 0.6rem 0.8rem;
+  }
+
+  .pf-track {
+    height: 10px;
+    background: var(--paper-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+  }
+
+  .pf-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lime), var(--lime-deep));
+    border-radius: 999px;
+  }
+
+  .pf-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .pf-done {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--pine-2);
+  }
+
+  .pf-open {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+
+  .pf-cta-row {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 980px) {
+    .pf-account-grid { grid-template-columns: 1fr; max-width: 520px; }
+    .pf-grid { grid-template-columns: 1fr; max-width: 440px; }
   }
 </style>

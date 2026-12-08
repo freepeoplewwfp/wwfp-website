@@ -32,7 +32,8 @@ export const en = {
     description: 'Habitat rights and environmental protection. Land and clean water for every person born on this planet.',
   },
   nav: {
-    home: 'Home',
+
+    projects: 'Projects',    home: 'Home',
     support: 'Support',
     events: 'Events',
     shop: 'Shop',

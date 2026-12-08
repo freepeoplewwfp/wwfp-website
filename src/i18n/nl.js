@@ -116,7 +116,8 @@ export const nl = {
   },
 
   nav: {
-    home: 'Home',
+
+    projects: 'Projecten',    home: 'Home',
     support: 'Steun ons',
     events: 'Evenementen',
     shop: 'Winkel',

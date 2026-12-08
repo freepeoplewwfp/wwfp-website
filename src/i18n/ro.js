@@ -116,7 +116,8 @@ export const ro = {
   },
 
   nav: {
-    home: 'Acasă',
+
+    projects: 'Proiecte',    home: 'Acasă',
     support: 'Sprijină',
     events: 'Evenimente',
     shop: 'Magazin',

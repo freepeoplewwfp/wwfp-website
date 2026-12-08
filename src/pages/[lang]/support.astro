@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
-import projectsData from '../../data/projects.json';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -14,9 +13,6 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 const sp = t.support;
-const P = projectsData;
-const money = (x) => `${x.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-const nameOf = (o) => o?.[lang] || o?.de || o?.en;
 ---
 
 <Base lang={lang} t={t}>
@@ -61,60 +57,12 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
 
         </div>
 
-      <!-- Projekt-Finanzierung & Transparenz -->
-      <section class="projects-section mt-lg">
+      <!-- Projekte: eigener Menüpunkt -->
+      <div class="projects-teaser mt-lg">
         <h3>🎯 Projekt-Finanzierung — dein Geld mit Zweck</h3>
-        <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung — aktuell steht das Startguthaben des Vereins, und jede echte Einnahme und Ausgabe erscheint hier, sobald sie gebucht ist.</p>
-
-        <div class="account-grid">
-          <div class="account-card">
-            <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
-            <div class="account-value">{money(P.vereins_kontostand_eur)}</div>
-            <div class="account-sub">Stand: {P.updated_at} · {P.vereins_konto_hinweis}</div>
-          </div>
-          <div class="account-card">
-            <div class="account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
-            <div class="account-value">{money(P.merch_revenue_eur)}</div>
-            <div class="account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
-          </div>
-        </div>
-
-        <div class="projects-grid">
-          {P.projects.map(p => (
-            <div class="project-card">
-              <div class="project-icon">{p.icon}</div>
-              <h4>{nameOf(p.name)}</h4>
-              <p>{nameOf(p.text)}</p>
-              {p.target_eur > 0 ? (
-                <>
-                  <div class="progress-track">
-                    <div class="progress-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
-                  </div>
-                  <div class="progress-meta">
-                    <span>{p.raised_eur > 0 ? `${money(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
-                    <span>Ziel: {money(p.target_eur)}</span>
-                  </div>
-                  {p.funded && <div class="project-done">✅ Ziel erreicht — danke!</div>}
-                </>
-              ) : (
-                <div class="project-open">
-                  {p.raised_eur > 0 ? `${money(p.raised_eur)} eingegangen` : 'Offenes Projekt — jeder Betrag hilft'}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div class="zweck-box">
-          <h4>💳 Zahlungszweck bei Überweisung</h4>
-          <p>Wähle einen Zweck und gib ihn im Verwendungszweck deiner Überweisung an:</p>
-          <div class="zweck-options">
-            {P.projects.map(p => (
-              <span class="zweck-tag">{p.icon} {nameOf(p.name)}</span>
-            ))}
-          </div>
-        </div>
-      </section>
+        <p>Jede Spende fließt sichtbar in ein Projekt — Smart-Glasses, Vereins-Infrastruktur oder freie Zuweisung. Alle Kontostände, Fortschritte und Zahlungszwecke findest du hier:</p>
+        <a href={`/${lang}/projects`} class="btn btn--primary mt-md">Zu unseren Projekten →</a>
+      </div>
 
       <!-- Transparency -->
       <div class="transparency-box mt-lg">
