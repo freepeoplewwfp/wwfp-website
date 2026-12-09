@@ -41,11 +41,11 @@ const gifts = [
   { emoji: '🏆', badge: 'Independence', title: 'Free People Chat — Platinum Membership (1 year)', desc: 'Everything from Gold, plus a day with us on the farm and in the distillery, a mesh network node registered under your name, and the annual platinum evening. The strongest statement of support.', price: '€300' },
   { featured: true, emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Flash Service', desc: 'We flash your own smartphone with GrapheneOS — privacy by default, no tracking, no Google. Every phone is set up by WWFP volunteers. Send us your phone, we take care of the rest.', price: '€200' },
   { emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Phone + Flash', desc: 'Google Pixel 8a (approx. €450) or higher, flashed and configured by WWFP volunteers — freedom in your pocket, ready to use out of the box.', price: 'from €650' },
-  { emoji: '🌐', badge: 'Service Gift', title: 'Web Development (karg.design)', desc: 'A fast, modern website for a person, project or initiative — Astro/React, multilingual, responsive, deployed on Cloudflare. Your donation becomes a digital presence.', price: 'from €500' },
-  { emoji: '🖥️', badge: 'Service Gift', title: 'Server & DevOps Setup (karg.design)', desc: 'Linux server, Docker, Cloudflare, CI/CD, backup strategy — your own infrastructure, set up and maintained by us. Independence in infrastructure, as a gift.', price: 'from €400' },
-  { emoji: '🤖', badge: 'Service Gift', title: 'AI Integration & Automation (karg.design)', desc: 'Local AI models, chatbots, automation of repetitive processes. The data stays with the recipient — no cloud dependency. Docker-based, scalable.', price: 'from €800' },
-  { emoji: '🎬', badge: 'Service Gift', title: 'Video Production (karg.design)', desc: 'Promo video, YouTube content, motion graphics, editing — from shoot to finished export. A gift for projects that deserve to be seen.', price: 'from €300' },
-  { emoji: '🎨', badge: 'Service Gift', title: 'Graphic Design (karg.design)', desc: 'Logo, banners, social media graphics, branding — from concept to finished design. The cleanest way to support a project with its face in public.', price: 'from €150' },
+  { emoji: '🌐', badge: 'Service Gift · 450 €', title: 'Webseite (Leistungsgutschein)', desc: 'For a 450 € donation you receive a personal or project website from us — fast, modern, multilingual, deployed on Cloudflare. A voucher for our web development service, redeemable at any time.', price: '450 €' },
+  { emoji: '🖥️', badge: 'Service Gift · 450 €', title: 'Server & DevOps Setup (Leistungsgutschein)', desc: 'The 450 € voucher is also redeemable for this: Linux server, Docker, Cloudflare, CI/CD, backup strategy — your own infrastructure, set up and maintained by us.', price: '450 €' },
+  { emoji: '🤖', badge: 'Service Gift · 450 €', title: 'AI Integration & Automation (Leistungsgutschein)', desc: 'Local AI models, chatbots, automation of repetitive processes — with the 450 € voucher, on request. The data stays with the recipient — no cloud dependency.', price: '450 €' },
+  { emoji: '🎬', badge: 'Service Gift · 450 €', title: 'Video Production (Leistungsgutschein)', desc: 'Promo video, YouTube content, motion graphics, editing — from shoot to finished export. The 450 € voucher is redeemable here too — a gift for projects that deserve to be seen.', price: '450 €' },
+  { emoji: '🎨', badge: 'Service Gift · 450 €', title: 'Graphic Design & Branding (Leistungsgutschein)', desc: 'Logo, banners, social media graphics, complete branding — from concept to finished design. The 450 € voucher, redeemable at any time, is your way of supporting a project with its face in public.', price: '450 €' },
   { emoji: '🍎', badge: 'From the distillery', title: 'Woascht Wohl — Apple Juice (Most)', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press.', price: 'from €8' },
   { emoji: '🍾', badge: 'From the distillery', title: 'Woascht Wohl — Fruit Brandy (Schnaps)', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from €15' },
   { emoji: '✨', badge: 'From the distillery', title: 'WWFP Sticker Pack', desc: 'WWFP stickers, pen and magnets in one pack — small symbols of the movement for bag, laptop and fridge. Perfect as a small thank-you gift.', price: '€10' },
@@ -59,9 +59,11 @@ const gifts = [
       <p class="page-hero-text">
         Every gift supports WWFP's mission. We order your article right after your
         donation arrives — no warehouse, no pre-purchase. And it's not just stuff:
-        everything we can do — websites, video, AI, GrapheneOS, memberships, most and
-        schnaps from our own distillery — can be gifted with a donation, too.
-        Choose what you like, donate, and we'll have it made and delivered.
+        everything we can do — a personal website, video, AI, servers, GrapheneOS,
+        memberships, most and schnaps from our own distillery — can be gifted with a
+        donation. A 450 € service voucher gets the recipient one of our karg.design
+        services of their choice. Choose what you like, donate, and we'll have it made
+        and delivered.
       </p>
     </div>
   </section>
