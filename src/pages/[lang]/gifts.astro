@@ -13,57 +13,66 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 
-// Kategorien (Untermenü). Bestandsmodelle:
-// - Bestellung auf Anfrage (Fan-Artikel): wir kaufen NICHT in Vorkasse ein,
-//   sondern bestellen, sobald die Spende eingeht.
-// - Leistungen: 450 € Leistungsgutschein (karg.design), einlösbar auf eine Leistung.
-// - Unabhängigkeit: Free People Chat Mitgliedschaften + GrapheneOS.
-// - Brennerei: WWFP Mosterei & Brennerei — Most, Schnaps, Erlebnis.
-const categories = [
-  { id: 'all', label: 'Alles', icon: '🎁' },
-  { id: 'leistung', label: 'Unsere Leistungen', icon: '🛠️' },
-  { id: 'unab', label: 'Unabhängigkeit', icon: '🔒' },
-  { id: 'brennerei', label: 'Aus der Brennerei', icon: '🍎' },
-  { id: 'fan', label: 'Fan-Artikel', icon: '👕' },
-];
+// Drei separate Container-Bereiche — billigste zuerst:
+//   1. Fan-Artikel  2. Mosterei & Brennerei  3. Services & Unabhängigkeit
+// Jeder Bereich zeigt nur eine begrenzte Vorschau; "Alle Artikel" am Ende
+// erweitert den Container. Unabhängigkeit wurde in Bereich 3 eingegliedert.
+const PREVIEW = 4;
 
-const gifts = [
-  // —— Unsere Leistungen (450 € Gutschein) ——
-  { cat: 'leistung', emoji: '🌐', badge: 'Service Gift · 450 €', title: 'Webseite (Leistungsgutschein)', desc: 'For a 450 € donation you receive a personal or project website from us — fast, modern, multilingual, deployed on Cloudflare. A voucher for our web development service, redeemable at any time.', price: '450 €' },
-  { cat: 'leistung', emoji: '🖥️', badge: 'Service Gift · 450 €', title: 'Server & DevOps Setup (Leistungsgutschein)', desc: 'The 450 € voucher is also redeemable for this: Linux server, Docker, Cloudflare, CI/CD, backup strategy — your own infrastructure, set up and maintained by us.', price: '450 €' },
-  { cat: 'leistung', emoji: '🤖', badge: 'Service Gift · 450 €', title: 'AI Integration & Automation (Leistungsgutschein)', desc: 'Local AI models, chatbots, automation of repetitive processes — with the 450 € voucher, on request. The data stays with the recipient — no cloud dependency.', price: '450 €' },
-  { cat: 'leistung', emoji: '🎬', badge: 'Service Gift · 450 €', title: 'Video Production (Leistungsgutschein)', desc: 'Promo video, YouTube content, motion graphics, editing — from shoot to finished export. The 450 € voucher is redeemable here too — a gift for projects that deserve to be seen.', price: '450 €' },
-  { cat: 'leistung', emoji: '🎨', badge: 'Service Gift · 450 €', title: 'Graphic Design & Branding (Leistungsgutschein)', desc: 'Logo, banners, social media graphics, complete branding — from concept to finished design. The 450 € voucher, redeemable at any time, is your way of supporting a project with its face in public.', price: '450 €' },
-  // —— Unabhängigkeit ——
-  { cat: 'unab', featured: true, emoji: '💬', badge: 'Independence', title: 'Free People Chat — Basic Membership (1 year)', desc: 'The app, a personal activation code and access to our mesh network — our own internet in case of emergency. Cancellable at any time. A gift that gives independence.', price: '24 €' },
-  { cat: 'unab', emoji: '🥇', badge: 'Independence', title: 'Free People Chat — Gold Membership (1 year)', desc: 'Everything from Basic plus invitations to all association events, name on the supporter wall, 10 % shop discount and a welcome pack (stickers, pen, sample bottle of most).', price: '120 €' },
-  { cat: 'unab', emoji: '🏆', badge: 'Independence', title: 'Free People Chat — Platinum Membership (1 year)', desc: 'Everything from Gold, plus a day with us on the farm and in the distillery, a mesh network node registered under your name, and the annual platinum evening. The strongest statement of support.', price: '300 €' },
-  { cat: 'unab', featured: true, emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Flash Service', desc: 'We flash your own smartphone with GrapheneOS — privacy by default, no tracking, no Google. Every phone is set up by WWFP volunteers. Send us your phone, we take care of the rest.', price: '200 €' },
-  { cat: 'unab', emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Phone + Flash', desc: 'Google Pixel 8a (approx. 450 €) or higher, flashed and configured by WWFP volunteers — freedom in your pocket, ready to use out of the box.', price: 'from 650 €' },
-  // —— Aus der Brennerei ——
-  { cat: 'brennerei', featured: true, emoji: '🥃', badge: 'Limited Edition', title: 'WWFP Mosterei & Brennerei — Gift Box', desc: 'Premium handcrafted spirits from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and spirits.', price: '150 €' },
-  { cat: 'brennerei', emoji: '🍎', badge: 'From the distillery', title: 'Most (Apple Juice) — WWFP Mosterei & Brennerei', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press. 1 L bottle.', price: 'from 8 €' },
-  { cat: 'brennerei', emoji: '🍾', badge: 'From the distillery', title: 'Fruchtschnaps — WWFP Mosterei & Brennerei', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from 15 €' },
-  { cat: 'brennerei', emoji: '🥂', badge: 'From the distillery', title: 'Brennerei-Besuch für 2 Personen', desc: 'A visit to our distillery in Dornbirn: watch the distillation, taste the most and brandies, leave with a story. The best gift for people who want to know where independence comes from.', price: '50 € (2 persons)' },
-  // —— Fan-Artikel (Vistaprint) ——
-  { cat: 'fan', img: '/images/gifts/tshirt.webp', alt: 'WWFP T-Shirt', title: 'WWFP T-Shirt', desc: 'Fruit of the Loom® Basic T-Shirt in Unisex — with WWFP design. Available in multiple sizes.', price: '45 €' },
-  { cat: 'fan', img: '/images/gifts/kids-tshirt.png', alt: 'WWFP Kids T-Shirt', title: 'WWFP Kids T-Shirt', desc: 'Roly® Beagle T-Shirt for kids — comfortable and fun with WWFP design. For the youngest members of the movement.', price: '35 €' },
-  { cat: 'fan', img: '/images/gifts/langarmshirt.webp', alt: 'WWFP Longsleeve', title: 'WWFP Longsleeve', desc: 'Fruit of the Loom® Basic Longsleeve — with WWFP design. Warm for the colder season, available in multiple sizes.', price: '55 €' },
-  { cat: 'fan', img: '/images/gifts/baseball-shirt.webp', alt: 'WWFP Baseball Shirt', title: 'WWFP Baseball Shirt', desc: 'Men\'s long-sleeve baseball shirt — with WWFP design. Casual, comfortable, statement-ready.', price: '60 €' },
-  { cat: 'fan', img: '/images/gifts/kaffeetasse.webp', extras: ['/images/gifts/kaffeetasse-2.webp', '/images/gifts/kaffeetasse-3.webp'], alt: 'WWFP Coffee Mug', title: 'WWFP Coffee Mug', desc: 'Two-tone green/white mug with Free People logo and WWFP quotes — printed all around, the best companion for your morning coffee.', price: '15 €' },
-  { cat: 'fan', img: '/images/gifts/erste-hilfe-set.webp', alt: 'WWFP First Aid Set', title: 'First Aid Set (17 pieces)', desc: '17-piece first aid set with alcohol swabs by Bullet — perfect for hiking, camping and outdoor days.', price: '30 €' },
-  { cat: 'fan', img: '/images/gifts/trainingstasche.webp', alt: 'WWFP Sports Bag', title: 'WWFP Sports Bag', desc: 'Roomy, robust sports and travel bag — for training, the beach or the weekend away.', price: '110 €' },
-  { cat: 'fan', img: '/images/gifts/wasserflasche.webp', alt: 'WWFP Water Bottle', title: 'WWFP Water Bottle', desc: 'Oregon stainless steel water bottle with carabiner — 400ml. Durable, eco-friendly, perfect for outdoor adventures.', price: '35 €' },
-  { cat: 'fan', img: '/images/gifts/thermobecher.webp', alt: 'WWFP Thermobecher', title: 'WWFP Thermobecher', desc: 'Urban Thermobecher 350ml — with WWFP design. Keeps your drink hot for hours. Perfect for mountain trips.', price: '30 €' },
-  { cat: 'fan', img: '/images/gifts/tragetasche.webp', alt: 'WWFP Cotton Bag', title: 'WWFP Cotton Bag', desc: 'Large cotton tote bag — 38 x 47 cm, with WWFP design. Sustainable alternative to plastic bags.', price: '25 €' },
-  { cat: 'fan', img: '/images/gifts/regenschirm.webp', alt: 'WWFP Umbrella', title: 'WWFP Umbrella', desc: 'Marksman Arch umbrella — protection from the rain, with WWFP design.', price: '55 €' },
-  { cat: 'fan', img: '/images/gifts/mikrofleece-jacke.webp', alt: 'WWFP Fleece Jacket', title: 'WWFP Fleece Jacket', desc: 'Projob microfleece jacket — warm, light and comfortable, with WWFP design.', price: '120 €' },
-  { cat: 'fan', img: '/images/gifts/kapuzenjacke.webp', alt: 'WWFP Hoodie', title: 'WWFP Hoodie', desc: 'Projob 2116 hoodie — with WWFP design. Warm, comfortable, meaningful.', price: '130 €' },
-  { cat: 'fan', img: '/images/gifts/foto-schluesselanhaenger.webp', alt: 'WWFP Photo Keychain', title: 'WWFP Photo Keychain', desc: 'Your favorite WWFP moment on a keychain — a little piece of the movement, always with you.', price: '20 €' },
-  { cat: 'fan', img: '/images/gifts/schluesselanhaenger.png', alt: 'WWFP Flashlight Keychain', title: 'WWFP Flashlight Keychain', desc: 'McQueen flashlight keychain — a small light with a big symbol.', price: '8 €' },
-  { cat: 'fan', img: '/images/gifts/visitenkartenmagnete.webp', alt: 'WWFP Card Magnets', title: 'WWFP Card Magnets', desc: 'Business-card-size magnets — a tiny WWFP souvenir for your fridge or office.', price: '5 €' },
-  { cat: 'fan', emoji: '✨', badge: 'Fan-Artikel', title: 'WWFP Sticker Pack', desc: 'WWFP stickers, pen and magnets in one pack — small symbols of the movement for bag, laptop and fridge. Perfect as a small thank-you gift.', price: '10 €' },
-  { cat: 'fan', img: '/images/gifts/rucksack.webp', alt: 'WWFP Rucksack', title: 'WWFP Rucksack', soon: true, badge: 'Coming soon — min. 50 pcs', desc: 'Rucksack Daily by Tranzip — 15.6" laptop compartment, with WWFP patch. Minimum order of 50 pieces: as soon as donations make the order worthwhile, this pack becomes available.', price: '70 €' },
+const sections = [
+  {
+    id: 'fan',
+    icon: '👕',
+    title: 'Fan-Artikel',
+    items: [
+      { img: '/images/gifts/tshirt.webp', alt: 'WWFP T-Shirt', title: 'WWFP T-Shirt', desc: 'Fruit of the Loom® Basic T-Shirt in Unisex — with WWFP design. Available in multiple sizes.', price: '45 €' },
+      { img: '/images/gifts/kids-tshirt.png', alt: 'WWFP Kids T-Shirt', title: 'WWFP Kids T-Shirt', desc: 'Roly® Beagle T-Shirt for kids — comfortable and fun with WWFP design. For the youngest members of the movement.', price: '35 €' },
+      { img: '/images/gifts/langarmshirt.webp', alt: 'WWFP Longsleeve', title: 'WWFP Longsleeve', desc: 'Fruit of the Loom® Basic Longsleeve — with WWFP design. Warm for the colder season, available in multiple sizes.', price: '55 €' },
+      { img: '/images/gifts/baseball-shirt.webp', alt: 'WWFP Baseball Shirt', title: 'WWFP Baseball Shirt', desc: 'Men\'s long-sleeve baseball shirt — with WWFP design. Casual, comfortable, statement-ready.', price: '60 €' },
+      { img: '/images/gifts/kaffeetasse.webp', extras: ['/images/gifts/kaffeetasse-2.webp', '/images/gifts/kaffeetasse-3.webp'], alt: 'WWFP Coffee Mug', title: 'WWFP Coffee Mug', desc: 'Two-tone green/white mug with Free People logo and WWFP quotes — printed all around, the best companion for your morning coffee.', price: '15 €' },
+      { img: '/images/gifts/erste-hilfe-set.webp', alt: 'WWFP First Aid Set', title: 'First Aid Set (17 pieces)', desc: '17-piece first aid set with alcohol swabs by Bullet — perfect for hiking, camping and outdoor days.', price: '30 €' },
+      { img: '/images/gifts/trainingstasche.webp', alt: 'WWFP Sports Bag', title: 'WWFP Sports Bag', desc: 'Roomy, robust sports and travel bag — for training, the beach or the weekend away.', price: '110 €' },
+      { img: '/images/gifts/wasserflasche.webp', alt: 'WWFP Water Bottle', title: 'WWFP Water Bottle', desc: 'Oregon stainless steel water bottle with carabiner — 400ml. Durable, eco-friendly, perfect for outdoor adventures.', price: '35 €' },
+      { img: '/images/gifts/thermobecher.webp', alt: 'WWFP Thermobecher', title: 'WWFP Thermobecher', desc: 'Urban Thermobecher 350ml — with WWFP design. Keeps your drink hot for hours. Perfect for mountain trips.', price: '30 €' },
+      { img: '/images/gifts/tragetasche.webp', alt: 'WWFP Cotton Bag', title: 'WWFP Cotton Bag', desc: 'Large cotton tote bag — 38 x 47 cm, with WWFP design. Sustainable alternative to plastic bags.', price: '25 €' },
+      { img: '/images/gifts/regenschirm.webp', alt: 'WWFP Umbrella', title: 'WWFP Umbrella', desc: 'Marksman Arch umbrella — protection from the rain, with WWFP design.', price: '55 €' },
+      { img: '/images/gifts/mikrofleece-jacke.webp', alt: 'WWFP Fleece Jacket', title: 'WWFP Fleece Jacket', desc: 'Projob microfleece jacket — warm, light and comfortable, with WWFP design.', price: '120 €' },
+      { img: '/images/gifts/kapuzenjacke.webp', alt: 'WWFP Hoodie', title: 'WWFP Hoodie', desc: 'Projob 2116 hoodie — with WWFP design. Warm, comfortable, meaningful.', price: '130 €' },
+      { img: '/images/gifts/foto-schluesselanhaenger.webp', alt: 'WWFP Photo Keychain', title: 'WWFP Photo Keychain', desc: 'Your favorite WWFP moment on a keychain — a little piece of the movement, always with you.', price: '20 €' },
+      { img: '/images/gifts/schluesselanhaenger.png', alt: 'WWFP Flashlight Keychain', title: 'WWFP Flashlight Keychain', desc: 'McQueen flashlight keychain — a small light with a big symbol.', price: '8 €' },
+      { img: '/images/gifts/visitenkartenmagnete.webp', alt: 'WWFP Card Magnets', title: 'WWFP Card Magnets', desc: 'Business-card-size magnets — a tiny WWFP souvenir for your fridge or office.', price: '5 €' },
+      { img: '/images/gifts/fan-sticker.svg', alt: 'WWFP Sticker Pack', title: 'WWFP Sticker Pack', desc: 'WWFP stickers, pen and magnets in one pack — small symbols of the movement for bag, laptop and fridge. Perfect as a small thank-you gift.', price: '10 €' },
+      { img: '/images/gifts/rucksack.webp', alt: 'WWFP Rucksack', title: 'WWFP Rucksack', soon: true, badge: 'Coming soon — min. 50 pcs', desc: 'Rucksack Daily by Tranzip — 15.6" laptop compartment, with WWFP patch. Minimum order of 50 pieces: as soon as donations make the order worthwhile, this pack becomes available.', price: '70 €' },
+    ],
+  },
+  {
+    id: 'brennerei',
+    icon: '🍎',
+    title: 'WWFP Mosterei & Brennerei',
+    items: [
+      { featured: true, img: '/images/gifts/brennerei-giftbox.svg', alt: 'WWFP Mosterei & Brennerei — Gift Box', badge: 'Limited Edition', title: 'WWFP Mosterei & Brennerei — Gift Box', desc: 'Premium handcrafted spirits and most from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and apple juice.', price: '150 €' },
+      { img: '/images/gifts/brennerei-most.svg', alt: 'Most (Apple Juice)', title: 'Most (Apple Juice)', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press. 1 L bottle.', price: 'from 8 €' },
+      { img: '/images/gifts/brennerei-schnaps.svg', alt: 'Fruchtschnaps', title: 'Fruchtschnaps (Fruit Brandy)', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from 15 €' },
+      { img: '/images/gifts/brennerei-besuch.svg', alt: 'Brennerei-Besuch', title: 'Brennerei-Besuch für 2 Personen', desc: 'A visit to our distillery in Dornbirn: watch the distillation, taste the most and brandies, leave with a story. The best gift for people who want to know where independence comes from.', price: '50 € (2 persons)' },
+    ],
+  },
+  {
+    id: 'services',
+    icon: '🛠️',
+    title: 'Services & Unabhängigkeit',
+    items: [
+      { img: '/images/gifts/svc-web.svg', alt: 'Webseite Gutschein', badge: 'Service · 450 €', title: 'Webseite (Leistungsgutschein)', desc: 'For a 450 € donation you receive a personal or project website from us — fast, modern, multilingual, deployed on Cloudflare. Redeemable at any time.', price: '450 €' },
+      { img: '/images/gifts/chat-basic.svg', alt: 'Free People Chat Basic', badge: 'Independence', featured: true, title: 'Free People Chat — Basic Membership (1 year)', desc: 'The app, a personal activation code and access to our mesh network — our own internet in case of emergency. Cancellable at any time. A gift that gives independence.', price: '24 €' },
+      { img: '/images/gifts/graphene-flash.svg', alt: 'GrapheneOS Flash', badge: 'Privacy', featured: true, title: 'GrapheneOS Flash Service', desc: 'We flash your own smartphone with GrapheneOS — privacy by default, no tracking, no Google. Every phone is set up by WWFP volunteers.', price: '200 €' },
+      { img: '/images/gifts/svc-server.svg', alt: 'Server Gutschein', badge: 'Service · 450 €', title: 'Server & DevOps Setup (Leistungsgutschein)', desc: 'The 450 € voucher is redeemable for this: Linux server, Docker, Cloudflare, CI/CD, backup strategy — your own infrastructure, set up and maintained by us.', price: '450 €' },
+      { img: '/images/gifts/chat-gold.svg', alt: 'Free People Chat Gold', badge: 'Independence', title: 'Free People Chat — Gold Membership (1 year)', desc: 'Everything from Basic plus invitations to all association events, name on the supporter wall, 10 % shop discount and a welcome pack.', price: '120 €' },
+      { img: '/images/gifts/graphene-phone.svg', alt: 'GrapheneOS Phone', badge: 'Privacy', title: 'GrapheneOS Phone + Flash', desc: 'Google Pixel 8a (approx. 450 €) or higher, flashed and configured by WWFP volunteers — freedom in your pocket, ready to use out of the box.', price: 'from 650 €' },
+      { img: '/images/gifts/svc-ai.svg', alt: 'AI Gutschein', badge: 'Service · 450 €', title: 'AI Integration & Automation (Leistungsgutschein)', desc: 'Local AI models, chatbots, automation of repetitive processes — with the 450 € voucher, on request. The data stays with the recipient.', price: '450 €' },
+      { img: '/images/gifts/chat-platinum.svg', alt: 'Free People Chat Platin', badge: 'Independence', title: 'Free People Chat — Platinum Membership (1 year)', desc: 'Everything from Gold, plus a day with us, a mesh network node registered under your name, and the annual platinum evening.', price: '300 €' },
+      { img: '/images/gifts/svc-video.svg', alt: 'Video Gutschein', badge: 'Service · 450 €', title: 'Video Production (Leistungsgutschein)', desc: 'Promo video, YouTube content, motion graphics, editing — from shoot to finished export. Redeemable here too.', price: '450 €' },
+      { img: '/images/gifts/svc-design.svg', alt: 'Design Gutschein', badge: 'Service · 450 €', title: 'Graphic Design & Branding (Leistungsgutschein)', desc: 'Logo, banners, social media graphics, complete branding — from concept to finished design. Redeemable at any time.', price: '450 €' },
+    ],
+  },
 ];
 ---
 
@@ -75,64 +84,48 @@ const gifts = [
         Every gift supports WWFP's mission. And it's not just stuff:
         everything we can do — a personal website, video, AI, servers, GrapheneOS,
         memberships, most and schnaps from our own distillery — can be gifted with a
-        donation. A 450 € service voucher gets the recipient one of our karg.design
-        services of their choice. Choose what you like, donate, and we'll have it made
-        and delivered.
+        donation. A 450 € service voucher gets the recipient one of our services of their
+        choice. Choose what you like, donate, and we'll have it made and delivered.
       </p>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <nav class="gifts-nav" aria-label="Gift categories">
-        {categories.map(c => (
-          <button class={`gifts-nav-btn ${c.id === 'all' ? 'is-active' : ''}`} data-cat={c.id}>
-            <span class="gifts-nav-icon">{c.icon}</span> {c.label}
-          </button>
-        ))}
-      </nav>
-
-      <div class="gifts-sections" id="gifts-sections">
-        {categories.filter(c => c.id !== 'all').map(c => {
-          const items = gifts.filter(g => g.cat === c.id);
-          return (
-            <div class="gifts-section" data-section={c.id}>
-              <h2 class="gifts-section-title"><span>{c.icon}</span> {c.label}</h2>
-              <div class="gifts-grid">
-                {items.map(g => (
-                  <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''}`}>
-                    {g.badge && <div class="gift-badge">{g.badge}</div>}
-                    <div class="gift-img">
-                      {g.img ? <img src={g.img} alt={g.alt} loading="lazy" /> : <span>{g.emoji}</span>}
-                    </div>
-                    {g.extras && (
-                      <div class="gift-img-thumbs">
-                        {g.extras.map(e => <img src={e} alt={g.alt} loading="lazy" />)}
-                      </div>
-                    )}
-                    <h3>{g.title}</h3>
-                    <p class="gift-desc">{g.desc}</p>
-                    <div class="gift-price">{g.price}</div>
-                    <a href={`/${lang}/support`} class="gift-btn">
-                      {g.soon ? 'Notify Me →' : 'Gift This →'}
-                    </a>
-                  </div>
-                ))}
-
-                {c.id === 'fan' && (
-                  <div class="gift-card gift-card--soon">
-                    <div class="gift-img"><span>✨</span></div>
-                    <h3>More Coming Soon</h3>
-                    <p class="gift-desc">
-                      Moroccan artisan crafts, natural goods from the Atlas Mountains, and more. Stay tuned!
-                    </p>
+      {sections.map(sec => (
+        <div class={`gifts-section ${sec.items.length <= PREVIEW ? 'is-expanded' : ''}`} data-section={sec.id}>
+          <h2 class="gifts-section-title"><span>{sec.icon}</span> {sec.title}</h2>
+          <div class="gifts-grid">
+            {sec.items.map((g, i) => (
+              <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''} ${i >= PREVIEW ? 'gift-card--extra' : ''}`}>
+                {g.badge && <div class="gift-badge">{g.badge}</div>}
+                <div class="gift-img">
+                  <img src={g.img} alt={g.alt} loading="lazy" />
+                </div>
+                {g.extras && (
+                  <div class="gift-img-thumbs">
+                    {g.extras.map(e => <img src={e} alt={g.alt} loading="lazy" />)}
                   </div>
                 )}
+                <h3>{g.title}</h3>
+                <p class="gift-desc">{g.desc}</p>
+                <div class="gift-price">{g.price}</div>
+                <a href={`/${lang}/support`} class="gift-btn">
+                  {g.soon ? 'Notify Me →' : 'Gift This →'}
+                </a>
               </div>
+            ))}
+          </div>
+          {sec.items.length > PREVIEW && (
+            <div class="gifts-toggle-wrap">
+              <button class="gifts-toggle" data-count={sec.items.length}>
+                <span class="gifts-toggle-label">Alle Artikel anzeigen</span>
+                <span class="gifts-toggle-caret">▾</span>
+              </button>
             </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      ))}
 
       <div class="gifts-notice">
         <p>
@@ -147,16 +140,17 @@ const gifts = [
 </Base>
 
 <script>
-  const btns = document.querySelectorAll('.gifts-nav-btn');
-  const sections = document.querySelectorAll('#gifts-sections .gifts-section');
-  btns.forEach(btn => {
+  document.querySelectorAll('.gifts-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      const cat = btn.dataset.cat;
-      sections.forEach(sec => {
-        sec.style.display = (cat === 'all' || sec.dataset.section === cat) ? '' : 'none';
-      });
+      const section = btn.closest('.gifts-section');
+      const expanded = section.classList.toggle('is-expanded');
+      const label = btn.querySelector('.gifts-toggle-label');
+      const count = btn.dataset.count;
+      if (expanded) {
+        label.textContent = 'Weniger anzeigen';
+      } else {
+        label.textContent = `Alle ${count} Artikel anzeigen`;
+      }
     });
   });
 </script>
@@ -200,62 +194,34 @@ const gifts = [
     padding: 4.5rem 0;
   }
 
-  .gifts-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-bottom: 2.5rem;
-  }
-
-  .gifts-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--ink);
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.55rem 1.2rem;
-    cursor: pointer;
-    transition: all var(--transition);
-  }
-
-  .gifts-nav-btn:hover {
-    border-color: var(--lime-deep);
-    transform: translateY(-1px);
-  }
-
-  .gifts-nav-btn.is-active {
-    background: var(--ink);
-    color: #fff;
-    border-color: var(--ink);
-  }
-
-  .gifts-nav-icon { font-size: 1.05rem; line-height: 1; }
-
-  .gifts-sections {
-    margin-bottom: 3rem;
-  }
-
   .gifts-section {
-    margin-bottom: 3.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .gifts-section:last-of-type {
+    margin-bottom: 0;
   }
 
   .gifts-section-title {
-    font-size: 1.6rem;
-    margin-bottom: 1.4rem;
+    font-size: 1.7rem;
+    margin-bottom: 1.6rem;
     padding-bottom: 0.6rem;
     border-bottom: 2px solid var(--lime);
+  }
+
+  .gifts-section-title span {
+    margin-right: 0.4rem;
   }
 
   .gifts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.5rem;
+  }
+
+  /* Preview limit: extra cards hidden until the section is expanded. */
+  .gifts-section:not(.is-expanded) .gift-card--extra {
+    display: none;
   }
 
   .gift-card {
@@ -266,6 +232,8 @@ const gifts = [
     text-align: center;
     box-shadow: var(--shadow);
     transition: transform var(--transition), box-shadow var(--transition);
+    display: flex;
+    flex-direction: column;
   }
 
   .gift-card:hover {
@@ -290,6 +258,7 @@ const gifts = [
     padding: 0.25rem 0.9rem;
     border-radius: 20px;
     white-space: nowrap;
+    z-index: 2;
   }
 
   .gift-card--soon {
@@ -306,7 +275,6 @@ const gifts = [
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
     margin-bottom: 1rem;
     overflow: hidden;
   }
@@ -314,7 +282,7 @@ const gifts = [
   .gift-img img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
   }
 
   .gift-img-thumbs {
@@ -326,7 +294,7 @@ const gifts = [
   .gift-img-thumbs img {
     flex: 1;
     height: 90px;
-    object-fit: contain;
+    object-fit: cover;
     background: var(--paper-alt);
     border-radius: var(--radius);
   }
@@ -341,6 +309,7 @@ const gifts = [
     color: var(--ink-soft);
     line-height: 1.5;
     margin-bottom: 1rem;
+    flex: 1;
   }
 
   .gift-price {
@@ -370,6 +339,36 @@ const gifts = [
     background: var(--ink-faint);
   }
 
+  .gifts-toggle-wrap {
+    text-align: center;
+    margin-top: 1.75rem;
+  }
+
+  .gifts-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.65rem 1.5rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .gifts-toggle:hover {
+    border-color: var(--lime-deep);
+    background: #f4fae6;
+  }
+
+  .gifts-toggle-caret {
+    transition: transform var(--transition);
+  }
+
   .gifts-notice {
     text-align: center;
     padding: 1.5rem;
@@ -382,7 +381,5 @@ const gifts = [
 
   @media (max-width: 600px) {
     .gifts-grid { grid-template-columns: 1fr; }
-    .gifts-nav { gap: 0.4rem; }
-    .gifts-nav-btn { padding: 0.45rem 0.9rem; font-size: 0.82rem; }
   }
 </style>
