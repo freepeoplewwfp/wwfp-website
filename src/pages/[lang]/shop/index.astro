@@ -53,8 +53,6 @@ const content = {
       docsIntro: 'Damit wir wissen, mit wem wir handeln. Diese Dateien wählst du jetzt aus — sie werden gleich per E-Mail angehängt.',
       docId: 'Ausweis / Reisepass',
       docIdNote: 'Seite mit Name, Foto und Geburtsdatum',
-      docProof: 'Wohnsitznachweis',
-      docProofNote: 'z.B. Meldebescheid oder Rechnung mit Adresse',
       docPhoto: 'Foto deiner Arbeit',
       docPhotoNote: 'ein bis drei Bilder deiner Produkte',
       consent: 'Ich erkläre mich einverstanden, dass WWFP meine Angaben und Dokumente zur Prüfung meiner Identität verarbeitet, und ich akzeptiere die 15% WWFP-Beitragsrate auf Verkaufspreise.',
@@ -107,8 +105,6 @@ const content = {
       docsIntro: 'So we know who we trade with. Select the files now — they will be attached to the email.',
       docId: 'ID card / Passport',
       docIdNote: 'Page with name, photo and date of birth',
-      docProof: 'Proof of address',
-      docProofNote: 'e.g. registration certificate or bill with your address',
       docPhoto: 'Photo of your work',
       docPhotoNote: 'one to three images of your products',
       consent: 'I agree that WWFP processes my details and documents to verify my identity, and I accept the 15% WWFP fee on sale prices.',
@@ -207,10 +203,6 @@ const r = text.reg;
             <small>{r.docIdNote}</small>
           </div>
           <div class="reg-file">
-            <label>{r.docProof}<input name="docProof" type="file" accept="image/*,application/pdf" /></label>
-            <small>{r.docProofNote}</small>
-          </div>
-          <div class="reg-file">
             <label>{r.docPhoto}<input name="docPhoto" type="file" accept="image/*" multiple /></label>
             <small>{r.docPhotoNote}</small>
           </div>
@@ -296,7 +288,7 @@ const r = text.reg;
         `Beschreibung: ${d.description}`,
         (d.links ? `Links: ${d.links}` : '').trim() + '',
         '',
-        r.mailAttach + [fileName(d.docId), fileName(d.docProof), ...f.getAll('docPhoto').map(fileName)].filter(Boolean).join(', ')
+        r.mailAttach + [fileName(d.docId), ...f.getAll('docPhoto').map(fileName)].filter(Boolean).join(', ')
       ].filter((l, i, arr) => !(l === '' && (i === 0 || i === arr.length - 1))).join('\n');
 
       const mailto = `mailto:info@wwfp.global?subject=${encodeURIComponent(r.mailSubject + ': ' + d.firstName + ' ' + d.lastName + ' — ' + d.shopName)}&body=${encodeURIComponent(mailBody)}`;
