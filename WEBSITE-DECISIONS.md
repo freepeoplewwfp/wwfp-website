@@ -1,0 +1,36 @@
+# WEBSITE-DECISIONS.md — die einzige Wahrheit
+
+> Chris hat am 2026-12-09 klar gesagt: **Es muss aufhören, vor und zurück zu bauen.**
+> Diese Datei ist dafür da: Jede Design-/Struktur-Entscheidung wird hier
+> festgehalten. Vor jeder größeren Änderung liest Jenny diese Datei, bestätigt
+> das Ziel in 1–2 Sätzen im Chat, implementiert, deployt, verifiziert — und
+> loggt die Entscheidung unten im Changelog.
+
+## Regeln
+
+1. **Kein Umbau ohne Eintrag.** Neue Entscheidung → hier dokumentieren, bevor oder direkt nach der Implementierung.
+2. **Zuerst Ziel bestätigen.** Bei Änderungen über einer Sektion: Chris' Briefing in 1–2 Sätzen wiedergeben, dann bauen.
+3. **Nicht neu erfinden.** Vorhandene Sektionen/Bilder/Texte bleiben, solange Chris sie nicht ändert.
+4. **Verifizieren vor "fertig".** Build + Deploy + `curl`-Prüfung der live URL. Erst dann melden.
+
+## Design-Entscheidungen (Stand: 2026-12-09)
+
+| Thema | Entscheidung |
+|---|---|
+| Look & Feel | Pine (dunkelgrün) + Lime (gelbgrün) + Paper (hell). Bleibt so. |
+| Home-Seite | Hero-Foto, dann Scroll-Abschnitte mit **Bildern neben Texten**. Das gefällt Chris — daran orientiert. |
+| Leistungskarten (Home + /services) | **Echte Bilder** statt Emoji-Flecken. Bilder lokal mit Flux generiert: `public/images/services/{web,ai,video,design,server}.jpg`. Bild oben auf der Karte (16:10), dann Titel, Text, Preis. |
+| Menü-Seiten | Jede Seite braucht eigene Handschrift (eigene Hero-Bilder, eigene Aufbauten) — "sieht alles gleich" ist nicht ok. |
+| Home: "mehr Klarheit" | Chris findet die Home-Seite grundsätzlich gut ("das einzig Schöne"), aber "könnte klarer und besser zu sehen sein". Noch nicht konkretisiert — erst nachfragen, was genau. |
+
+## Weihnachts-Sprint (Ziel: Werbung, Zahlungen, Versand)
+
+| Teil | Status | Offene Frage an Chris |
+|---|---|---|
+| Zahlungen | Nichts geht noch. Banküberweisung mit Zahlungszweck funktioniert als Plan. | **Zahlungsmethode:** PayPal-Buttons auf Gifts-/Shop-Seite? Stripe? Oder nur Überweisung + PayPal-Link? |
+| Werbung | Nicht gestartet. | Kanäle: Facebook/Instagram (bestehende WWFP-Konten)? Text-Bilder oder Video? |
+| Versand | Nicht geklärt. | Wer verschickt (Chris von der Mosterei?), welche Kosten, welche Fristen bis wann bestellbar? |
+
+## Changelog
+
+- **2026-12-09** — Leistungskarten auf Home und /services: Emoji durch lokale Flux-Fotos ersetzt, Karten mit Bildkopf neu aufgebaut (Chris: "riesige grüne Flecken mit Emojis, sieht billig aus"). Datei angelegt.

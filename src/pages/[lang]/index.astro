@@ -20,11 +20,11 @@ const pfMoney = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionD
 const pfName = (o) => o?.[lang] || o?.de || o?.en;
 
 const services = [
-  { icon: '🌐', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
-  { icon: '🤖', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
-  { icon: '🎬', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
-  { icon: '🎨', title: s.designTitle, text: s.designText, price: s.designPrice },
-  { icon: '🖥️', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
+  { img: '/images/services/web.jpg', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
+  { img: '/images/services/ai.jpg', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
+  { img: '/images/services/video.jpg', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
+  { img: '/images/services/design.jpg', title: s.designTitle, text: s.designText, price: s.designPrice },
+  { img: '/images/services/server.jpg', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
 ];
 
 const purposes = [
@@ -162,12 +162,14 @@ const facts = [
       <div class="service-grid">
         {services.map(svc => (
           <article class="service-card">
-            <div class="service-icon">{svc.icon}</div>
-            <h3>{svc.title}</h3>
-            <p>{svc.text}</p>
-            <div class="service-foot">
-              <span class="price">{svc.price}</span>
-              <a class="card-link" href={`/${lang}/contact`}>{h.servicesCta} →</a>
+            <img class="service-img" src={svc.img} alt={svc.title} loading="lazy" />
+            <div class="service-body">
+              <h3>{svc.title}</h3>
+              <p>{svc.text}</p>
+              <div class="service-foot">
+                <span class="price">{svc.price}</span>
+                <a class="card-link" href={`/${lang}/contact`}>{h.servicesCta} →</a>
+              </div>
             </div>
           </article>
         ))}
@@ -492,7 +494,7 @@ const facts = [
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--pine-line);
     border-radius: var(--radius-lg);
-    padding: 1.8rem;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     transition: background var(--transition), transform var(--transition);
@@ -503,9 +505,18 @@ const facts = [
     transform: translateY(-3px);
   }
 
-  .service-icon {
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
+  .service-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  .service-body {
+    padding: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .service-card h3 {
@@ -561,6 +572,7 @@ const facts = [
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    padding: 1.8rem;
     background: rgba(201, 241, 58, 0.1);
     border: 1.5px dashed rgba(201, 241, 58, 0.4);
     color: #fff;

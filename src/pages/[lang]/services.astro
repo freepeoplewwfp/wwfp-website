@@ -16,11 +16,11 @@ const s = t.services;
 const h = t.homeNew;
 
 const services = [
-  { icon: '🌐', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
-  { icon: '🤖', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
-  { icon: '🎬', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
-  { icon: '🎨', title: s.designTitle, text: s.designText, price: s.designPrice },
-  { icon: '🖥️', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
+  { img: '/images/services/web.jpg', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
+  { img: '/images/services/ai.jpg', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
+  { img: '/images/services/video.jpg', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
+  { img: '/images/services/design.jpg', title: s.designTitle, text: s.designText, price: s.designPrice },
+  { img: '/images/services/server.jpg', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
 ];
 
 const portfolio = [
@@ -47,13 +47,13 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
       <div class="services-list">
         {services.map(svc => (
           <article class="service-card">
-            <div class="service-top">
-              <div class="service-icon">{svc.icon}</div>
+            <img class="service-img" src={svc.img} alt={svc.title} loading="lazy" />
+            <div class="service-body">
               <span class="price">{svc.price}</span>
+              <h2>{svc.title}</h2>
+              <p>{svc.text}</p>
+              <a class="card-link" href={`/${lang}/contact`}>{s.ctaBtn} →</a>
             </div>
-            <h2>{svc.title}</h2>
-            <p>{svc.text}</p>
-            <a class="card-link" href={`/${lang}/contact`}>{s.ctaBtn} →</a>
           </article>
         ))}
       </div>
@@ -168,7 +168,7 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 2rem;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow);
@@ -181,18 +181,23 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
     box-shadow: var(--shadow-lg);
   }
 
-  .service-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.1rem;
+  .service-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
   }
 
-  .service-icon {
-    font-size: 2rem;
+  .service-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .price {
+    align-self: flex-start;
+    margin-bottom: 1.1rem;
     font-family: var(--font-head);
     font-weight: 700;
     color: var(--pine-2);
