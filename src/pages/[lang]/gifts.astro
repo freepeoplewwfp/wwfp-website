@@ -92,34 +92,46 @@ const gifts = [
         ))}
       </nav>
 
-      <div class="gifts-grid" id="gifts-grid">
-        {gifts.map(g => (
-          <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''}`} data-cat={g.cat}>
-            {g.badge && <div class="gift-badge">{g.badge}</div>}
-            <div class="gift-img">
-              {g.img ? <img src={g.img} alt={g.alt} loading="lazy" /> : <span>{g.emoji}</span>}
-            </div>
-            {g.extras && (
-              <div class="gift-img-thumbs">
-                {g.extras.map(e => <img src={e} alt={g.alt} loading="lazy" />)}
-              </div>
-            )}
-            <h2>{g.title}</h2>
-            <p class="gift-desc">{g.desc}</p>
-            <div class="gift-price">{g.price}</div>
-            <a href={`/${lang}/support`} class="gift-btn">
-              {g.soon ? 'Notify Me →' : 'Gift This →'}
-            </a>
-          </div>
-        ))}
+      <div class="gifts-sections" id="gifts-sections">
+        {categories.filter(c => c.id !== 'all').map(c => {
+          const items = gifts.filter(g => g.cat === c.id);
+          return (
+            <div class="gifts-section" data-section={c.id}>
+              <h2 class="gifts-section-title"><span>{c.icon}</span> {c.label}</h2>
+              <div class="gifts-grid">
+                {items.map(g => (
+                  <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''}`}>
+                    {g.badge && <div class="gift-badge">{g.badge}</div>}
+                    <div class="gift-img">
+                      {g.img ? <img src={g.img} alt={g.alt} loading="lazy" /> : <span>{g.emoji}</span>}
+                    </div>
+                    {g.extras && (
+                      <div class="gift-img-thumbs">
+                        {g.extras.map(e => <img src={e} alt={g.alt} loading="lazy" />)}
+                      </div>
+                    )}
+                    <h3>{g.title}</h3>
+                    <p class="gift-desc">{g.desc}</p>
+                    <div class="gift-price">{g.price}</div>
+                    <a href={`/${lang}/support`} class="gift-btn">
+                      {g.soon ? 'Notify Me →' : 'Gift This →'}
+                    </a>
+                  </div>
+                ))}
 
-        <div class="gift-card gift-card--soon" data-cat="fan">
-          <div class="gift-img"><span>✨</span></div>
-          <h2>More Coming Soon</h2>
-          <p class="gift-desc">
-            Moroccan artisan crafts, natural goods from the Atlas Mountains, and more. Stay tuned!
-          </p>
-        </div>
+                {c.id === 'fan' && (
+                  <div class="gift-card gift-card--soon">
+                    <div class="gift-img"><span>✨</span></div>
+                    <h3>More Coming Soon</h3>
+                    <p class="gift-desc">
+                      Moroccan artisan crafts, natural goods from the Atlas Mountains, and more. Stay tuned!
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div class="gifts-notice">
@@ -136,14 +148,14 @@ const gifts = [
 
 <script>
   const btns = document.querySelectorAll('.gifts-nav-btn');
-  const cards = document.querySelectorAll('#gifts-grid .gift-card');
+  const sections = document.querySelectorAll('#gifts-sections .gifts-section');
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
       btns.forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       const cat = btn.dataset.cat;
-      cards.forEach(card => {
-        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+      sections.forEach(sec => {
+        sec.style.display = (cat === 'all' || sec.dataset.section === cat) ? '' : 'none';
       });
     });
   });
@@ -225,11 +237,25 @@ const gifts = [
 
   .gifts-nav-icon { font-size: 1.05rem; line-height: 1; }
 
+  .gifts-sections {
+    margin-bottom: 3rem;
+  }
+
+  .gifts-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .gifts-section-title {
+    font-size: 1.6rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--lime);
+  }
+
   .gifts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1.5rem;
-    margin-bottom: 3rem;
   }
 
   .gift-card {
@@ -305,7 +331,7 @@ const gifts = [
     border-radius: var(--radius);
   }
 
-  .gift-card h2 {
+  .gift-card h3 {
     font-size: 1.2rem;
     margin-bottom: 0.5rem;
   }
