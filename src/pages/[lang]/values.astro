@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -25,12 +26,7 @@ const values = [
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{t.values.title}</h1>
-      <p class="page-hero-text">{t.values.intro}</p>
-    </div>
-  </section>
+  <PageHero img="/images/Freedom.jpg" kicker="WWFP" title={t.values.title} text={t.values.intro} />
 
   <section class="section">
     <div class="wrap">

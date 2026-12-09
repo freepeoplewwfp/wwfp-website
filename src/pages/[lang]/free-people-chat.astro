@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -16,15 +17,17 @@ const isDe = lang === 'de';
 ---
 
 <Base lang={lang} t={t}>
+  <PageHero
+    img="/images/grapheneos-banner-final.png"
+    kicker={isDe ? 'Unsere App' : 'Our app'}
+    title="Free People Chat"
+    text={isDe
+      ? 'Sichere, offene Kommunikation — von uns gebaut, auf unserem Server, frei von Store-Kontrollen.'
+      : 'Secure, open communication — built by us, on our server, free from store controls.'}
+  />
+
   <section class="chat-page">
     <div class="wrap">
-      <p class="eyebrow">{isDe ? 'Unsere App' : 'Our app'}</p>
-      <h1>{isDe ? 'Free People Chat' : 'Free People Chat'}</h1>
-      <p class="lede">
-        {isDe
-          ? 'Sichere, offene Kommunikation — von uns gebaut, auf unserem Server, frei von Store-Kontrollen.'
-          : 'Secure, open communication — built by us, on our server, free from store controls.'}
-      </p>
 
       <div class="download-card">
         <div class="download-info">

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 import projectsData from '../../data/projects.json';
@@ -19,13 +20,7 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="kicker kicker-center">WWFP</p>
-      <h1>🎯 Projekte</h1>
-      <p class="page-hero-text">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den <strong>Zahlungszweck</strong> — wir buchen ihn exakt so, wie du ihn dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung — aktuell steht das Startguthaben des Vereins, und jede echte Einnahme und Ausgabe erscheint hier, sobald sie gebucht ist.</p>
-    </div>
-  </section>
+  <PageHero img="/images/wwfp-purpose-infra.jpg" kicker="WWFP" title="🎯 Projekte" text="Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den Zahlungszweck — wir buchen ihn exakt so, wie du dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung." />
 
   <section class="section">
     <div class="wrap">

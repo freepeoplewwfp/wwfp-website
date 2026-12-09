@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -15,20 +16,16 @@ const t = getTranslations(lang);
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{t.getInvolved.title}</h1>
-      <p class="page-hero-text">{t.getInvolved.intro}</p>
-    </div>
-  </section>
+  <PageHero img="/images/wwfp-independence.jpg" kicker="WWFP" title={t.getInvolved.title} text={t.getInvolved.intro} />
 
   <section class="section">
     <div class="wrap">
+      <h2 class="section-title"><span>🤝</span> Mitgliedschaft</h2>
       <div class="involvement-grid">
         <!-- Passive -->
         <div class="inv-card">
           <div class="card-icon">🌱</div>
-          <h2>{t.getInvolved.passiveTitle}</h2>
+          <h3>{t.getInvolved.passiveTitle}</h3>
           <p class="mb-md">{t.getInvolved.passiveText}</p>
           <ul class="check-list">
             <li>{t.getInvolved.passivePoint1}</li>
@@ -40,7 +37,7 @@ const t = getTranslations(lang);
         <!-- Active -->
         <div class="inv-card inv-card--active">
           <div class="card-icon">🤝</div>
-          <h2>{t.getInvolved.activeTitle}</h2>
+          <h3>{t.getInvolved.activeTitle}</h3>
           <p class="mb-md">{t.getInvolved.activeText}</p>
           <ul class="check-list">
             <li>{t.getInvolved.activePoint1}</li>
@@ -56,7 +53,7 @@ const t = getTranslations(lang);
       </div>
 
       <div class="seek-section mt-lg">
-        <h2 class="seek-title">📢 Wofür wir gerade Menschen suchen</h2>
+        <h2 class="section-title"><span>📢</span> Wofür wir gerade Menschen suchen</h2>
         <p class="seek-intro">WWFP baut eine unabhängige Infrastruktur auf — weltweit, ohne Geld von Regierungen, Firmen oder Parteien. Dafür suchen wir genau diese drei Gruppen von Menschen:</p>
 
         <div class="seek-grid">
@@ -111,6 +108,19 @@ const t = getTranslations(lang);
 
   h1, h2, h3 {
     color: var(--ink);
+  }
+
+  /* Container-Titel — identisch mit Gifts-Seite */
+  .section-title {
+    font-size: 1.7rem;
+    color: var(--ink);
+    margin-bottom: 1.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--lime);
+  }
+
+  .section-title span {
+    margin-right: 0.4rem;
   }
 
   .page-hero {
@@ -170,8 +180,8 @@ const t = getTranslations(lang);
     background: linear-gradient(180deg, rgba(201, 241, 58, 0.08) 0%, #fff 40%);
   }
 
-  .inv-card h2 {
-    font-size: 1.4rem;
+  .inv-card h3 {
+    font-size: 1.3rem;
     margin-bottom: 0.8rem;
   }
 
@@ -218,12 +228,6 @@ const t = getTranslations(lang);
     margin: 4rem auto 0;
     padding-top: 3rem;
     border-top: 1px solid var(--line);
-  }
-
-  .seek-title {
-    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-    text-align: center;
-    margin-bottom: 0.8rem;
   }
 
   .seek-intro {

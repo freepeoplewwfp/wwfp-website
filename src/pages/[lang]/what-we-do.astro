@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -24,13 +25,7 @@ const gallery = ['/images/wwfp-12.jpg', '/images/wwfp-13.jpg', '/images/wwfp-16.
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="kicker">{t.purpose.kicker}</p>
-      <h1>{t.purpose.title}</h1>
-      <p class="page-hero-text">{t.purpose.intro}</p>
-    </div>
-  </section>
+  <PageHero img="/images/wwfp-purpose-energy.jpg" kicker={t.purpose.kicker} title={t.purpose.title} text={t.purpose.intro} />
 
   <section class="projects">
     <div class="wrap">

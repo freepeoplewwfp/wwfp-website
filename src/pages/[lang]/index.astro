@@ -35,9 +35,9 @@ const purposes = [
 ];
 
 const joinCards = [
-  { title: h.join1Title, text: h.join1Text, cta: h.join1Cta },
-  { title: h.join2Title, text: h.join2Text, cta: h.join2Cta },
-  { title: h.join3Title, text: h.join3Text, cta: h.join3Cta },
+  { icon: '🤝', title: h.join1Title, short: h.join1Short },
+  { icon: '🌱', title: h.join2Title, short: h.join2Short },
+  { icon: '🎨', title: h.join3Title, short: h.join3Short },
 ];
 
 const facts = [
@@ -182,18 +182,18 @@ const facts = [
     </div>
   </section>
 
-  <!-- 6 · Get involved -->
+  <!-- 6 · Get involved — kurzer Teaser, Details auf /get-involved -->
   <section class="join">
     <div class="wrap">
-      <p class="kicker kicker-center">{h.joinKicker}</p>
-      <h2 class="center">{h.joinTitle}</h2>
-      <p class="section-lede center">{h.joinText}</p>
+      <h2 class="join-title"><span>🤝</span> {h.joinKicker}</h2>
+      <p class="section-lede">{h.joinTitle} {h.joinText}</p>
       <div class="join-grid">
         {joinCards.map(card => (
           <article class="join-card">
+            <div class="join-icon">{card.icon}</div>
             <h3>{card.title}</h3>
-            <p>{card.text}</p>
-            <a class="card-link-dark" href={`/${lang}/get-involved`}>{card.cta} →</a>
+            <p>{card.short}</p>
+            <a class="card-link-dark" href={`/${lang}/get-involved`}>{h.joinMore} →</a>
           </article>
         ))}
       </div>
@@ -598,9 +598,21 @@ const facts = [
     transform: translateX(6px);
   }
 
-  /* 6 · Join */
+  /* 6 · Join — Teaser im Container-Stil (wie Gifts) */
   .join {
     padding: 6rem 0;
+  }
+
+  .join-title {
+    font-size: 1.7rem;
+    color: var(--ink);
+    margin-bottom: 1.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--lime);
+  }
+
+  .join-title span {
+    margin-right: 0.4rem;
   }
 
   .join-grid {
@@ -613,29 +625,35 @@ const facts = [
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 2rem;
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition);
   }
 
   .join-card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
-    border-color: var(--lime-deep);
+  }
+
+  .join-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.9rem;
   }
 
   .join-card h3 {
-    font-size: 1.22rem;
-    margin-bottom: 0.8rem;
+    font-size: 1.2rem;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
   }
 
   .join-card p {
     color: var(--ink-soft);
     font-size: 0.95rem;
-    line-height: 1.65;
+    line-height: 1.6;
     flex: 1;
-    margin-bottom: 1.4rem;
+    margin-bottom: 1.2rem;
   }
 
   .card-link-dark {

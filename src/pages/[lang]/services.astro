@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -34,13 +35,7 @@ const reasons = [s.why1, s.why2, s.why3, s.why4, s.why5];
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="kicker">{h.servicesKicker}</p>
-      <h1>{s.title}</h1>
-      <p class="page-hero-text">{s.subtitle}</p>
-    </div>
-  </section>
+  <PageHero img="/images/services-banner.jpeg" kicker={h.servicesKicker} title={s.title} text={s.subtitle} />
 
   <section class="services-section">
     <div class="wrap">

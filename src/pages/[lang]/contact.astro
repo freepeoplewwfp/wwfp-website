@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -16,12 +17,7 @@ const c = t.contact;
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{c.title}</h1>
-      <p class="page-hero-text">{c.intro}</p>
-    </div>
-  </section>
+  <PageHero img="/images/contact.jpeg" kicker="WWFP" title={c.title} text={c.intro} />
 
   <section class="section">
     <div class="wrap">

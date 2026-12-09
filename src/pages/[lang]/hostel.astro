@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -52,12 +53,7 @@ const text = hostelText[lang] || hostelText.de;
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{text.title}</h1>
-      <p class="page-hero-text">{text.subtitle}</p>
-    </div>
-  </section>
+  <PageHero img="/images/chaouen/chaouen-banner.jpg" kicker="Chaouen · Marokko" title={text.title} text={text.subtitle} />
 
   <section class="section">
     <div class="wrap">

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -17,12 +18,7 @@ const p = t.privacy || {};
 
 <Base lang={lang} t={t}>
   <!-- Hero -->
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{p.heroTitle || 'Your Privacy Matters'}</h1>
-      <p class="page-hero-text">{p.heroSubtitle || 'Digital rights are human rights. We defend them.'}</p>
-    </div>
-  </section>
+  <PageHero img="/images/privacy-banner.jpg" kicker="WWFP" title={p.heroTitle || 'Datenschutz'} text={p.heroSubtitle || 'Digitale Rechte sind Menschenrechte.'} />
 
   <!-- Chat Control Warning -->
   <section class="p-section">

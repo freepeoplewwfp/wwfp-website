@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -77,18 +78,7 @@ const sections = [
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>🎁 Gifts that Give Back</h1>
-      <p class="page-hero-text">
-        Every gift supports WWFP's mission. And it's not just stuff:
-        everything we can do — a personal website, video, AI, servers, GrapheneOS,
-        memberships, most and schnaps from our own distillery — can be gifted with a
-        donation. A 450 € service voucher gets the recipient one of our services of their
-        choice. Choose what you like, donate, and we'll have it made and delivered.
-      </p>
-    </div>
-  </section>
+  <PageHero img="/images/gifts/tshirt.webp" kicker="WWFP" title="🎁 Gifts that Give Back" text="Jedes Geschenk unterstützt die WWFP-Mission — Fan-Artikel, Most & Schnaps aus unserer Mosterei, Leistungen, Mitgliedschaften und Unabhängigkeit. Eine 450-€-Spende gibt dem Beschenkten eine Leistung seiner Wahl." />
 
   <section class="section">
     <div class="wrap">

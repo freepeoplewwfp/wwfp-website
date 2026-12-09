@@ -1,0 +1,87 @@
+---
+// Gemeinsamer Seiten-Header: Bild-Hintergrund + dunkler Verlauf + Titel.
+// Damit sieht man auf jeder Unterseite sofort, wo man ist.
+interface Props {
+  img: string;
+  alt?: string;
+  kicker?: string;
+  title: string;
+  text?: string;
+}
+const { img, alt = '', kicker, title, text } = Astro.props;
+---
+
+<section class="page-hero">
+  <img class="page-hero-bg" src={img} alt={alt} />
+  <div class="page-hero-overlay"></div>
+  <div class="wrap page-hero-inner">
+    {kicker && <p class="page-hero-kicker">{kicker}</p>}
+    <h1>{title}</h1>
+    {text && <p class="page-hero-text">{text}</p>}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 340px;
+  }
+
+  .page-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  .page-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 18, 12, 0.85) 0%,
+      rgba(10, 18, 12, 0.62) 50%,
+      rgba(10, 18, 12, 0.4) 100%
+    );
+  }
+
+  .page-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3.5rem;
+  }
+
+  .page-hero-kicker {
+    color: #c9f13a;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  .page-hero h1 {
+    color: #fff;
+    font-size: clamp(2.1rem, 4.5vw, 3.1rem);
+    line-height: 1.15;
+    margin-bottom: 1.1rem;
+  }
+
+  .page-hero-text {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.12rem;
+    line-height: 1.7;
+    max-width: 720px;
+  }
+
+  @media (max-width: 600px) {
+    .page-hero { min-height: 280px; }
+    .page-hero-inner { padding: 3.5rem 1.5rem 2.75rem; }
+  }
+</style>
