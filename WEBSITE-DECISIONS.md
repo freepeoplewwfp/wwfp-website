@@ -22,6 +22,7 @@
 | Leistungskarten (Home + /services) | **Echte Bilder** statt Emoji-Flecken. Bilder lokal mit Flux generiert: `public/images/services/{web,ai,video,design,server}.jpg`. Bild oben auf der Karte (16:10), dann Titel, Text, Preis. |
 | Menü-Seiten | Jede Seite braucht eigene Handschrift (eigene Hero-Bilder, eigene Aufbauten) — "sieht alles gleich" ist nicht ok. |
 | Home: "mehr Klarheit" | Chris findet die Home-Seite grundsätzlich gut ("das einzig Schöne"), aber "könnte klarer und besser zu sehen sein". Noch nicht konkretisiert — erst nachfragen, was genau. |
+| Deploy | **Production = Branch `main`** (Cloudflare Pages wwfp-website). Arbeiten auf `redesign`, dann `git push origin redesign:main` (Fast-Forward). Nur Push auf `redesign` = Preview, kein Live-Update. |
 
 ## Weihnachts-Sprint (Ziel: Werbung, Zahlungen, Versand)
 
