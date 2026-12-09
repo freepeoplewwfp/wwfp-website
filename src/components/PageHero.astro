@@ -11,15 +11,17 @@ interface Props {
   pos?: string;
   /** Textseite: "left" (Default) oder "right" — Gradiente & Ausrichtung flippen */
   align?: 'left' | 'right';
+  /** Textblock in der linken Hälfte vertikal zentrieren (statt oben angedockt) */
+  center?: boolean;
 }
-const { img, alt = '', kicker, title, text, pos, align = 'left' } = Astro.props;
+const { img, alt = '', kicker, title, text, pos, align = 'left', center = false } = Astro.props;
 const right = align === 'right';
 ---
 
-<section class={`page-hero ${right ? 'page-hero--right' : ''}`}>
+<section class={`page-hero ${right ? 'page-hero--right' : ''} ${center ? 'page-hero--center' : ''}`}>
   <img class="page-hero-bg" src={img} alt={alt} style={pos ? `object-position: ${pos}` : undefined} />
   <div class="page-hero-overlay"></div>
-  <div class={`wrap page-hero-inner ${right ? 'page-hero-inner--right' : ''}`}>
+  <div class={`wrap page-hero-inner ${right ? 'page-hero-inner--right' : ''} ${center ? 'page-hero-inner--center' : ''}`}>
     {kicker && <p class="page-hero-kicker">{kicker}</p>}
     <h1>{title}</h1>
     {text && <p class="page-hero-text">{text}</p>}
@@ -80,6 +82,17 @@ const right = align === 'right';
     text-align: right;
   }
 
+  /* Zentrierter Textblock: linke Hälfte, mittig vertikal */
+  .page-hero-inner--center {
+    max-width: 55%;
+    margin: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 2rem;
+  }
+
   .page-hero-kicker {
     color: #c9f13a;
     font-size: 0.85rem;
@@ -110,6 +123,7 @@ const right = align === 'right';
   @media (max-width: 600px) {
     .page-hero { min-height: 200px; }
     .page-hero-inner { padding: 3.5rem 1.5rem 2.75rem; }
+    .page-hero-inner--center { max-width: 100%; min-height: 0; display: block; }
     /* Auf dem Handy: Motiv unten halten, Text oben — und Ausrichtung egal */
     .page-hero-bg { object-position: center 70%; }
     .page-hero-inner--right { text-align: left; }
