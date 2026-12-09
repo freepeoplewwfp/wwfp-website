@@ -35,3 +35,4 @@
 ## Changelog
 
 - **2026-12-09** — Leistungskarten auf Home und /services: Emoji durch lokale Flux-Fotos ersetzt, Karten mit Bildkopf neu aufgebaut (Chris: "riesige grüne Flecken mit Emojis, sieht billig aus"). Datei angelegt.
+- **2026-12-09** — Gemeinsamer Bild-Header (`components/PageHero.astro`: Foto + dunkler Verlauf + Lime-Kicker + weißer Titel) auf **allen 13 Unterseiten** eingesetzt (Chris: "alles nur weiß und text, man weiß nicht, wo man ist"). Duplikat aufgelöst: Home-Mitmachen ist jetzt ein kurzer Container-Teaser (3 Karten + "Mehr erfahren"), `/get-involved` ist die ausführliche Seite (Mitgliedschaft + "Wofür wir Menschen suchen"). Regel: **einmal kurz im Scroll-Down, einmal ausführlich auf der eigenen Seite, überall identisches Karten-/Header-Design.**
