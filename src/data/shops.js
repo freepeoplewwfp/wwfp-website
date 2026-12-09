@@ -33,6 +33,7 @@ export const shops = [
     video: '/videos/dar-al-atlas-shop.mp4',
     youtubeShort: 'Ygi1cSGUez0',
     description: 'House of Atlas — rooted in the ancient medina, where leather and metalwork traditions span centuries.',
+    placeholder: true,
   },
   {
     slug: 'souk-al-anouar',
@@ -42,6 +43,7 @@ export const shops = [
     country: 'Morocco',
     image: '/images/chaouen/chaouen-1.jpg',
     description: 'The Market of Lights — a vibrant souk where colors, spices, and craftsmanship meet.',
+    placeholder: true,
   },
   {
     slug: 'kasbah-khadija',

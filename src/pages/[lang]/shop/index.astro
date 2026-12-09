@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import PageHero from '../../../components/PageHero.astro';
 import { shops } from '../../../data/shops.js';
 import { languages } from '../../../i18n/config.js';
 import { getTranslations } from '../../../i18n/utils.js';
@@ -58,12 +59,7 @@ const realShops = shops.filter(s => !s.placeholder);
 ---
 
 <Base lang={lang} t={t}>
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>{text.title}</h1>
-      <p class="page-hero-text">{text.subtitle}</p>
-    </div>
-  </section>
+  <PageHero img="/images/headers/header-shop.jpg" alt="Handwerkliche Werkstatt mit Handwerkern und handgemachten Waren" title={text.title} text={text.subtitle} />
 
   <section class="section">
     <div class="wrap">
@@ -119,31 +115,6 @@ const realShops = shops.filter(s => !s.placeholder);
   }
 
   h1, h2, h3 { color: var(--ink); }
-
-  .page-hero {
-    background: var(--paper);
-    padding: 5.5rem 0 3.5rem;
-    text-align: center;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .page-hero .wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .page-hero h1 {
-    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-    margin-bottom: 1.2rem;
-  }
-
-  .page-hero-text {
-    color: var(--ink-soft);
-    font-size: 1.12rem;
-    line-height: 1.7;
-    max-width: 640px;
-  }
 
   .section {
     background: var(--paper-alt);
