@@ -20,44 +20,119 @@ const content = {
     subtitle: 'Handgemachte Ware von Menschen, nicht von Firmen. Registriere dich und verkaufe direkt über WWFP — du bestimmst deine Preise, wir kümmern uns um den Rest.',
     howTitle: 'Wie es funktioniert',
     howSteps: [
-      { num: '1', title: 'Registrieren', text: 'Du bist Handwerker, Künstler oder Hippie mit handgemachter Ware? Registriere dich bei WWFP über das Kontaktformular.' },
-      { num: '2', title: 'Profil & Banner', text: 'Nach der Freigabe gestaltest du dein Shop-Profil: Banner, Beschreibung, Profilbild. Alles in deinem Style.' },
-      { num: '3', title: 'Artikel hochladen', text: 'Lade deine Produkte hoch — Fotos, Beschreibung, Preis. Du bestimmst was und wie viel. Du gestaltest deine Preise selbst.' },
-      { num: '4', title: 'Prüfung & Freigabe', text: 'Wir prüfen jeden Artikel kurz — keine Massenware, keine Kopien. Nur echtes Handwerk. Nach Prüfung geht dein Artikel live.' },
+      { num: '1', title: 'Registrieren', text: 'Du bist Handwerker, Künstler oder Hippie mit handgemachter Ware? Öffne das Registrierungsfenster und verrate uns, wer du bist.' },
+      { num: '2', title: 'Prüfung & Freigabe', text: 'Wir schauen uns deine Angaben und Dokumente an — wir müssen wissen, wer bei uns handelt. Nach Freigabe bekommst du eine E-Mail.' },
+      { num: '3', title: 'Profil & Banner', text: 'Gestalte dein Shop-Profil: Banner, Beschreibung, Profilbild. Alles in deinem Style.' },
+      { num: '4', title: 'Artikel hochladen', text: 'Lade deine Produkte hoch — Fotos, Beschreibung, Preis. Du bestimmst was und wie viel. Du gestaltest deine Preise selbst.' },
       { num: '5', title: 'Verkaufen', text: 'Kunden kaufen über unsere Plattform. Du behältst 85% des Verkaufspreises. 15% fließen an WWFP — direkt in den Vereinszweck.' }
     ],
-    yourShop: 'Dein Shop hier',
-    yourShopText: 'Registriere dich jetzt und verkaufe deine handgemachte Ware über WWFP.',
     register: 'Jetzt registrieren',
-    visit: 'Shop besuchen →',
-    footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.'
+    footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.',
+    reg: {
+      title: 'Registriere dich',
+      intro: 'Wir handeln nur mit Menschen, die wir kennen. Verrate uns, wer du bist und was du machst — wir prüfen deine Angaben und melden uns.',
+      close: 'Schließen',
+      secPerson: '1 · Wer bist du?',
+      firstName: 'Vorname',
+      lastName: 'Nachname',
+      birth: 'Geburtsdatum',
+      street: 'Straße & Hausnummer',
+      zip: 'Postleitzahl',
+      city: 'Ort',
+      country: 'Land',
+      email: 'E-Mail',
+      phone: 'Telefon',
+      secShop: '2 · Dein Shop',
+      shopName: 'Shop-Name',
+      category: 'Was machst du?',
+      categories: ['Holz', 'Glas & Töpferie', 'Gewebe & Textilien', 'Schmuck', 'Kunst & Malerei', 'Keramik & Kerzen', 'Lebensmittel (handgemacht)', 'Sonstiges'],
+      description: 'Beschreibe kurz deine Arbeit',
+      descriptionPh: 'Was ist handgemacht, wie lange machst du es, was ist deine Geschichte?',
+      links: 'Instagram / Website (optional)',
+      secDocs: '3 · Dokumente',
+      docsIntro: 'Damit wir wissen, mit wem wir handeln. Diese Dateien wählst du jetzt aus — sie werden gleich per E-Mail angehängt.',
+      docId: 'Ausweis / Reisepass',
+      docIdNote: 'Seite mit Name, Foto und Geburtsdatum',
+      docProof: 'Wohnsitznachweis',
+      docProofNote: 'z.B. Meldebescheid oder Rechnung mit Adresse',
+      docPhoto: 'Foto deiner Arbeit',
+      docPhotoNote: 'ein bis drei Bilder deiner Produkte',
+      consent: 'Ich erkläre mich einverstanden, dass WWFP meine Angaben und Dokumente zur Prüfung meiner Identität verarbeitet, und ich akzeptiere die 15% WWFP-Beitragsrate auf Verkaufspreise.',
+      submit: 'Anmeldung absenden',
+      sendingNote: 'Bei „Absenden" öffnet sich dein E-Mail-Programm mit allen Angaben. Bitte hänge dort deine ausgewählten Dokumente an und schick die Mail.',
+      mailSubject: 'Shop-Anmeldung',
+      mailGreeting: 'Hallo WWFP,',
+      mailLine: 'Ich möchte einen Shop über WWFP eröffnen. Hier meine Angaben:',
+      mailAttach: 'Anbei: ',
+      success: 'Dein E-Mail-Programm sollte sich geöffnet haben. Hänge dort deine Dokumente an und schick die Mail — wir melden uns nach der Prüfung.',
+      required: 'Bitte fülle alle Pflichtfelder (*) aus und bestätige die Einwilligung.',
+      errConsent: 'Bitte bestätige die Einwilligung, um abzuschicken.'
+    }
   },
   en: {
     title: 'Your shop here',
     subtitle: 'Handmade goods from people, not corporations. Register and sell directly through WWFP — you set your prices, we handle the rest.',
     howTitle: 'How it works',
     howSteps: [
-      { num: '1', title: 'Register', text: 'You are an artisan, artist or hippie with handmade goods? Register with WWFP through our contact form.' },
-      { num: '2', title: 'Profile & Banner', text: 'After approval, you design your shop profile: banner, description, profile picture. Everything in your style.' },
-      { num: '3', title: 'Upload Articles', text: 'Upload your products — photos, description, price. You decide what and how much. You set your own prices.' },
-      { num: '4', title: 'Review & Approval', text: 'We review each item briefly — no mass-produced goods, no copies. Only real craftsmanship. After review your item goes live.' },
+      { num: '1', title: 'Register', text: 'You are an artisan, artist or hippie with handmade goods? Open the registration window and tell us who you are.' },
+      { num: '2', title: 'Review & Approval', text: 'We check your details and documents — we need to know who trades with us. After approval you get an email.' },
+      { num: '3', title: 'Profile & Banner', text: 'Design your shop profile: banner, description, profile picture. Everything in your style.' },
+      { num: '4', title: 'Upload Articles', text: 'Upload your products — photos, description, price. You decide what and how much. You set your own prices.' },
       { num: '5', title: 'Sell', text: 'Customers buy through our platform. You keep 85% of the sale price. 15% goes to WWFP — directly into our mission.' }
     ],
-    yourShop: 'Your Shop Here',
-    yourShopText: 'Register now and sell your handmade goods through WWFP.',
     register: 'Register now',
-    visit: 'Visit shop →',
-    footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.'
+    footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.',
+    reg: {
+      title: 'Register',
+      intro: 'We only trade with people we know. Tell us who you are and what you make — we will review your details and get back to you.',
+      close: 'Close',
+      secPerson: '1 · Who are you?',
+      firstName: 'First name',
+      lastName: 'Last name',
+      birth: 'Date of birth',
+      street: 'Street & number',
+      zip: 'ZIP',
+      city: 'City',
+      country: 'Country',
+      email: 'Email',
+      phone: 'Phone',
+      secShop: '2 · Your shop',
+      shopName: 'Shop name',
+      category: 'What do you make?',
+      categories: ['Wood', 'Glass & Pottery', 'Textiles & Weaving', 'Jewellery', 'Art & Painting', 'Ceramics & Candles', 'Food (homemade)', 'Other'],
+      description: 'Describe your work briefly',
+      descriptionPh: 'What is handmade, how long have you been doing it, what is your story?',
+      links: 'Instagram / Website (optional)',
+      secDocs: '3 · Documents',
+      docsIntro: 'So we know who we trade with. Select the files now — they will be attached to the email.',
+      docId: 'ID card / Passport',
+      docIdNote: 'Page with name, photo and date of birth',
+      docProof: 'Proof of address',
+      docProofNote: 'e.g. registration certificate or bill with your address',
+      docPhoto: 'Photo of your work',
+      docPhotoNote: 'one to three images of your products',
+      consent: 'I agree that WWFP processes my details and documents to verify my identity, and I accept the 15% WWFP fee on sale prices.',
+      submit: 'Submit application',
+      sendingNote: 'On „Submit" your email app opens with all your details. Please attach your selected documents there and send the mail.',
+      mailSubject: 'Shop registration',
+      mailGreeting: 'Hello WWFP,',
+      mailLine: 'I would like to open a shop through WWFP. Here are my details:',
+      mailAttach: 'Attached: ',
+      success: 'Your email app should have opened. Attach your documents there and send the mail — we will get back to you after the review.',
+      required: 'Please fill in all required fields (*) and confirm the consent.',
+      errConsent: 'Please confirm the consent to submit.'
+    }
   }
 };
 
 const text = content[lang] || content.de;
+const r = text.reg;
 
 ---
 
 <Base lang={lang} t={t}>
   <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" align="right" title={text.title} text={text.subtitle}>
-    <a href={`/${lang}/contact`} class="hero-cta">→ {text.register}</a>
+    <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
   </PageHero>
 
   <section class="section">
@@ -82,6 +157,154 @@ const text = content[lang] || content.de;
       <p class="shop-footer">{text.footer}</p>
     </div>
   </section>
+
+  <!-- Registration modal -->
+  <div class="reg-overlay" id="reg-overlay" data-closed hidden>
+    <div class="reg-modal" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+      <button type="button" class="reg-close" data-close-register aria-label={r.close}>✕</button>
+      <div class="reg-success" data-success hidden>
+        <p>✅ {r.success}</p>
+        <button type="button" class="btn reg-done" data-close-register>{r.close}</button>
+      </div>
+      <div data-formwrap>
+        <h2 id="reg-title">{r.title}</h2>
+        <p class="reg-intro">{r.intro}</p>
+
+        <form id="reg-form" novalidate>
+          <h3>{r.secPerson}</h3>
+          <div class="reg-grid">
+            <label>{r.firstName} *<input name="firstName" type="text" autocomplete="given-name" required /></label>
+            <label>{r.lastName} *<input name="lastName" type="text" autocomplete="family-name" required /></label>
+            <label>{r.birth} *<input name="birth" type="date" required /></label>
+            <label>{r.country} *<input name="country" type="text" autocomplete="country-name" required /></label>
+          </div>
+          <label>{r.street} *<input name="street" type="text" autocomplete="street-address" required /></label>
+          <div class="reg-grid">
+            <label>{r.zip} *<input name="zip" type="text" autocomplete="postal-code" required /></label>
+            <label>{r.city} *<input name="city" type="text" autocomplete="address-level2" required /></label>
+          </div>
+          <div class="reg-grid">
+            <label>{r.email} *<input name="email" type="email" autocomplete="email" required /></label>
+            <label>{r.phone} *<input name="phone" type="tel" autocomplete="tel" required /></label>
+          </div>
+
+          <h3>{r.secShop}</h3>
+          <div class="reg-grid">
+            <label>{r.shopName} *<input name="shopName" type="text" required /></label>
+            <label>{r.category} *
+              <select name="category" required>
+                {r.categories.map(cat => <option value={cat}>{cat}</option>)}
+              </select>
+            </label>
+          </div>
+          <label>{r.description} *<textarea name="description" rows="3" required placeholder={r.descriptionPh}></textarea></label>
+          <label>{r.links}<input name="links" type="text" /></label>
+
+          <h3>{r.secDocs}</h3>
+          <p class="reg-docs-intro">{r.docsIntro}</p>
+          <div class="reg-file">
+            <label>{r.docId} *<input name="docId" type="file" accept="image/*,application/pdf" required /></label>
+            <small>{r.docIdNote}</small>
+          </div>
+          <div class="reg-file">
+            <label>{r.docProof}<input name="docProof" type="file" accept="image/*,application/pdf" /></label>
+            <small>{r.docProofNote}</small>
+          </div>
+          <div class="reg-file">
+            <label>{r.docPhoto}<input name="docPhoto" type="file" accept="image/*" multiple /></label>
+            <small>{r.docPhotoNote}</small>
+          </div>
+
+          <label class="reg-consent">
+            <input name="consent" type="checkbox" required />
+            <span>{r.consent}</span>
+          </label>
+
+          <button type="submit" class="btn reg-submit">{r.submit}</button>
+          <p class="reg-note">{r.sendingNote}</p>
+          <p class="reg-error" data-error hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ regText: r }}>
+    const r = regText;
+    const overlay = document.querySelector('#reg-overlay');
+    const form = document.querySelector('#reg-form');
+    const errEl = overlay.querySelector('[data-error]');
+    const successEl = overlay.querySelector('[data-success]');
+    const formwrap = overlay.querySelector('[data-formwrap]');
+
+    function openModal() {
+      overlay.hidden = false;
+      requestAnimationFrame(() => overlay.classList.add('reg-open'));
+      document.body.style.overflow = 'hidden';
+      overlay.querySelector('input')?.focus();
+    }
+    function closeModal() {
+      overlay.classList.remove('reg-open');
+      document.body.style.overflow = '';
+      setTimeout(() => { overlay.hidden = true; }, 250);
+    }
+
+    overlay.querySelectorAll('[data-open-register]').forEach(b => b.addEventListener('click', openModal));
+    document.querySelectorAll('[data-open-register]').forEach(b => b.addEventListener('click', openModal));
+    overlay.querySelectorAll('[data-close-register]').forEach(b => b.addEventListener('click', closeModal));
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
+    if (window.location.hash === '#registrieren') openModal();
+
+    function fileName(v) {
+      if (!v) return '';
+      if (typeof v === 'object' && v.name) return v.name;
+      return String(v).split('/').pop();
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      errEl.hidden = true;
+
+      const f = new FormData(form);
+      const fields = ['firstName','lastName','birth','street','zip','city','country','email','phone','shopName','category','description'];
+      const missing = fields.filter(k => !(f.get(k) || '').toString().trim());
+      if (missing.length) {
+        errEl.textContent = r.required;
+        errEl.hidden = false;
+        return;
+      }
+      if (!f.get('consent')) {
+        errEl.textContent = r.errConsent;
+        errEl.hidden = false;
+        return;
+      }
+      const d = Object.fromEntries(f.entries());
+      const mailBody = [
+        r.mailGreeting + '',
+        r.mailLine + '',
+        '',
+        '— Wer bist du —',
+        `Name: ${d.firstName} ${d.lastName}`,
+        `Geburtsdatum: ${d.birth}`,
+        `Adresse: ${d.street}, ${d.zip} ${d.city}, ${d.country}`,
+        `E-Mail: ${d.email}`,
+        `Telefon: ${d.phone}`,
+        '',
+        '— Dein Shop —',
+        `Shop-Name: ${d.shopName}`,
+        `Kategorie: ${d.category}`,
+        `Beschreibung: ${d.description}`,
+        (d.links ? `Links: ${d.links}` : '').trim() + '',
+        '',
+        r.mailAttach + [fileName(d.docId), fileName(d.docProof), ...f.getAll('docPhoto').map(fileName)].filter(Boolean).join(', ')
+      ].filter((l, i, arr) => !(l === '' && (i === 0 || i === arr.length - 1))).join('\n');
+
+      const mailto = `mailto:info@wwfp.global?subject=${encodeURIComponent(r.mailSubject + ': ' + d.firstName + ' ' + d.lastName + ' — ' + d.shopName)}&body=${encodeURIComponent(mailBody)}`;
+      window.location.href = mailto;
+      formwrap.hidden = true;
+      successEl.hidden = false;
+    });
+  </script>
 </Base>
 
 <style>
@@ -102,8 +325,10 @@ const text = content[lang] || content.de;
     font-size: 0.98rem;
     padding: 0.7rem 1.7rem;
     border-radius: 999px;
-    text-decoration: none;
+    border: none;
+    cursor: pointer;
     transition: background 0.2s;
+    font-family: inherit;
   }
   .hero-cta:hover { background: #a8d41e; }
 
@@ -111,100 +336,6 @@ const text = content[lang] || content.de;
     background: var(--paper-alt);
     padding: 4.5rem 0;
   }
-
-  .shops-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 3rem;
-  }
-
-  .shop-card {
-    display: block;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    text-decoration: none;
-    box-shadow: var(--shadow);
-    transition: transform var(--transition), box-shadow var(--transition);
-  }
-
-  .shop-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .shop-img {
-    width: 100%;
-    height: 160px;
-    border-radius: var(--radius);
-    margin-bottom: 1rem;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .shop-card h3 {
-    font-size: 1.35rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .shop-card p {
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-    line-height: 1.5;
-    margin-bottom: 1rem;
-  }
-
-  .shop-visit {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--lime-deep);
-  }
-
-  .shop-card--join {
-    border: 2px dashed var(--line);
-    background: var(--paper);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 320px;
-  }
-
-  .shop-join-icon {
-    font-size: 3rem;
-    margin-bottom: 0.8rem;
-    opacity: 0.5;
-  }
-
-  .shop-card--join h3 {
-    color: var(--lime-deep);
-    font-size: 1.35rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .shop-card--join p {
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-    line-height: 1.5;
-    margin-bottom: 1.2rem;
-  }
-
-  .shop-join-btn {
-    align-self: center;
-    display: inline-block;
-    background: var(--lime);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 0.5rem 1.3rem;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background var(--transition);
-  }
-
-  .shop-join-btn:hover { background: var(--lime-deep); }
 
   .how-box {
     background: #fff;
@@ -258,5 +389,209 @@ const text = content[lang] || content.de;
     font-style: italic;
     max-width: 700px;
     margin: 0 auto;
+  }
+
+  /* ---------- Registration modal ---------- */
+  .reg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(10, 18, 12, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .reg-overlay.reg-open { opacity: 1; }
+
+  .reg-modal {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    max-width: 640px;
+    width: 100%;
+    padding: 2.2rem 2.4rem 2.4rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    transform: translateY(14px);
+    transition: transform 0.25s;
+    margin: auto;
+  }
+  .reg-overlay.reg-open .reg-modal { transform: translateY(0); }
+
+  .reg-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: 1rem;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .reg-close:hover { border-color: var(--ink); color: var(--ink); }
+
+  .reg-modal h2 {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .reg-intro {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .reg-modal h3 {
+    font-size: 1.05rem;
+    margin: 1.6rem 0 0.9rem;
+    color: var(--ink);
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--lime);
+    display: inline-block;
+  }
+
+  .reg-form, form { font-family: var(--font-body); }
+
+  .reg-modal label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.85rem;
+  }
+
+  .reg-modal input[type="text"],
+  .reg-modal input[type="email"],
+  .reg-modal input[type="tel"],
+  .reg-modal input[type="date"],
+  .reg-modal select,
+  .reg-modal textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.98rem;
+    font-family: var(--font-body);
+    font-weight: 400;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .reg-modal input:focus, .reg-modal select:focus, .reg-modal textarea:focus {
+    outline: none;
+    border-color: var(--lime-deep);
+  }
+
+  .reg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+
+  .reg-file small {
+    display: block;
+    margin-top: -0.5rem;
+    margin-bottom: 0.85rem;
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+  .reg-modal input[type="file"] {
+    margin-top: 0.35rem;
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+    font-weight: 400;
+    width: 100%;
+  }
+
+  .reg-docs-intro {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    margin: -0.4rem 0 0.9rem;
+  }
+
+  .reg-consent {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-weight: 400;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    background: var(--paper-alt);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.8rem 0.9rem;
+    cursor: pointer;
+    margin-bottom: 1.2rem;
+  }
+  .reg-consent input { margin-top: 0.15rem; flex: none; }
+
+  .reg-submit {
+    display: inline-block;
+    width: 100%;
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.85rem 1.6rem;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .reg-submit:hover { background: var(--lime-deep); }
+
+  .reg-note {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    margin-top: 0.8rem;
+  }
+
+  .reg-error {
+    color: #b3261e;
+    font-size: 0.88rem;
+    margin-top: 0.8rem;
+    font-weight: 600;
+  }
+
+  .reg-success {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .reg-success p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 1.4rem;
+  }
+  .reg-done {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  @media (max-width: 600px) {
+    .reg-modal { padding: 1.8rem 1.3rem; }
+    .reg-grid { grid-template-columns: 1fr; }
   }
 </style>
