@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
+import { woaschtProducts } from '../../data/woaschtwohl.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -52,8 +53,15 @@ const sections = [
     title: 'WWFP Mosterei & Brennerei',
     items: [
       { featured: true, img: '/images/gifts/brennerei-giftbox.svg', alt: 'WWFP Mosterei & Brennerei — Gift Box', badge: 'Limited Edition', title: 'WWFP Mosterei & Brennerei — Gift Box', desc: 'Premium handcrafted spirits and most from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and apple juice.', price: '150 €' },
-      { img: '/images/gifts/brennerei-most.svg', alt: 'Most (Apple Juice)', title: 'Most (Apple Juice)', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press. 1 L bottle.', price: 'from 8 €' },
-      { img: '/images/gifts/brennerei-schnaps.svg', alt: 'Fruchtschnaps', title: 'Fruchtschnaps (Fruit Brandy)', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from 15 €' },
+      // Alle 18 Artikel der WWFP Brennerei (Dieter) — exakt wie im Shop
+      ...woaschtProducts.map(p => ({
+        img: p.image,
+        alt: p.name,
+        title: p.name,
+        desc: `${p.type} aus der WWFP Mosterei & Brennerei in Dornbirn — handwerklich, in kleinen Chargen. ${p.vol !== '—' ? p.vol + ' · ' : ''}${p.size}.`,
+        badge: p.type,
+        price: 'auf Anfrage',
+      })),
       { img: '/images/gifts/brennerei-besuch.svg', alt: 'Brennerei-Besuch', title: 'Brennerei-Besuch für 2 Personen', desc: 'A visit to our distillery in Dornbirn: watch the distillation, taste the most and brandies, leave with a story. The best gift for people who want to know where independence comes from.', price: '50 € (2 persons)' },
     ],
   },
