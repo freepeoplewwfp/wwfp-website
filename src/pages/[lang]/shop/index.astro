@@ -406,6 +406,9 @@ const r = text.reg;
     opacity: 0;
     transition: opacity 0.25s;
   }
+  /* display:flex übertrumpft das hidden-Attribut — ohne diese Regel
+     blockiert das unsichtbare Overlay jede Klick-Interaktion auf der Seite */
+  .reg-overlay[hidden] { display: none; pointer-events: none; }
   .reg-overlay.reg-open { opacity: 1; }
 
   .reg-modal {
