@@ -43,6 +43,54 @@ const isDe = lang === 'de';
         </p>
       </div>
 
+      <div class="donate-banner">
+        <div class="donate-icon">💚</div>
+        <div class="donate-text">
+          <strong>{isDe ? 'Unterstütze Free People Chat' : 'Support Free People Chat'}</strong>
+          <p>
+            {isDe
+              ? 'Die App läuft auf unserem eigenen Server in Dornbirn — Hardware, Strom, Internet und Pflege sind Arbeit, die wir mit Spenden und Vereinsmitteln tragen. Jeder Betrag hilft, die unabhängige Infrastruktur am Leben zu halten. Danke, dass du die App mitträgst.'
+              : 'The app runs on our own server in Dornbirn — hardware, power, internet and maintenance are work we carry with donations and association funds. Every amount helps keep the independent infrastructure alive. Thank you for carrying the app with us.'}
+          </p>
+          <a class="donate-btn" href={`/${lang}/support`}>{isDe ? '→ Mit einer Spende unterstützen' : '→ Support with a donation'}</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📱 {isDe ? 'Für iPhone & iPad — ohne App Store' : 'For iPhone & iPad — without the App Store'}</h2>
+        <p>
+          {isDe
+            ? 'iOS-Apps dürfen offiziell nur über den App Store verteilt werden — wir umgehen das mit Sideloaden: Die App wird direkt auf dein Gerät installiert, mit deiner eigenen (auch kostenlosen) Apple-ID.'
+            : 'iOS apps may officially only be distributed via the App Store — we bypass that with sideloading: the app is installed directly on your device, with your own (also free) Apple ID.'}
+        </p>
+        <ol>
+          <li>{isDe ? 'Lade die iPhone-App (IPA) von unserem Server herunter:' : 'Download the iPhone app (IPA) from our server:'}</li>
+          <li>
+            {isDe
+              ? 'Installiere einmalig AltStore oder SideStore aus dem App Store (beide kostenlos) — sie verwalten die Installation und erneuern die Signierung automatisch.'
+              : 'Install AltStore or SideStore from the App Store once (both free) — they manage the installation and renew the signature automatically.'}
+          </li>
+          <li>
+            {isDe
+              ? 'In AltStore/SideStore: die heruntergeladene IPA „Installieren“ — mit deiner Apple-ID (Apple ID → „Neue App installieren“).' 
+              : 'In AltStore/SideStore: install the downloaded IPA — with your Apple ID (Apple ID → “Install new app”).'}
+          </li>
+          <li>
+            {isDe
+              ? 'Fertig: Free People Chat steht wie eine normale App auf deinem Homescreen. Anmeldung wie unten beschrieben — mit deinem persönlichen Aktivierungscode.'
+              : 'Done: Free People Chat sits on your home screen like a regular app. Log in as described below — with your personal activation code.'}
+          </li>
+        </ol>
+        <a class="download-btn" href="https://app.wwfp.global/free-people-chat-1.0.3.ipa" download>
+          {isDe ? 'IPA herunterladen (iPhone/iPad)' : 'Download IPA (iPhone/iPad)'}
+        </a>
+        <p class="note">
+          {isDe
+            ? 'Mit einer kostenlosen Apple-ID ist die Signierung 7 Tage gültig — AltStore/SideStore erneuert sie automatisch, solange das iPhone in deinem WLAN ist. Mit einem Apple-Developer-Konto (99 €/Jahr) läuft sie 90 Tage, TestFlight und Enterprise-Zugang inklusive.'
+            : 'With a free Apple ID the signature is valid for 7 days — AltStore/SideStore renews it automatically as long as the iPhone is on your Wi-Fi. With an Apple Developer account (99 €/year) it runs for 90 days, including TestFlight and enterprise access.'}
+        </p>
+      </div>
+
       <div class="card">
         <h2>{isDe ? 'Warum wir diese App gebaut haben' : 'Why we built this app'}</h2>
         <p>
@@ -153,6 +201,14 @@ const isDe = lang === 'de';
             ? 'Aktivierungscodes sind persönlich. Gib sie nicht weiter — sie öffnen den Zugang zu deinem Konto.'
             : 'Activation codes are personal. Do not share them — they open access to your account.'}
         </p>
+        <div class="code-box">
+          <h3>{isDe ? 'So bekommst du deinen Aktivierungscode' : 'How to get your activation code'}</h3>
+          <p>
+            {isDe
+              ? 'Nach dem Download meldest du dich bei uns — per E-Mail an office@wwfp.global oder direkt bei Jenny. Wir erzeugen dir einen persönlichen Code und senden ihn dir zu. In der App eingeben — dein Matrix-Konto wird automatisch angelegt und du bist sofort angemeldet.'
+              : 'After the download, get in touch with us — by email to office@wwfp.global or directly with Jenny. We generate a personal code for you and send it to you. Enter it in the app — your Matrix account is created automatically and you are logged in right away.'}
+          </p>
+        </div>
       </div>
 
       <div class="card">
@@ -261,6 +317,66 @@ const isDe = lang === 'de';
 
   .checksum code {
     font-size: 0.82rem;
+  }
+
+  .donate-banner {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    background: #0e2a1c;
+    color: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime);
+    border-radius: var(--radius-lg);
+    padding: 1.3rem 1.5rem;
+    margin-top: 1.2rem;
+  }
+
+  .donate-icon { font-size: 1.8rem; line-height: 1; }
+
+  .donate-text { flex: 1; }
+
+  .donate-text strong {
+    font-size: 1.05rem;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .donate-text p {
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.55;
+    margin-bottom: 0.7rem;
+  }
+
+  .donate-btn {
+    display: inline-block;
+    background: var(--lime);
+    color: #0e2a1c;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: opacity var(--transition);
+  }
+
+  .donate-btn:hover { opacity: 0.88; }
+
+  .code-box {
+    background: var(--paper-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .code-box h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+
+  .code-box p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
+
+  @media (max-width: 720px) {
+    .donate-banner { flex-direction: column; align-items: flex-start; }
   }
 
   .card {
