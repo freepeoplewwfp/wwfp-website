@@ -14,7 +14,7 @@ const { lang } = Astro.props;
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=/${lang}/gifts" />
+    <meta http-equiv="refresh" content={`0; url=/${lang}/gifts`} />
     <title>WWFP Mosterei &amp; Brennerei — Gifts</title>
     <style>
       body { margin: 0; font-family: system-ui, sans-serif; background: #f7f5ef; color: #1a1a1a; }
