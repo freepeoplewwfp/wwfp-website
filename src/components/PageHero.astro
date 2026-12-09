@@ -7,12 +7,14 @@ interface Props {
   kicker?: string;
   title: string;
   text?: string;
+  /** object-position für den Bild-Ausschnitt, z.B. "75% 100%" (unten angedockt) */
+  pos?: string;
 }
-const { img, alt = '', kicker, title, text } = Astro.props;
+const { img, alt = '', kicker, title, text, pos } = Astro.props;
 ---
 
 <section class="page-hero">
-  <img class="page-hero-bg" src={img} alt={alt} />
+  <img class="page-hero-bg" src={img} alt={alt} style={pos ? `object-position: ${pos}` : undefined} />
   <div class="page-hero-overlay"></div>
   <div class="wrap page-hero-inner">
     {kicker && <p class="page-hero-kicker">{kicker}</p>}
@@ -25,7 +27,9 @@ const { img, alt = '', kicker, title, text } = Astro.props;
   .page-hero {
     position: relative;
     overflow: hidden;
-    min-height: 340px;
+    min-height: 240px;
+    /* Banner ist 1536x640 — Aspect-Ratio hält das ganze Bild im Frame, kein Abschneiden */
+    aspect-ratio: 1536 / 640;
   }
 
   .page-hero-bg {
@@ -83,7 +87,7 @@ const { img, alt = '', kicker, title, text } = Astro.props;
   }
 
   @media (max-width: 600px) {
-    .page-hero { min-height: 280px; }
+    .page-hero { min-height: 200px; }
     .page-hero-inner { padding: 3.5rem 1.5rem 2.75rem; }
   }
 </style>
