@@ -34,6 +34,8 @@ const { img, alt = '', kicker, title, text } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Motiv sitzt rechts — auf schmalen Screens Motivseite halten, Kopf nicht abschneiden */
+    object-position: 75% center;
     z-index: 0;
   }
 
