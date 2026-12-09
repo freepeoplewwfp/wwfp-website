@@ -205,8 +205,8 @@ const isDe = lang === 'de';
           <h3>{isDe ? 'So bekommst du deinen Zugang' : 'How to get your access'}</h3>
           <p class="lead">
             {isDe
-              ? 'Free People Chat ist keine offene Plattform, sondern ein Club — wie der Verein selbst. Der Zugang läuft in drei Schritten:'
-              : 'Free People Chat is not an open platform, but a club — like the association itself. Access happens in three steps:'}
+              ? 'Free People Chat ist keine offene Plattform, sondern ein Club — wie der Verein selbst. Der Zugang läuft in vier Schritten:'
+              : 'Free People Chat is not an open platform, but a club — like the association itself. Access happens in four steps:'}
           </p>
           <ol class="steps">
             <li>
@@ -230,10 +230,19 @@ const isDe = lang === 'de';
             <li>
               {isDe
                 ? <>
-                    <strong>Deinen Aktivierungscode erhalten.</strong> Wir erzeugen dir einen persönlichen Code und senden ihn dir zu. In der App eingeben, Profil und Verschlüsselungs-Passphrase setzen — dein Konto wird automatisch angelegt, und du bist mitten dabei.
+                    <strong>Jahresbeitrag leisten.</strong> <strong>24 € im Jahr</strong> — oder <strong>2 € im Monat</strong>, wie es dir passt. Der Beitrag trägt die unabhängige Infrastruktur: Server, Strom, Internet, Pflege. Die Mitgliedschaft ist <em>jederzeit kündbar</em> — ohne Frist, ohne Diskussion, per einfacher E-Mail an <a href="mailto:office@wwfp.global">office@wwfp.global</a>.
                   </>
                 : <>
-                    <strong>Receive your activation code.</strong> We generate a personal code for you and send it to you. Enter it in the app, set up your profile and encryption passphrase — your account is created automatically, and you are right in the middle of it.
+                    <strong>Pay the annual contribution.</strong> <strong>€24 per year</strong> — or <strong>€2 per month</strong>, whichever suits you. The contribution carries the independent infrastructure: server, power, internet, maintenance. The membership can be <em>cancelled at any time</em> — no notice period, no discussion, just a simple email to <a href="mailto:office@wwfp.global">office@wwfp.global</a>.
+                  </>
+            }</li>
+            <li>
+              {isDe
+                ? <>
+                    <strong>Deinen Aktivierungscode erhalten.</strong> Nach Zahlungseingang erzeugen wir dir einen persönlichen Code und senden ihn dir zu. In der App eingeben, Profil und Verschlüsselungs-Passphrase setzen — dein Konto wird automatisch angelegt, und du bist mitten dabei.
+                  </>
+                : <>
+                    <strong>Receive your activation code.</strong> Once payment has arrived, we generate a personal code for you and send it to you. Enter it in the app, set up your profile and encryption passphrase — your account is created automatically, and you are right in the middle of it.
                   </>
             }</li>
           </ol>
