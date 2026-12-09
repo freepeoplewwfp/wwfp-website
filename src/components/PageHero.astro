@@ -11,7 +11,7 @@ interface Props {
   pos?: string;
   /** Textseite: "left" (Default) oder "right" — Gradiente & Ausrichtung flippen */
   align?: 'left' | 'right';
-  /** Textblock in der linken Hälfte vertikal zentrieren (statt oben angedockt) */
+  /** Textblock zentriert (horizontal & vertikal mittig) statt oben links */
   center?: boolean;
 }
 const { img, alt = '', kicker, title, text, pos, align = 'left', center = false } = Astro.props;
@@ -82,15 +82,21 @@ const right = align === 'right';
     text-align: right;
   }
 
-  /* Zentrierter Textblock: linke Hälfte, mittig vertikal */
+  /* Zentrierter Textblock: mittig, horizontal & vertikal */
   .page-hero-inner--center {
-    max-width: 55%;
-    margin: 0;
+    max-width: 760px;
     min-height: 100%;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
+    text-align: center;
     padding: 3rem 2rem;
+  }
+
+  /* Zentrierter Header: gleichmäßiger Verlauf statt einseitiger Gradiente — Text liegt mittig im Bild */
+  .page-hero--center .page-hero-overlay {
+    background: linear-gradient(180deg, rgba(10, 18, 12, 0.55) 0%, rgba(10, 18, 12, 0.72) 100%);
   }
 
   .page-hero-kicker {
@@ -121,9 +127,12 @@ const right = align === 'right';
   }
 
   @media (max-width: 600px) {
-    .page-hero { min-height: 200px; aspect-ratio: auto; } /* Banner wächst mit dem Text, CTA wird nicht abgeschnitten */
-    .page-hero-inner { padding: 3.5rem 1.5rem 2.75rem; }
-    .page-hero-inner--center { max-width: 100%; min-height: 0; display: block; }
+    /* Feste Proportionen statt growen — Banner-Größe bleibt konsistent, nichts wird abgeschnitten */
+    .page-hero { aspect-ratio: 1 / 1; min-height: 340px; }
+    .page-hero-inner { padding: 3rem 1.5rem 2.5rem; }
+    .page-hero h1 { font-size: 1.6rem; margin-bottom: 0.8rem; }
+    .page-hero-text { font-size: 0.95rem; line-height: 1.5; }
+    .page-hero-inner--center { padding: 2rem 1.5rem; }
     /* Auf dem Handy: Motiv unten halten, Text oben — und Ausrichtung egal */
     .page-hero-bg { object-position: center 70%; }
     .page-hero-inner--right { text-align: left; }
