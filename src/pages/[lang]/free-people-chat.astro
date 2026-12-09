@@ -250,6 +250,61 @@ const isDe = lang === 'de';
       </div>
 
       <div class="card">
+        <h2>🏅 {isDe ? 'Mitgliedschaft — mehr als nur die App' : 'Membership — more than just the app'}</h2>
+        <p>
+          {isDe
+            ? 'Alle Beiträge sind Mindestbeiträge: Wer mehr überweist, wird mit besonderen Goodies aufgerüstet — von einem größeren Mesh-Knoten bis hin zur persönlichen Webseite, die wir für dich bauen. Über das, was du bekommen möchtest, sprechen wir einfach kurz.'
+            : 'All contributions are minimum contributions: whoever transfers more is upgraded with special goodies — from a larger mesh node to a personal website that we build for you. We simply have a brief conversation about what you would like to receive.'}
+        </p>
+
+        <div class="tier tier--basic">
+          <div class="tier-head">
+            <span class="tier-badge tier-badge--basic">{isDe ? 'Basis' : 'Basic'}</span>
+            <span class="tier-price">{isDe ? 'ab 24 €/Jahr oder 2 €/Monat' : 'from €24/year or €2/month'}</span>
+          </div>
+          <ul>
+            <li>{isDe ? 'Free People Chat App mit persönlichem Aktivierungscode' : 'Free People Chat app with personal activation code'}</li>
+            <li>{isDe ? 'Zugang zum Mesh-Netzwerk — unser eigenes Internet im Fall des Falles' : 'Access to the mesh network — our own internet in case of emergency'}</li>
+            <li>{isDe ? 'Jederzeit kündbar, ohne Frist' : 'Cancellable at any time, no notice period'}</li>
+          </ul>
+        </div>
+
+        <div class="tier tier--gold">
+          <div class="tier-head">
+            <span class="tier-badge tier-badge--gold">Gold</span>
+            <span class="tier-price">{isDe ? 'ab 120 €/Jahr' : 'from €120/year'}</span>
+          </div>
+          <ul>
+            <li>{isDe ? 'Alles aus Basis' : 'Everything from Basic'}</li>
+            <li>{isDe ? 'Einladung zu allen Veranstaltungen des Vereins — mit Vorrecht bei der Anmeldung' : 'Invitation to all association events — with priority registration'}</li>
+            <li>{isDe ? 'Name in unserem Stifter-Buch / auf der Unterstützer-Wand (auf Wunsch, jederzeit widerruflich)' : 'Name in our patron book / supporter wall (on request, revocable at any time)'}</li>
+            <li>{isDe ? '10 % Rabatt im eigenen Shop (Woascht Wohl)' : '10 % discount in our own shop (Woascht Wohl)'}</li>
+            <li>{isDe ? 'Willkommenspaket: WWFP-Sticker, Kugelschreiber, Most-Probierfläschchen' : 'Welcome pack: WWFP stickers, pen, sample bottle of most'}</li>
+          </ul>
+        </div>
+
+        <div class="tier tier--platinum">
+          <div class="tier-head">
+            <span class="tier-badge tier-badge--platinum">Platin</span>
+            <span class="tier-price">{isDe ? 'ab 300 €/Jahr' : 'from €300/year'}</span>
+          </div>
+          <ul>
+            <li>{isDe ? 'Alles aus Gold' : 'Everything from Gold'}</li>
+            <li>{isDe ? 'Ein Tag bei uns: Landwirtschaft, Brennerei, Maschinenraum — mit Most und Äpfeln nach Hause' : 'A day with us: farm, distillery, machine room — with most and apples to take home'}</li>
+            <li>{isDe ? 'Mesh-Knoten nach deinem Namen: dein Beitrag kofinanziert einen Knoten im Netz, der unter deinem Namen verzeichnet wird' : 'Mesh node under your name: your contribution co-finances a node in the network that is listed under your name'}</li>
+            <li>{isDe ? 'Jährlicher Platin-Abend im kleinen Kreis: Essen, Ausblick, Fragen direkt an Chris' : 'Annual platinum evening in a small circle: food, outlook, questions directly to Chris'}</li>
+            <li>{isDe ? 'Erweitertes Goodie-Paket: Sticker, Kugelschreiber, Powerbank, Most & Äpfel' : 'Extended goodie pack: stickers, pen, power bank, most & apples'}</li>
+          </ul>
+        </div>
+
+        <p class="note">
+          {isDe
+            ? 'Wichtig: Mitgliedschaft ist Spende mit Club-Vorzügen, kein Sponsoring — du kaufst keine Werbefläche. Goodies werden über das Vereinskonto finanziert und mit Zweck-Code gebucht; mehr als der Mindestbeitrag wird immer als Goodie-Upgrade verwendet.'
+            : 'Important: membership is a donation with club benefits, not sponsorship — you are not buying advertising space. Goodies are financed through the association account and booked with a purpose code; anything above the minimum contribution is always used as a goodie upgrade.'}
+        </p>
+      </div>
+
+      <div class="card">
         <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
         <p>
           {isDe
@@ -467,6 +522,52 @@ const isDe = lang === 'de';
 
   @media (max-width: 720px) {
     .donate-banner { flex-direction: column; align-items: flex-start; }
+  }
+
+  .tier {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    background: #fff;
+  }
+
+  .tier-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .tier-badge {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .tier-badge--basic { background: var(--paper-alt); color: var(--ink); }
+  .tier-badge--gold { background: #f5e2b0; color: #6b4e00; }
+  .tier-badge--platinum { background: #d8dde4; color: #2c3a4a; }
+
+  .tier-price {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .tier ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .tier li {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 0.4rem;
   }
 
   .card {
