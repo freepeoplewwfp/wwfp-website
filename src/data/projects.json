@@ -6,13 +6,13 @@
   "gruendung_text": {
     "de": "Erstausstattung des Vereins — Server (MIFCOM), Internet (DREI), Netzwerk & Technik. Dieses Minus wird als erstes abgebaut, bevor ein Projekt finanziert wird."
   },
-  "founding_documented_eur": 18500.0,
+  "founding_documented_eur": 23880.0,
   "founding_detail": [
     {
-      "datum": "23.10.2026",
+      "datum": "04.11.2026",
       "gegenpart": "MIFCOM GmbH",
-      "beleg": "MIFCOM-WS-2026",
-      "betrag_eur": 18500.0
+      "beleg": "R409928",
+      "betrag_eur": 23880.0
     }
   ],
   "vereins_kontoinhaber": "WWFP — Woascht Wohl & Free People",
@@ -59,6 +59,50 @@
       "note": {
         "de": "30.000 € Minus-Betrag — Verbindlichkeiten des Vereins für Infrastruktur und Server",
         "en": "30,000 € liability — the association's infrastructure and server debt"
+      },
+      "target_eur": 0.0,
+      "raised_eur": 0.0,
+      "spent_eur": 0.0,
+      "progress": null,
+      "funded": null
+    },
+    {
+      "id": "landwirtschaft",
+      "icon": "🌱",
+      "name": {
+        "de": "Landwirtschaft & vergessene Pflanzensorten",
+        "en": "Agriculture & forgotten plant varieties"
+      },
+      "text": {
+        "de": "Umbau und Bewässerung unserer Landwirtschaft, Beschaffung von Stecklingen und der Anbau von vergessenen Pflanzensorten wie der Baumtomate — eine andere, nachhaltige Bewirtschaftung.",
+        "en": "Renovation and irrigation of our farm, sourcing seedlings, and growing forgotten plant varieties such as the tree tomato — a different, sustainable way of farming."
+      },
+      "status": "laufend",
+      "note": {
+        "de": "Ziel 2500 € — Umbau, Bewässerung, Stecklinge; Details folgen.",
+        "en": "Target 2,500 € — renovation, irrigation, seedlings; details to follow."
+      },
+      "target_eur": 2500.0,
+      "raised_eur": 0.0,
+      "spent_eur": 0.0,
+      "progress": 0,
+      "funded": false
+    },
+    {
+      "id": "brennerei",
+      "icon": "🍾",
+      "name": {
+        "de": "Brennerei — Apfelsaft, Most & Schnaps",
+        "en": "Distillery — apple juice, must & spirits"
+      },
+      "text": {
+        "de": "Unsere Brennerei: hier entsteht der Apfelsaft, der Most und der Schnaps — vom Apfel bis zum Glas.",
+        "en": "Our distillery: this is where the apple juice, the must and the spirits are made — from apple to glass."
+      },
+      "status": "laufend",
+      "note": {
+        "de": "Erstes Projekt — Zielbetrag wird noch festgelegt.",
+        "en": "First project — target to be set."
       },
       "target_eur": 0.0,
       "raised_eur": 0.0,

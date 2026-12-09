@@ -131,35 +131,8 @@ const facts = [
         </div>
       </div>
 
-      <div class="pf-grid">
-        {projectsData.projects.map(p => (
-          <div class="pf-card">
-            <div class="pf-icon">{p.icon}</div>
-            <h3>{pfName(p.name)}</h3>
-            <p>{pfName(p.text)}</p>
-            {p.note && <p class="pf-note">{pfName(p.note)}</p>}
-            {p.target_eur > 0 ? (
-              <>
-                <div class="pf-track">
-                  <div class="pf-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
-                </div>
-                <div class="pf-meta">
-                  <span>{p.raised_eur > 0 ? `${pfMoney(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
-                  <span>Ziel: {pfMoney(p.target_eur)}</span>
-                </div>
-                {p.funded && <div class="pf-done">✅ Ziel erreicht — danke!</div>}
-              </>
-            ) : (
-              <div class="pf-open">
-                {p.raised_eur > 0 ? `${pfMoney(p.raised_eur)} eingegangen` : 'Offenes Projekt — jeder Betrag hilft'}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
       <div class="pf-cta-row">
-        <a class="btn btn--ghost-dark" href={`/${lang}/projects`}>Alle Projekte im Detail →</a>
+        <a class="btn btn--ghost-dark" href={`/${lang}/projects`}>Alle Projekte & Zielbeträge im Detail →</a>
       </div>
     </div>
   </section>
