@@ -9,17 +9,21 @@ interface Props {
   text?: string;
   /** object-position für den Bild-Ausschnitt, z.B. "75% 100%" (unten angedockt) */
   pos?: string;
+  /** Textseite: "left" (Default) oder "right" — Gradiente & Ausrichtung flippen */
+  align?: 'left' | 'right';
 }
-const { img, alt = '', kicker, title, text, pos } = Astro.props;
+const { img, alt = '', kicker, title, text, pos, align = 'left' } = Astro.props;
+const right = align === 'right';
 ---
 
-<section class="page-hero">
+<section class={`page-hero ${right ? 'page-hero--right' : ''}`}>
   <img class="page-hero-bg" src={img} alt={alt} style={pos ? `object-position: ${pos}` : undefined} />
   <div class="page-hero-overlay"></div>
-  <div class="wrap page-hero-inner">
+  <div class={`wrap page-hero-inner ${right ? 'page-hero-inner--right' : ''}`}>
     {kicker && <p class="page-hero-kicker">{kicker}</p>}
     <h1>{title}</h1>
     {text && <p class="page-hero-text">{text}</p>}
+    <slot />
   </div>
 </section>
 
@@ -38,8 +42,7 @@ const { img, alt = '', kicker, title, text, pos } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* Motiv sitzt rechts — auf schmalen Screens Motivseite halten, Kopf nicht abschneiden */
-    object-position: 75% center;
+    object-position: center;
     z-index: 0;
   }
 
@@ -55,12 +58,26 @@ const { img, alt = '', kicker, title, text, pos } = Astro.props;
     );
   }
 
+  /* Rechter Header: Gradiente gespiegelt — dunkel rechts, Motiv bleibt links sichtbar */
+  .page-hero--right .page-hero-overlay {
+    background: linear-gradient(
+      270deg,
+      rgba(10, 18, 12, 0.85) 0%,
+      rgba(10, 18, 12, 0.62) 50%,
+      rgba(10, 18, 12, 0.4) 100%
+    );
+  }
+
   .page-hero-inner {
     position: relative;
     z-index: 2;
     max-width: 1200px;
     margin: 0 auto;
     padding: 5rem 2rem 3.5rem;
+  }
+
+  .page-hero-inner--right {
+    text-align: right;
   }
 
   .page-hero-kicker {
@@ -86,8 +103,16 @@ const { img, alt = '', kicker, title, text, pos } = Astro.props;
     max-width: 720px;
   }
 
+  .page-hero-inner--right .page-hero-text {
+    margin-left: auto;
+  }
+
   @media (max-width: 600px) {
     .page-hero { min-height: 200px; }
     .page-hero-inner { padding: 3.5rem 1.5rem 2.75rem; }
+    /* Auf dem Handy: Motiv unten halten, Text oben — und Ausrichtung egal */
+    .page-hero-bg { object-position: center 70%; }
+    .page-hero-inner--right { text-align: left; }
+    .page-hero-inner--right .page-hero-text { margin-left: 0; }
   }
 </style>

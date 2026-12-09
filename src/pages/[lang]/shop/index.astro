@@ -1,7 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
-import { shops } from '../../../data/shops.js';
 import { languages } from '../../../i18n/config.js';
 import { getTranslations } from '../../../i18n/utils.js';
 
@@ -17,8 +16,8 @@ const t = getTranslations(lang);
 
 const content = {
   de: {
-    title: 'Shops',
-    subtitle: 'Handgemachte Ware von Artisanen & Hippies. Jeder Einkauf unterstützt Menschen, nicht Firmen.',
+    title: 'Dein Shop hier',
+    subtitle: 'Handgemachte Ware von Menschen, nicht von Firmen. Registriere dich und verkaufe direkt über WWFP — du bestimmst deine Preise, wir kümmern uns um den Rest.',
     howTitle: 'Wie es funktioniert',
     howSteps: [
       { num: '1', title: 'Registrieren', text: 'Du bist Handwerker, Künstler oder Hippie mit handgemachter Ware? Registriere dich bei WWFP über das Kontaktformular.' },
@@ -34,8 +33,8 @@ const content = {
     footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.'
   },
   en: {
-    title: 'Shops',
-    subtitle: 'Handmade goods from artisans & hippies. Every purchase supports people, not corporations.',
+    title: 'Your shop here',
+    subtitle: 'Handmade goods from people, not corporations. Register and sell directly through WWFP — you set your prices, we handle the rest.',
     howTitle: 'How it works',
     howSteps: [
       { num: '1', title: 'Register', text: 'You are an artisan, artist or hippie with handmade goods? Register with WWFP through our contact form.' },
@@ -54,37 +53,15 @@ const content = {
 
 const text = content[lang] || content.de;
 
-// Only show real shops (not placeholders)
-const realShops = shops.filter(s => !s.placeholder);
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-shop-souk.jpg" alt="Künstler und Läden in einer Basar-Straße" title={text.title} text={text.subtitle} />
+  <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" align="right" title={text.title} text={text.subtitle}>
+    <a href={`/${lang}/contact`} class="hero-cta">→ {text.register}</a>
+  </PageHero>
 
   <section class="section">
     <div class="wrap">
-      <!-- Existing Shops -->
-      <div class="shops-grid">
-        {realShops.map(shop => (
-          <a href={`/${lang}/shop/${shop.slug}`} class="shop-card">
-            {shop.image && (
-              <div class="shop-img" style={`background-image: url(${shop.image})`}></div>
-            )}
-            <h3>{shop.name}</h3>
-            <p>{shop.description}</p>
-            <span class="shop-visit">{text.visit}</span>
-          </a>
-        ))}
-
-        <!-- Your Shop Here Card -->
-        <div class="shop-card shop-card--join">
-          <div class="shop-join-icon">🎨</div>
-          <h3>+ {text.yourShop}</h3>
-          <p>{text.yourShopText}</p>
-          <a href={`/${lang}/contact`} class="shop-join-btn">→ {text.register}</a>
-        </div>
-      </div>
-
       <!-- How it works -->
       <div class="how-box">
         <h2>{text.howTitle}</h2>
@@ -115,6 +92,20 @@ const realShops = shops.filter(s => !s.placeholder);
   }
 
   h1, h2, h3 { color: var(--ink); }
+
+  .hero-cta {
+    display: inline-block;
+    margin-top: 1.4rem;
+    background: #c9f13a;
+    color: #14180f;
+    font-weight: 700;
+    font-size: 0.98rem;
+    padding: 0.7rem 1.7rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .hero-cta:hover { background: #a8d41e; }
 
   .section {
     background: var(--paper-alt);
