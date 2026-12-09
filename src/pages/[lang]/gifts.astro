@@ -18,7 +18,7 @@ const t = getTranslations(lang);
 //   sondern bestellen, sobald die Spende eingeht.
 // - Leistungen: 450 € Leistungsgutschein (karg.design), einlösbar auf eine Leistung.
 // - Unabhängigkeit: Free People Chat Mitgliedschaften + GrapheneOS.
-// - Brennerei: Woascht Wohl — Most, Schnaps, Erlebnis.
+// - Brennerei: WWFP Mosterei & Brennerei — Most, Schnaps, Erlebnis.
 const categories = [
   { id: 'all', label: 'Alles', icon: '🎁' },
   { id: 'leistung', label: 'Unsere Leistungen', icon: '🛠️' },
@@ -41,9 +41,9 @@ const gifts = [
   { cat: 'unab', featured: true, emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Flash Service', desc: 'We flash your own smartphone with GrapheneOS — privacy by default, no tracking, no Google. Every phone is set up by WWFP volunteers. Send us your phone, we take care of the rest.', price: '200 €' },
   { cat: 'unab', emoji: '📱', badge: 'Privacy', title: 'GrapheneOS Phone + Flash', desc: 'Google Pixel 8a (approx. 450 €) or higher, flashed and configured by WWFP volunteers — freedom in your pocket, ready to use out of the box.', price: 'from 650 €' },
   // —— Aus der Brennerei ——
-  { cat: 'brennerei', featured: true, emoji: '🥃', badge: 'Limited Edition', title: 'Woascht Wohl Gift Box', desc: 'Premium handcrafted spirits from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and spirits.', price: '150 €' },
-  { cat: 'brennerei', emoji: '🍎', badge: 'From the distillery', title: 'Woascht Wohl — Most (Apple Juice)', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press. 1 L bottle.', price: 'from 8 €' },
-  { cat: 'brennerei', emoji: '🍾', badge: 'From the distillery', title: 'Woascht Wohl — Fruit Brandy (Schnaps)', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from 15 €' },
+  { cat: 'brennerei', featured: true, emoji: '🥃', badge: 'Limited Edition', title: 'WWFP Mosterei & Brennerei — Gift Box', desc: 'Premium handcrafted spirits from Dornbirn, Austria — presented in a beautiful gift case. Choose from our selection of fruit brandies and spirits.', price: '150 €' },
+  { cat: 'brennerei', emoji: '🍎', badge: 'From the distillery', title: 'Most (Apple Juice) — WWFP Mosterei & Brennerei', desc: 'Hand-pressed apple juice from our own orchard in Dornbirn. Unfiltered, regional, seasonal — straight from the press. 1 L bottle.', price: 'from 8 €' },
+  { cat: 'brennerei', emoji: '🍾', badge: 'From the distillery', title: 'Fruchtschnaps — WWFP Mosterei & Brennerei', desc: 'Handcrafted fruit brandy from our own distillery in Dornbirn. Limited batches, distilled with care — the taste of the region.', price: 'from 15 €' },
   { cat: 'brennerei', emoji: '🥂', badge: 'From the distillery', title: 'Brennerei-Besuch für 2 Personen', desc: 'A visit to our distillery in Dornbirn: watch the distillation, taste the most and brandies, leave with a story. The best gift for people who want to know where independence comes from.', price: '50 € (2 persons)' },
   // —— Fan-Artikel (Vistaprint) ——
   { cat: 'fan', img: '/images/gifts/tshirt.webp', alt: 'WWFP T-Shirt', title: 'WWFP T-Shirt', desc: 'Fruit of the Loom® Basic T-Shirt in Unisex — with WWFP design. Available in multiple sizes.', price: '45 €' },
