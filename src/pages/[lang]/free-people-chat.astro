@@ -202,13 +202,75 @@ const isDe = lang === 'de';
             : 'Activation codes are personal. Do not share them — they open access to your account.'}
         </p>
         <div class="code-box">
-          <h3>{isDe ? 'So bekommst du deinen Aktivierungscode' : 'How to get your activation code'}</h3>
-          <p>
+          <h3>{isDe ? 'So bekommst du deinen Zugang' : 'How to get your access'}</h3>
+          <p class="lead">
             {isDe
-              ? 'Nach dem Download meldest du dich bei uns — per E-Mail an office@wwfp.global oder direkt bei Jenny. Wir erzeugen dir einen persönlichen Code und senden ihn dir zu. In der App eingeben — dein Matrix-Konto wird automatisch angelegt und du bist sofort angemeldet.'
-              : 'After the download, get in touch with us — by email to office@wwfp.global or directly with Jenny. We generate a personal code for you and send it to you. Enter it in the app — your Matrix account is created automatically and you are logged in right away.'}
+              ? 'Free People Chat ist keine offene Plattform, sondern ein Club — wie der Verein selbst. Der Zugang läuft in drei Schritten:'
+              : 'Free People Chat is not an open platform, but a club — like the association itself. Access happens in three steps:'}
           </p>
+          <ol class="steps">
+            <li>
+              {isDe
+                ? <>
+                    <strong>Passives Mitglied werden.</strong> Ohne Verpflichtungen und ohne Stimmrecht — einfach deine Unterstützung. <a href={`/${lang}/get-involved`}>So geht das</a>
+                  </>
+                : <>
+                    <strong>Become a passive member.</strong> No obligations, no voting rights — just your support. <a href={`/${lang}/get-involved`}>How to</a>
+                  </>
+            }</li>
+            <li>
+              {isDe
+                ? <>
+                    <strong>Unseren Verhaltenskodex lesen.</strong> Die Regeln für ein respektvolles, gewaltfreies Miteinander. Mit der Mitgliedschaft erklärst du, dass du mit ihm übereinstimmst. <a href={`/${lang}/code-of-conduct`}>Kodex ansehen</a>
+                  </>
+                : <>
+                    <strong>Read our code of conduct.</strong> The rules for a respectful, nonviolent community. With your membership you declare that you agree with it. <a href={`/${lang}/code-of-conduct`}>View the code</a>
+                  </>
+            }</li>
+            <li>
+              {isDe
+                ? <>
+                    <strong>Deinen Aktivierungscode erhalten.</strong> Wir erzeugen dir einen persönlichen Code und senden ihn dir zu. In der App eingeben, Profil und Verschlüsselungs-Passphrase setzen — dein Konto wird automatisch angelegt, und du bist mitten dabei.
+                  </>
+                : <>
+                    <strong>Receive your activation code.</strong> We generate a personal code for you and send it to you. Enter it in the app, set up your profile and encryption passphrase — your account is created automatically, and you are right in the middle of it.
+                  </>
+            }</li>
+          </ol>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
+        <p>
+          {isDe
+            ? 'Wir fragen nach Name, E-Mail-Adresse und Postanschrift, weil Free People Chat als Mitgliedsclub geführt wird: So wissen wir, wer dabei ist, können dir deinen persönlichen Aktivierungscode ausstellen und den Verein ordnungsgemäß führen. Das ist der ganze Zweck — nicht mehr.'
+            : 'We ask for your name, email address and postal address because Free People Chat is run as a membership club: this lets us know who is part of it, issue your personal activation code, and run the association properly. That is the entire purpose — nothing more.'}
+        </p>
+        <ul>
+          <li>{isDe ? 'Nicht an Dritte verkauft. Nicht heute, nicht später.' : 'Not sold to third parties. Not today, not later.'}</li>
+          <li>{isDe ? 'Keine eigene Werbung: Wir senden keine Werbe-Mails und nutzen keine Daten für Anzeigen.' : 'No own advertising: We send no advertising emails and use no data for ads.'}</li>
+          <li>{isDe ? 'Kein Tracking, kein Profil: Weder in der App noch auf dem Server.' : 'No tracking, no profiling: neither in the app nor on the server.'}</li>
+          <li>
+            {isDe
+              ? 'Wenn du über unsere Aktivitäten auf dem Laufenden bleiben willst: Folge uns freiwillig auf Facebook und Instagram — wie alles andere auch, ohne dass wir dafür deine Daten brauchen.'
+              : 'If you want to stay up to date with our activities: follow us on Facebook and Instagram — voluntarily, like everything else, without us needing your data for it.'}
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
+        <p>
+          {isDe
+            ? 'Free People Chat ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
+            : 'Free People Chat is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
+        </p>
+        <p>
+          {isDe
+            ? 'Die App ist außerdem die Grundlage unseres Mesh-Netzwerks: Gerät spricht mit Gerät, direkt und ohne dazwischengeschalteten Server. Falls eines Tages die großen Netze ausfallen oder beschränkt werden, können wir so eigenes Internet betreiben — lokal, gemeinschaftlich, von uns kontrolliert. Und weil alles Ende-zu-Ende-verschlüsselt ist, bleibt deine Kommunikation sicher — auch auf unserem eigenen Netz.'
+            : 'The app is also the foundation of our mesh network: device talks to device, directly and without a server in between. If one day the big networks go down or get restricted, we can run our own internet that way — local, communal, controlled by us. And because everything is end-to-end encrypted, your communication stays safe — even on our own network.'}
+        </p>
       </div>
 
       <div class="card">
@@ -374,6 +436,25 @@ const isDe = lang === 'de';
   .code-box h3 { font-size: 1rem; margin-bottom: 0.5rem; }
 
   .code-box p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.6; }
+
+  .code-box .lead { margin-bottom: 0.8rem; }
+
+  .code-box .steps {
+    margin: 0 0 0.8rem;
+    padding-left: 1.2rem;
+  }
+
+  .code-box .steps li {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 0.55rem;
+  }
+
+  .code-box .steps a {
+    color: var(--lime-deep);
+    font-weight: 600;
+  }
 
   @media (max-width: 720px) {
     .donate-banner { flex-direction: column; align-items: flex-start; }
