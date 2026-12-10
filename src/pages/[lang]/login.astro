@@ -1,0 +1,191 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const a = t.account || {};
+---
+
+<Base lang={lang} t={t}>
+  <section class="auth-section">
+    <div class="wrap">
+      <div class="auth-card card" data-card hidden>
+        <div data-logged hidden>
+          <div class="auth-icon">👋</div>
+          <h1>{a.loginTitle || 'Anmelden'}</h1>
+          <p data-logged-text>{a.haveAccount || 'Bereits ein Konto?'}</p>
+          <button class="btn btn--ghost" data-logout type="button">{a.logout || 'Abmelden'}</button>
+        </div>
+        <form data-form novalidate>
+          <div class="auth-icon">🔑</div>
+          <h1>{a.loginTitle || 'Anmelden'}</h1>
+          <p class="auth-sub">{a.loginSub || 'Melde dich bei deinem WWFP-Konto an.'}</p>
+          <label>{a.email || 'E-Mail-Adresse'}
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label>{a.password || 'Passwort'}
+            <input type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <p class="auth-error" data-error hidden></p>
+          <button class="btn btn--primary" data-submit type="submit">{a.loginBtn || 'Einloggen'}</button>
+          <div class="auth-links">
+            <a href={`/${lang}/forgot-password`}>{a.forgot || 'Passwort vergessen?'}</a>
+            <span>
+              {a.noAccount || 'Noch kein Konto?'}
+              <a href={`/${lang}/register`}>{a.toRegister || 'Jetzt registrieren'}</a>
+            </span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="auth-t">{JSON.stringify(a)}</script>
+
+  <script>
+    import { getToken, setToken, clearToken, postJson, errText } from '../../lib/auth-client.js';
+
+    const t = JSON.parse(document.getElementById('auth-t').textContent);
+    const card = document.querySelector('[data-card]');
+    const form = document.querySelector('[data-form]');
+    const logged = document.querySelector('[data-logged]');
+    const error = document.querySelector('[data-error]');
+    const submit = document.querySelector('[data-submit]');
+    const submitLabel = submit.textContent;
+
+    function showLogged(user) {
+      form.hidden = true;
+      logged.hidden = false;
+      const p = logged.querySelector('[data-logged-text]');
+      p.textContent = user && user.firstName
+        ? `${user.firstName} — ${t.loginSub || ''}`.trim()
+        : p.textContent;
+    }
+
+    // already logged in?
+    const token = getToken();
+    if (token) {
+      fetch('https://api.wwfp.global/api/auth/me', { headers: { Authorization: 'Bearer ' + token } })
+        .then(r => r.json())
+        .then(d => { if (d.ok) { card.hidden = false; showLogged(d.user); } })
+        .catch(() => {});
+    } else {
+      card.hidden = false;
+    }
+
+    logged.querySelector('[data-logout]').addEventListener('click', async () => {
+      try { await postJson('/api/auth/logout', {}); } catch {}
+      clearToken();
+      logged.hidden = true;
+      form.hidden = false;
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      submit.disabled = true;
+      submit.textContent = t.sending;
+      const data = Object.fromEntries(new FormData(form).entries());
+      try {
+        const d = await postJson('/api/auth/login', data);
+        if (d.ok) {
+          setToken(d.token);
+          window.location.href = `/${lang}`;
+        } else {
+          error.textContent = errText(t, d);
+          error.hidden = false;
+        }
+      } catch {
+        error.textContent = t.errServer;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+      }
+    });
+  </script>
+</Base>
+
+<style>
+  .auth-section {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    background: var(--pine, #0e1f18);
+    padding: 4rem 0;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+  .auth-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  }
+  .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111; }
+  .auth-sub { color: #555; margin-bottom: 1.5rem; }
+  form { display: block; }
+  label {
+    display: block;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+  input {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    border: 1.5px solid #ccc;
+    border-radius: 10px;
+    background: #fafaf8;
+    box-sizing: border-box;
+  }
+  input:focus { outline: 2px solid #19c37d; border-color: #19c37d; }
+  .auth-error {
+    background: #fdecec;
+    color: #a33;
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    margin: 0 0 1rem;
+    text-align: left;
+  }
+  .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 0.8rem 1.8rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .btn--primary { background: #19c37d; color: #04150e; }
+  .btn--ghost { border: 2px solid #19c37d; color: #0f7a4d; background: #fff; }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .auth-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 1.2rem;
+    font-size: 0.88rem;
+    color: #555;
+  }
+  a { color: #0f7a4d; font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>

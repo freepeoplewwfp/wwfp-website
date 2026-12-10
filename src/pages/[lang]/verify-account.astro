@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const a = t.account || {};
+const params = new URLSearchParams(Astro.url.search);
+const token = (params.get('token') || '').trim();
+---
+
+<Base lang={lang} t={t}>
+  <section class="auth-section">
+    <div class="wrap">
+      <div class="auth-card card" data-card hidden>
+        <div data-pending>
+          <div class="auth-icon">📧</div>
+          <h1>{a.verifyTitle || 'Konto bestätigen'}</h1>
+          <p>{a.verifyPending || 'Wir bestätigen dein Konto…'}</p>
+        </div>
+        <div data-ok hidden>
+          <div class="auth-icon">✅</div>
+          <h1>{a.verifyOk || 'Dein Konto ist bestätigt. Du kannst dich jetzt einloggen.'}</h1>
+          <a class="btn btn--primary" href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
+        </div>
+        <div data-err hidden>
+          <div class="auth-icon">⚠️</div>
+          <h1>{a.verifyErr || 'Dieser Link ist ungültig oder wurde bereits verwendet.'}</h1>
+          <a class="btn btn--ghost" href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const card = document.querySelector('[data-card]');
+    const pending = document.querySelector('[data-pending]');
+    const ok = document.querySelector('[data-ok]');
+    const err = document.querySelector('[data-err]');
+    const token = {TOKEN};
+
+    card.hidden = false;
+    if (!token) {
+      pending.hidden = true;
+      err.hidden = false;
+    } else {
+      fetch(`https://api.wwfp.global/api/auth/verify?token=${encodeURIComponent(token)}`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) { pending.hidden = true; ok.hidden = false; }
+          else { pending.hidden = true; err.hidden = false; }
+        })
+        .catch(() => { pending.hidden = true; err.hidden = false; });
+    }
+  </script>
+</Base>
+
+<style>
+  .auth-section { min-height: 60vh; display: flex; align-items: center; background: var(--pine, #0e1f18); padding: 4rem 0; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+  .auth-card { background: #fff; border-radius: 16px; padding: 3rem 2.5rem; text-align: center; box-shadow: 0 20px 60px rgb(0 0 0 / 0.25); }
+  .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.75rem; color: #111; line-height: 1.4; }
+  p { color: #444; line-height: 1.6; }
+  .btn { display: inline-block; width: 100%; padding: 0.8rem 1.8rem; border-radius: 999px; font-size: 1rem; font-weight: 600; border: none; cursor: pointer; margin-top: 1.2rem; text-decoration: none; text-align: center; }
+  .btn--primary { background: #19c37d; color: #04150e; }
+  .btn--ghost { border: 2px solid #19c37d; color: #0f7a4d; background: #fff; }
+</style>

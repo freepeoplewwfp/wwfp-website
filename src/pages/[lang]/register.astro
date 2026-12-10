@@ -1,0 +1,198 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const a = t.account || {};
+---
+
+<Base lang={lang} t={t}>
+  <section class="auth-section">
+    <div class="wrap">
+      <div class="auth-card card" data-card hidden>
+        <form data-form novalidate>
+          <div class="auth-icon">✨</div>
+          <h1>{a.registerTitle || 'Konto erstellen'}</h1>
+          <p class="auth-sub">{a.registerSub || 'Lege dein kostenloses WWFP-Konto an.'}</p>
+          <div class="row">
+            <label>{a.firstName || 'Vorname'}
+              <input type="text" name="firstName" autocomplete="given-name" required />
+            </label>
+            <label>{a.lastName || 'Nachname'}
+              <input type="text" name="lastName" autocomplete="family-name" required />
+            </label>
+          </div>
+          <label>{a.email || 'E-Mail-Adresse'}
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label>{a.password || 'Passwort'} <small class="hint">{a.passwordHint || 'Mindestens 8 Zeichen'}</small>
+            <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <p class="auth-error" data-error hidden></p>
+          <button class="btn btn--primary" data-submit type="submit">{a.registerBtn || 'Konto erstellen'}</button>
+          <div class="auth-links">
+            <span>
+              {a.haveAccount || 'Bereits ein Konto?'}
+              <a href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
+            </span>
+          </div>
+        </form>
+        <div data-success hidden>
+          <div class="auth-icon">📧</div>
+          <h1>{a.verifyTitle || 'Konto bestätigen'}</h1>
+          <p data-success-text>{a.errNotVerified || 'Wir haben dir eine Bestätigungs-Mail geschickt.'}</p>
+          <button class="btn btn--ghost" data-resend type="button">{a.resend || 'Bestätigungs-Mail erneut senden'}</button>
+          <a class="auth-links-inline" href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="auth-t">{JSON.stringify(a)}</script>
+
+  <script>
+    import { postJson, errText } from '../../lib/auth-client.js';
+
+    const t = JSON.parse(document.getElementById('auth-t').textContent);
+    const card = document.querySelector('[data-card]');
+    const form = document.querySelector('[data-form]');
+    const success = document.querySelector('[data-success]');
+    const error = document.querySelector('[data-error]');
+    const submit = document.querySelector('[data-submit]');
+    const submitLabel = submit.textContent;
+    const successText = document.querySelector('[data-success-text]');
+    let emailUsed = '';
+
+    card.hidden = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      submit.disabled = true;
+      submit.textContent = t.sending;
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.lang = window.location.pathname.split('/')[1] || 'de';
+      try {
+        const d = await postJson('/api/auth/register', data);
+        if (d.ok) {
+          emailUsed = String(data.email || '').trim().toLowerCase();
+          successText.textContent = lang === 'de'
+            ? `Fast fertig! Wir haben eine Bestätigungs-Mail an ${emailUsed} geschickt. Bitte klicke dort auf den Link, damit du dich einloggen kannst.`
+            : `Almost done! We sent a confirmation email to ${emailUsed}. Click the link there so you can log in.`;
+          form.hidden = true;
+          success.hidden = false;
+        } else {
+          error.textContent = errText(t, d);
+          error.hidden = false;
+        }
+      } catch {
+        error.textContent = t.errServer;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = submitLabel;
+      }
+    });
+
+    document.querySelector('[data-resend]').addEventListener('click', async () => {
+      if (!emailUsed) return;
+      try { await postJson('/api/auth/resend', { email: emailUsed, lang: window.location.pathname.split('/')[1] || 'de' }); } catch {}
+      successText.textContent = lang === 'de'
+        ? 'Falls keine Mail angekommen ist: Wir haben sie gerade erneut geschickt. Schau auch im Spam-Ordner.'
+        : 'If no email arrived: we just sent it again. Also check your spam folder.';
+    });
+  </script>
+</Base>
+
+<style>
+  .auth-section {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    background: var(--pine, #0e1f18);
+    padding: 4rem 0;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+  .auth-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  }
+  .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111; }
+  .auth-sub { color: #555; margin-bottom: 1.5rem; }
+  form { display: block; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+  }
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 1fr; gap: 0; }
+  }
+  label {
+    display: block;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+  .hint { font-weight: 400; color: #888; }
+  input {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    border: 1.5px solid #ccc;
+    border-radius: 10px;
+    background: #fafaf8;
+    box-sizing: border-box;
+  }
+  input:focus { outline: 2px solid #19c37d; border-color: #19c37d; }
+  .auth-error {
+    background: #fdecec;
+    color: #a33;
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    margin: 0 0 1rem;
+    text-align: left;
+  }
+  .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 0.8rem 1.8rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .btn--primary { background: #19c37d; color: #04150e; }
+  .btn--ghost { border: 2px solid #19c37d; color: #0f7a4d; background: #fff; }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .auth-links, .auth-links-inline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-top: 1.2rem;
+    font-size: 0.88rem;
+    color: #555;
+  }
+  a { color: #0f7a4d; font-weight: 600; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
