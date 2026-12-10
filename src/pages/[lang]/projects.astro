@@ -21,7 +21,7 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-projects.jpg" kicker="Unser Flaggschiff-Projekt" title={nameOf(flagship.name)} text={nameOf(flagship.text)}>
+  <PageHero img="/images/headers/header-projects-smart-glasses.jpg" kicker="Unser Flaggschiff-Projekt" title={nameOf(flagship.name)} text={nameOf(flagship.text)}>
     <div class="project-hero-meta">
       <span>{flagship.raised_eur > 0 ? `${money(flagship.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
       <span>Ziel: {money(flagship.target_eur)}</span>
