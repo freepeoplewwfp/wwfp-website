@@ -17,14 +17,44 @@ const isDe = lang === 'de';
 ---
 
 <Base lang={lang} t={t}>
+  <style>
+    .app-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.2rem;
+    }
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(10, 18, 12, 0.55);
+      border: 1px solid rgba(201, 241, 58, 0.45);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    @media (max-width: 600px) {
+      .app-badge { font-size: 0.78rem; padding: 0.35rem 0.7rem; }
+    }
+  </style>
   <PageHero
-    img="/images/headers/header-free-people-chat.jpg"
+    img="/images/headers/header-free-people-app.jpg"
     kicker={isDe ? 'Unsere App' : 'Our app'}
-    title="Free People Chat"
+    title="Free People App"
     text={isDe
-      ? 'Sichere, offene Kommunikation — von uns gebaut, auf unserem Server, frei von Store-Kontrollen.'
-      : 'Secure, open communication — built by us, on our server, free from store controls.'}
-  />
+      ? 'Die EU-Chatkontrolle liest deine Nachrichten. Bei uns nicht — dein Chat läuft als freies Mesh-Netzwerk über unsere eigene Hardware in Dornbirn.'
+      : 'The EU Chat Control reads your messages. Not here — your chat runs as a free mesh network on our own hardware in Dornbirn.'}
+  >
+    <div class="app-badges">
+      <span class="app-badge">🛡️ {isDe ? 'Umgeht die Chatkontrolle' : 'Bypasses Chat Control'}</span>
+      <span class="app-badge">🖥️ {isDe ? 'Eigener Server in Dornbirn' : 'Own server in Dornbirn'}</span>
+      <span class="app-badge">🔐 {isDe ? 'Ende-zu-Ende-verschlüsselt' : 'End-to-end encrypted'}</span>
+    </div>
+  </PageHero>
 
   <section class="chat-page">
     <div class="wrap">
@@ -49,7 +79,7 @@ const isDe = lang === 'de';
       <div class="donate-banner">
         <div class="donate-icon">💚</div>
         <div class="donate-text">
-          <strong>{isDe ? 'Unterstütze Free People Chat' : 'Support Free People Chat'}</strong>
+          <strong>{isDe ? 'Unterstütze Free People App' : 'Support Free People App'}</strong>
           <p>
             {isDe
               ? 'Die App läuft auf unserem eigenen Server in Dornbirn — Hardware, Strom, Internet und Pflege sind Arbeit, die wir mit Spenden und Vereinsmitteln tragen. Jeder Betrag hilft, die unabhängige Infrastruktur am Leben zu halten. Danke, dass du die App mitträgst.'
@@ -80,8 +110,8 @@ const isDe = lang === 'de';
           </li>
           <li>
             {isDe
-              ? 'Fertig: Free People Chat steht wie eine normale App auf deinem Homescreen. Anmeldung wie unten beschrieben — mit deinem persönlichen Aktivierungscode.'
-              : 'Done: Free People Chat sits on your home screen like a regular app. Log in as described below — with your personal activation code.'}
+              ? 'Fertig: Free People App steht wie eine normale App auf deinem Homescreen. Anmeldung wie unten beschrieben — mit deinem persönlichen Aktivierungscode.'
+              : 'Done: Free People App sits on your home screen like a regular app. Log in as described below — with your personal activation code.'}
           </li>
         </ol>
         <a class="download-btn" href="https://app.wwfp.global/free-people-chat-1.0.3.ipa" download>
@@ -208,8 +238,8 @@ const isDe = lang === 'de';
           <h3>{isDe ? 'So bekommst du deinen Zugang' : 'How to get your access'}</h3>
           <p class="lead">
             {isDe
-              ? 'Free People Chat ist keine offene Plattform, sondern ein Club — wie der Verein selbst. Der Zugang läuft in vier Schritten:'
-              : 'Free People Chat is not an open platform, but a club — like the association itself. Access happens in four steps:'}
+              ? 'Free People App ist keine offene Plattform, sondern ein Club — wie der Verein selbst. Der Zugang läuft in vier Schritten:'
+              : 'Free People App is not an open platform, but a club — like the association itself. Access happens in four steps:'}
           </p>
           <ol class="steps">
             <li>
@@ -266,7 +296,7 @@ const isDe = lang === 'de';
             <span class="tier-price">{isDe ? 'ab 24 €/Jahr oder 2 €/Monat' : 'from €24/year or €2/month'}</span>
           </div>
           <ul>
-            <li>{isDe ? 'Free People Chat App mit persönlichem Aktivierungscode' : 'Free People Chat app with personal activation code'}</li>
+            <li>{isDe ? 'Free People App App mit persönlichem Aktivierungscode' : 'Free People App app with personal activation code'}</li>
             <li>{isDe ? 'Zugang zum Mesh-Netzwerk — unser eigenes Internet im Fall des Falles' : 'Access to the mesh network — our own internet in case of emergency'}</li>
             <li>{isDe ? 'Jederzeit kündbar, ohne Frist' : 'Cancellable at any time, no notice period'}</li>
           </ul>
@@ -311,8 +341,8 @@ const isDe = lang === 'de';
         <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
         <p>
           {isDe
-            ? 'Wir fragen nach Name, E-Mail-Adresse und Postanschrift, weil Free People Chat als Mitgliedsclub geführt wird: So wissen wir, wer dabei ist, können dir deinen persönlichen Aktivierungscode ausstellen und den Verein ordnungsgemäß führen. Das ist der ganze Zweck — nicht mehr.'
-            : 'We ask for your name, email address and postal address because Free People Chat is run as a membership club: this lets us know who is part of it, issue your personal activation code, and run the association properly. That is the entire purpose — nothing more.'}
+            ? 'Wir fragen nach Name, E-Mail-Adresse und Postanschrift, weil Free People App als Mitgliedsclub geführt wird: So wissen wir, wer dabei ist, können dir deinen persönlichen Aktivierungscode ausstellen und den Verein ordnungsgemäß führen. Das ist der ganze Zweck — nicht mehr.'
+            : 'We ask for your name, email address and postal address because Free People App is run as a membership club: this lets us know who is part of it, issue your personal activation code, and run the association properly. That is the entire purpose — nothing more.'}
         </p>
         <ul>
           <li>{isDe ? 'Nicht an Dritte verkauft. Nicht heute, nicht später.' : 'Not sold to third parties. Not today, not later.'}</li>
@@ -330,8 +360,8 @@ const isDe = lang === 'de';
         <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
         <p>
           {isDe
-            ? 'Free People Chat ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
-            : 'Free People Chat is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
+            ? 'Free People App ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
+            : 'Free People App is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
         </p>
         <p>
           {isDe
@@ -344,8 +374,8 @@ const isDe = lang === 'de';
         <h2>{isDe ? 'Quellcode & Lizenz' : 'Source code & license'}</h2>
         <p>
           {isDe
-            ? 'Free People Chat ist unter AGPL-3.0-or-later lizenziert. Der vollständige Quellcode (inkl. unserer Änderungen) steht auf app.wwfp.global zum Download bereit. Wenn du die App änderst und weiterverbreitest, musst du den Quellcode ebenfalls anbieten.'
-            : 'Free People Chat is licensed under AGPL-3.0-or-later. The full source code (including our changes) is available for download on app.wwfp.global. If you modify the app and redistribute it, you must also offer the source code.'}
+            ? 'Free People App ist unter AGPL-3.0-or-later lizenziert. Der vollständige Quellcode (inkl. unserer Änderungen) steht auf app.wwfp.global zum Download bereit. Wenn du die App änderst und weiterverbreitest, musst du den Quellcode ebenfalls anbieten.'
+            : 'Free People App is licensed under AGPL-3.0-or-later. The full source code (including our changes) is available for download on app.wwfp.global. If you modify the app and redistribute it, you must also offer the source code.'}
         </p>
         <a class="source-link" href="https://app.wwfp.global/free-people-chat-1.0.3-source.tar.gz">
           {isDe ? 'Quellcode herunterladen (tar.gz)' : 'Download source code (tar.gz)'}

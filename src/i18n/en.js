@@ -58,7 +58,7 @@ export const en = {
     corporatePartner: 'Corporate partnership',
     services: 'Services',
     whatWeDo: 'What we do',
-    getInvolved: 'Get involved',
+    getInvolved: 'Join Us',
   },
   home: {
     heroTitle: 'We build what people need — water, energy, education, a life of their own.',
@@ -123,7 +123,7 @@ export const en = {
     transparencyText: 'We share information transparently and efficiently. Comprehensive transparency is practiced internally so that we can make decisions in the interest of our goals.',
   },
   getInvolved: {
-    title: 'Get Involved',
+    title: 'Join Us',
     intro: 'WWFP invites all human beings to stand up for the fundamental right to habitat and environmental protection, on a voluntary basis.',
     passiveTitle: 'Become a Passive Member',
     passiveText: 'Passive members are volunteers who support our views and actions at individual events, without social obligations or voting rights.',

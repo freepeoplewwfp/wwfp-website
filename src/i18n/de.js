@@ -58,7 +58,7 @@ export const de = {
     privacy: 'Privatsphäre',
     services: 'Leistungen',
     whatWeDo: 'Was wir tun',
-    getInvolved: 'Mitmachen',
+    getInvolved: 'Freiräume',
   },
   home: {
     heroTitle: 'Wir bauen, was Menschen brauchen — Wasser, Energie, Bildung, ein eigenes Leben.',
@@ -116,7 +116,7 @@ export const de = {
     transparencyText: 'Wir teilen Informationen transparent und effizient. Umfassende Transparenz wird intern gelebt, damit wir Entscheidungen im Interesse unserer Ziele treffen können.',
   },
   getInvolved: {
-    title: 'Mitmachen',
+    title: 'Freiräume',
     intro: 'WWFP lädt alle Menschen ein, sich auf ehrenamtlicher Basis für das grundlegende Recht auf Habitat und Umweltschutz einzusetzen.',
     passiveTitle: 'Passives Mitglied werden',
     passiveText: 'Passive Mitglieder sind Freiwillige, die unsere Ansichten und Aktionen bei einzelnen Veranstaltungen unterstützen, ohne gesellschaftliche Verpflichtungen oder Stimmrecht.',
