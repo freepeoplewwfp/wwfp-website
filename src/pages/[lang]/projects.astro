@@ -26,31 +26,6 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
 
   <section class="section">
     <div class="wrap">
-      <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den Zahlungszweck — wir buchen ihn exakt so, wie du dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung.</p>
-      <div class="account-grid">
-        <div class="account-card">
-          <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
-          <div class="account-value">{money(P.vereins_kontostand_eur)}</div>
-          <div class="account-sub">Stand: {P.updated_at} · {P.vereins_konto_hinweis || 'Startguthaben der Gründer'}</div>
-        </div>
-        <div class="account-card">
-          <div class="account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
-          <div class="account-value">{money(P.merch_revenue_eur)}</div>
-          <div class="account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
-        </div>
-      </div>
-
-      <div class="debt-box">
-        <div class="debt-icon">🖥️</div>
-        <div class="debt-main">
-          <div class="debt-label">Gründung — noch offenes Minus (Erstausstattung)</div>
-          <div class="debt-value">−{P.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
-          <div class="debt-sub">
-            {P.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {P.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {nameOf(P.gruendung_text)} Stand: {P.updated_at}.
-          </div>
-        </div>
-      </div>
-
       <div class="projects-grid">
         {P.projects.map(p => (
           <div class="project-card">
@@ -87,6 +62,31 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
           ))}
         </div>
         <p class="zweck-link"><a href={`/${lang}/support`}>→ Zum Spenden mit Banküberweisung oder PayPal</a></p>
+      </div>
+
+      <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den Zahlungszweck — wir buchen ihn exakt so, wie du dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung.</p>
+      <div class="account-grid">
+        <div class="account-card">
+          <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
+          <div class="account-value">{money(P.vereins_kontostand_eur)}</div>
+          <div class="account-sub">Stand: {P.updated_at} · {P.vereins_konto_hinweis || 'Startguthaben der Gründer'}</div>
+        </div>
+        <div class="account-card">
+          <div class="account-label">Einnahmen aus Verkäufen (Merch & Artikel)</div>
+          <div class="account-value">{money(P.merch_revenue_eur)}</div>
+          <div class="account-sub">inkl. Shop & karg.design — 2026 · erste Einnahmen folgen</div>
+        </div>
+      </div>
+
+      <div class="debt-box">
+        <div class="debt-icon">🖥️</div>
+        <div class="debt-main">
+          <div class="debt-label">Gründung — noch offenes Minus (Erstausstattung)</div>
+          <div class="debt-value">−{P.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
+          <div class="debt-sub">
+            {P.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {P.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {nameOf(P.gruendung_text)} Stand: {P.updated_at}.
+          </div>
+        </div>
       </div>
     </div>
   </section>
