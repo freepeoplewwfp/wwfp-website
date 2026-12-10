@@ -17,13 +17,20 @@ const t = getTranslations(lang);
 const P = projectsData;
 const money = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €${x < 0 ? ' Minus' : ''}`;
 const nameOf = (o) => o?.[lang] || o?.de || o?.en;
+const flagship = P.projects.find(p => p.id === 'smart-glasses');
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-projects.jpg" kicker="WWFP" title="🎯 Projekte" text="Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den Zahlungszweck — wir buchen ihn exakt so, wie du dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung." />
+  <PageHero img="/images/headers/header-projects.jpg" kicker="Unser Flaggschiff-Projekt" title={nameOf(flagship.name)} text={nameOf(flagship.text)}>
+    <div class="project-hero-meta">
+      <span>{flagship.raised_eur > 0 ? `${money(flagship.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
+      <span>Ziel: {money(flagship.target_eur)}</span>
+    </div>
+  </PageHero>
 
   <section class="section">
     <div class="wrap">
+      <p class="projects-intro">Jede Spende und jeder Kauf fließt sichtbar in ein Projekt. Wähle beim Überweisen den Zahlungszweck — wir buchen ihn exakt so, wie du dir wünschst. Die Zahlen auf dieser Seite kommen direkt aus unserer Buchhaltung.</p>
       <div class="account-grid">
         <div class="account-card">
           <div class="account-label">WWFP-Vereinskonto (Raiffeisen)</div>
@@ -132,6 +139,15 @@ const nameOf = (o) => o?.[lang] || o?.de || o?.en;
   .section {
     background: var(--paper-alt);
     padding: 4.5rem 0;
+  }
+
+  .project-hero-meta {
+    display: flex;
+    gap: 1.4rem;
+    margin-top: 1.1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--lime);
   }
 
   .projects-intro {
