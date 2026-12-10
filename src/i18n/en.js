@@ -123,8 +123,8 @@ export const en = {
     transparencyText: 'We share information transparently and efficiently. Comprehensive transparency is practiced internally so that we can make decisions in the interest of our goals.',
   },
   getInvolved: {
-    title: 'Join Us',
-    intro: 'WWFP invites all human beings to stand up for the fundamental right to habitat and environmental protection, on a voluntary basis.',
+    title: 'Artists, craft makers & creatives — you are invited.',
+    intro: 'Become an active member: work on real projects — with free living, food, voting rights and travel funding. Web, AI, video, design or craft: this is your place.',
     passiveTitle: 'Become a Passive Member',
     passiveText: 'Passive members are volunteers who support our views and actions at individual events, without social obligations or voting rights.',
     passivePoint1: 'Support at events',

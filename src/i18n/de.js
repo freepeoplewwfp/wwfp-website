@@ -116,8 +116,8 @@ export const de = {
     transparencyText: 'Wir teilen Informationen transparent und effizient. Umfassende Transparenz wird intern gelebt, damit wir Entscheidungen im Interesse unserer Ziele treffen können.',
   },
   getInvolved: {
-    title: 'Freiräume',
-    intro: 'WWFP lädt alle Menschen ein, sich auf ehrenamtlicher Basis für das grundlegende Recht auf Habitat und Umweltschutz einzusetzen.',
+    title: 'Künstler, Kunsthandwerker & Artisten — wir laden euch ein.',
+    intro: 'Aktives Mitglied werden: Arbeite an echten Projekten — mit kostenlosem Wohnen, Verpflegung, Stimmrecht und Reisefinanzierung. Ob Web, AI, Video, Design oder Handwerk: Hier ist dein Platz.',
     passiveTitle: 'Passives Mitglied werden',
     passiveText: 'Passive Mitglieder sind Freiwillige, die unsere Ansichten und Aktionen bei einzelnen Veranstaltungen unterstützen, ohne gesellschaftliche Verpflichtungen oder Stimmrecht.',
     passivePoint1: 'Unterstützung bei Veranstaltungen',
