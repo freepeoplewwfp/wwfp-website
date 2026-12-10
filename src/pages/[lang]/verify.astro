@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const v = t.verify || {};
+---
+
+<Base lang={lang} t={t}>
+  <section class="verify-section">
+    <div class="wrap">
+      <div class="verify-card card" data-card hidden>
+        <div data-status-pending class="verify-status">
+          <div class="verify-icon">📧</div>
+          <h1>{v.title || 'E-Mail-Bestätigung'}</h1>
+          <p>{v.pending || 'Du wirst in wenigen Sekunden weitergeleitet…'}</p>
+        </div>
+        <div data-status-ok class="verify-status" hidden>
+          <div class="verify-icon">✅</div>
+          <h1>{v.okTitle || 'Bestätigung erfolgreich!'}</h1>
+          <p data-ok-text>{v.okText || 'Deine E-Mail-Adresse ist bestätigt. Wir haben deine Shop-Anmeldung erfasst und melden uns in Kürze bei dir.'}</p>
+          <a class="btn btn--primary" href={`/${lang}`}>{v.backHome || 'Zur Startseite'}</a>
+        </div>
+        <div data-status-err class="verify-status" hidden>
+          <div class="verify-icon">⚠️</div>
+          <h1>{v.errTitle || 'Bestätigung nicht möglich'}</h1>
+          <p>{v.errText || 'Dieser Link ist ungültig oder wurde bereits verwendet. Schreibe uns an <a href="mailto:office@wwfp.global">office@wwfp.global</a> — wir helfen dir weiter.'}</p>
+          <a class="btn btn--ghost" href={`/${lang}`}>{v.backHome || 'Zur Startseite'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const card = document.querySelector('[data-card]');
+    const pending = document.querySelector('[data-status-pending]');
+    const ok = document.querySelector('[data-status-ok]');
+    const err = document.querySelector('[data-status-err]');
+
+    const params = new URLSearchParams(window.location.search);
+    const token = (params.get('token') || '').trim();
+
+    if (!token) {
+      card.hidden = false;
+      pending.querySelector('p').textContent = err.querySelector('p').textContent;
+      err.hidden = false;
+      pending.hidden = true;
+    } else {
+      card.hidden = false;
+      fetch(`https://api.wwfp.global/api/verify-shop?token=${encodeURIComponent(token)}`)
+        .then(r => r.json())
+        .then(d => {
+          if (d.ok) {
+            ok.querySelector('[data-ok-text]').insertAdjacentHTML('afterbegin',
+              d.shop ? `<strong>„${d.shop}“</strong> — ` : '');
+            pending.hidden = true;
+            ok.hidden = false;
+          } else {
+            pending.hidden = true;
+            err.hidden = false;
+          }
+        })
+        .catch(() => {
+          pending.hidden = true;
+          err.hidden = false;
+        });
+    }
+  </script>
+</Base>
+
+<style>
+  .verify-section {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    background: var(--pine, #0e1f18);
+    padding: 4rem 0;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 2rem; width: 100%; }
+  .verify-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  }
+  .verify-icon { font-size: 3rem; margin-bottom: 1rem; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.75rem; color: #111; }
+  p { color: #444; line-height: 1.6; }
+  .btn {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.8rem 1.8rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .btn--primary { background: #19c37d; color: #04150e; }
+  .btn--ghost { border: 2px solid #19c37d; color: #111; }
+  a { color: #0f7a4d; }
+</style>

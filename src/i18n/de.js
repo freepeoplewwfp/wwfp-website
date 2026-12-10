@@ -392,4 +392,13 @@ export const de = {
     heroAlt: "Mensch, der eine Straße entlangläuft, auf der Freiheit steht",
     photoAlt: "Gemeinschaft gärtnert und kocht zusammen bei einem WWFP-Vereinsprojekt",
   },
+      verify: {
+      title: 'E-Mail-Bestätigung',
+      pending: 'Wir bestätigen deine E-Mail-Adresse…',
+      okTitle: 'Bestätigung erfolgreich!',
+      okText: 'Deine E-Mail-Adresse ist bestätigt und deine Shop-Anmeldung erfasst. Wir melden uns in Kürze bei dir mit den nächsten Schritten.',
+      errTitle: 'Bestätigung nicht möglich',
+      errText: 'Dieser Link ist ungültig oder wurde bereits verwendet. Schreibe uns an office@wwfp.global — wir helfen dir weiter.',
+      backHome: 'Zur Startseite',
+    },
 };

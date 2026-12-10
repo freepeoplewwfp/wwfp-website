@@ -50,21 +50,23 @@ const content = {
       descriptionPh: 'Was ist handgemacht, wie lange machst du es, was ist deine Geschichte?',
       links: 'Instagram / Website (optional)',
       secDocs: '3 · Dokumente',
-      docsIntro: 'Damit wir wissen, mit wem wir handeln. Diese Dateien wählst du jetzt aus — sie werden gleich per E-Mail angehängt.',
+      docsIntro: 'Damit wir wissen, mit wem wir handeln. Wähle jetzt deine Dateien aus — sie werden direkt an uns übermittelt.',
       docId: 'Ausweis / Reisepass',
       docIdNote: 'Seite mit Name, Foto und Geburtsdatum',
       docPhoto: 'Foto deiner Arbeit',
       docPhotoNote: 'ein bis drei Bilder deiner Produkte',
       consent: 'Ich erkläre mich einverstanden, dass WWFP meine Angaben und Dokumente zur Prüfung meiner Identität verarbeitet, und ich akzeptiere die 15% WWFP-Beitragsrate auf Verkaufspreise.',
       submit: 'Anmeldung absenden',
-      sendingNote: 'Bei „Absenden" öffnet sich dein E-Mail-Programm mit allen Angaben. Bitte hänge dort deine ausgewählten Dokumente an und schick die Mail.',
+      sendingNote: 'Deine Angaben und Dokumente werden direkt an WWFP übermittelt. Danach erhältst du eine Bestätigungs-E-Mail — bitte link anklicken, damit dein Konto aktiviert wird.',
       mailSubject: 'Shop-Anmeldung',
       mailGreeting: 'Hallo WWFP,',
       mailLine: 'Ich möchte einen Shop über WWFP eröffnen. Hier meine Angaben:',
       mailAttach: 'Anbei: ',
-      success: 'Dein E-Mail-Programm sollte sich geöffnet haben. Hänge dort deine Dokumente an und schick die Mail — wir melden uns nach der Prüfung.',
+      success: 'Danke! Deine Anmeldung ist bei uns eingegangen. In wenigen Momenten erhältst du eine Bestätigungs-E-Mail — bitte den Link darin anklicken, damit wir dein Konto aktivieren können.',
       required: 'Bitte fülle alle Pflichtfelder (*) aus und bestätige die Einwilligung.',
-      errConsent: 'Bitte bestätige die Einwilligung, um abzuschicken.'
+      errConsent: 'Bitte bestätige die Einwilligung, um abzuschicken.',
+      errRegistered: 'Diese E-Mail-Adresse ist bereits registriert. Schreibe uns an office@wwfp.global, falls du dich nicht mehr einloggen kannst.',
+      errServer: 'Ups — die Anmeldung konnte gerade nicht gesendet werden. Bitte versuche es gleich noch einmal oder schreibe uns an office@wwfp.global.'
     }
   },
   en: {
@@ -102,21 +104,23 @@ const content = {
       descriptionPh: 'What is handmade, how long have you been doing it, what is your story?',
       links: 'Instagram / Website (optional)',
       secDocs: '3 · Documents',
-      docsIntro: 'So we know who we trade with. Select the files now — they will be attached to the email.',
+      docsIntro: 'So we know who we trade with. Select your files now — they are sent directly to us.',
       docId: 'ID card / Passport',
       docIdNote: 'Page with name, photo and date of birth',
       docPhoto: 'Photo of your work',
       docPhotoNote: 'one to three images of your products',
       consent: 'I agree that WWFP processes my details and documents to verify my identity, and I accept the 15% WWFP fee on sale prices.',
       submit: 'Submit application',
-      sendingNote: 'On „Submit" your email app opens with all your details. Please attach your selected documents there and send the mail.',
+      sendingNote: 'Your details and documents are sent directly to WWFP. You will then receive a confirmation email — please click the link to activate your account.',
       mailSubject: 'Shop registration',
       mailGreeting: 'Hello WWFP,',
       mailLine: 'I would like to open a shop through WWFP. Here are my details:',
       mailAttach: 'Attached: ',
-      success: 'Your email app should have opened. Attach your documents there and send the mail — we will get back to you after the review.',
+      success: 'Thank you! Your application has been received. In a moment you will receive a confirmation email — please click the link in it so we can activate your account.',
       required: 'Please fill in all required fields (*) and confirm the consent.',
-      errConsent: 'Please confirm the consent to submit.'
+      errConsent: 'Please confirm the consent to submit.',
+      errRegistered: 'This email address is already registered. If you can no longer log in, write to us at office@wwfp.global.',
+      errServer: 'Oops — your application could not be sent right now. Please try again in a moment or write to us at office@wwfp.global.'
     }
   }
 };
@@ -220,8 +224,9 @@ const r = text.reg;
     </div>
   </div>
 
-  <script define:vars={{ regText: r }}>
+  <script define:vars={{ regText: r, lang }}>
     const r = regText;
+    const API = 'https://api.wwfp.global';
     const overlay = document.querySelector('#reg-overlay');
     const form = document.querySelector('#reg-form');
     const errEl = overlay.querySelector('[data-error]');
@@ -253,7 +258,16 @@ const r = text.reg;
       return String(v).split('/').pop();
     }
 
-    form.addEventListener('submit', e => {
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, type: file.type, data: String(reader.result).split(',')[1] });
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errEl.hidden = true;
 
@@ -270,31 +284,60 @@ const r = text.reg;
         errEl.hidden = false;
         return;
       }
-      const d = Object.fromEntries(f.entries());
-      const mailBody = [
-        r.mailGreeting + '',
-        r.mailLine + '',
-        '',
-        '— Wer bist du —',
-        `Name: ${d.firstName} ${d.lastName}`,
-        `Geburtsdatum: ${d.birth}`,
-        `Adresse: ${d.street}, ${d.zip} ${d.city}, ${d.country}`,
-        `E-Mail: ${d.email}`,
-        `Telefon: ${d.phone}`,
-        '',
-        '— Dein Shop —',
-        `Shop-Name: ${d.shopName}`,
-        `Kategorie: ${d.category}`,
-        `Beschreibung: ${d.description}`,
-        (d.links ? `Links: ${d.links}` : '').trim() + '',
-        '',
-        r.mailAttach + [fileName(d.docId), ...f.getAll('docPhoto').map(fileName)].filter(Boolean).join(', ')
-      ].filter((l, i, arr) => !(l === '' && (i === 0 || i === arr.length - 1))).join('\n');
 
-      const mailto = `mailto:info@wwfp.global?subject=${encodeURIComponent(r.mailSubject + ': ' + d.firstName + ' ' + d.lastName + ' — ' + d.shopName)}&body=${encodeURIComponent(mailBody)}`;
-      window.location.href = mailto;
-      formwrap.hidden = true;
-      successEl.hidden = false;
+      const btn = form.querySelector('[type="submit"]');
+      const originalBtnText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '…';
+
+      try {
+        const files = { docId: null, docPhotos: [] };
+        const idFile = f.get('docId');
+        if (idFile instanceof File && idFile.size > 0) files.docId = await fileToBase64(idFile);
+        for (const ph of f.getAll('docPhoto')) {
+          if (ph instanceof File && ph.size > 0) files.docPhotos.push(await fileToBase64(ph));
+        }
+
+        const payload = {
+          firstName: f.get('firstName').trim(),
+          lastName: f.get('lastName').trim(),
+          birth: f.get('birth'),
+          country: f.get('country').trim(),
+          street: f.get('street').trim(),
+          zip: f.get('zip').trim(),
+          city: f.get('city').trim(),
+          email: f.get('email').trim(),
+          phone: f.get('phone').trim(),
+          shopName: f.get('shopName').trim(),
+          category: f.get('category'),
+          description: f.get('description').trim(),
+          links: (f.get('links') || '').toString().trim(),
+          lang: lang,
+          files,
+        };
+
+        const res = await fetch(API + '/api/register-shop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (out.ok) {
+          form.reset();
+          formwrap.hidden = true;
+          successEl.hidden = false;
+        } else {
+          errEl.textContent = out.error === 'already_registered' ? r.errRegistered : r.errServer;
+          errEl.hidden = false;
+          btn.disabled = false;
+          btn.textContent = originalBtnText;
+        }
+      } catch {
+        errEl.textContent = r.errServer;
+        errEl.hidden = false;
+        btn.disabled = false;
+        btn.textContent = originalBtnText;
+      }
     });
   </script>
 </Base>

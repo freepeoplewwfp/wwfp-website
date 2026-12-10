@@ -399,4 +399,13 @@ export const en = {
     heroAlt: "Person walking down a road with the word freedom painted on it",
     photoAlt: "Community gardening and cooking together at a WWFP association project",
   },
+      verify: {
+      title: 'Email verification',
+      pending: 'We are verifying your email address…',
+      okTitle: 'Verification successful!',
+      okText: 'Your email address is confirmed and your shop registration has been recorded. We will contact you shortly with the next steps.',
+      errTitle: 'Verification failed',
+      errText: 'This link is invalid or has already been used. Write to us at office@wwfp.global — we will help you.',
+      backHome: 'Back to home',
+    },
 };

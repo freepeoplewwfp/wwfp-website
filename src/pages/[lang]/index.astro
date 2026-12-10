@@ -14,18 +14,9 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 const h = t.homeNew;
-const s = t.services;
 
 const pfMoney = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €${x < 0 ? ' Minus' : ''}`;
 const pfName = (o) => o?.[lang] || o?.de || o?.en;
-
-const services = [
-  { img: '/images/services/web.jpg', title: s.webDevTitle, text: s.webDevText, price: s.webDevPrice },
-  { img: '/images/services/ai.jpg', title: s.aiTitle, text: s.aiText, price: s.aiPrice },
-  { img: '/images/services/video.jpg', title: s.videoTitle, text: s.videoText, price: s.videoPrice },
-  { img: '/images/services/design.jpg', title: s.designTitle, text: s.designText, price: s.designPrice },
-  { img: '/images/services/server.jpg', title: s.serverTitle, text: s.serverText, price: s.serverPrice },
-];
 
 const purposes = [
   t.purpose.items.infra,
@@ -34,11 +25,7 @@ const purposes = [
   t.purpose.items.autark,
 ];
 
-const joinCards = [
-  { icon: '🤝', title: h.join1Title, short: h.join1Short },
-  { icon: '🌱', title: h.join2Title, short: h.join2Short },
-  { icon: '🎨', title: h.join3Title, short: h.join3Short },
-];
+
 
 const facts = [
   { title: h.fact1Title, text: h.fact1Text },
@@ -58,7 +45,6 @@ const facts = [
       <p class="hero-lede">{t.home.heroSubtitle}</p>
       <div class="hero-cta">
         <a class="btn btn--primary" href={`/${lang}/services`}>{h.servicesKicker}</a>
-        <a class="btn btn--ghost" href={`/${lang}/get-involved`}>{h.navGetInvolved}</a>
       </div>
       <p class="hero-trust">{h.trustLine}</p>
     </div>
@@ -152,58 +138,7 @@ const facts = [
     </div>
   </section>
 
-  <!-- 5 · Services — dark pine -->
-  <section class="services">
-    <div class="wrap">
-      <p class="kicker kicker-lime">{h.servicesKicker}</p>
-      <h2 class="center">{h.servicesTitle}</h2>
-      <p class="section-lede center">{h.servicesText}</p>
-
-      <div class="service-grid">
-        {services.map(svc => (
-          <article class="service-card">
-            <img class="service-img" src={svc.img} alt={svc.title} loading="lazy" />
-            <div class="service-body">
-              <h3>{svc.title}</h3>
-              <p>{svc.text}</p>
-              <div class="service-foot">
-                <span class="price">{svc.price}</span>
-                <a class="card-link" href={`/${lang}/contact`}>{h.servicesCta} →</a>
-              </div>
-            </div>
-          </article>
-        ))}
-
-        <a class="service-card service-card-more" href={`/${lang}/services`}>
-          <h3>{h.servicesMore}</h3>
-          <span class="more-arrow">→</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6 · Get involved — kurzer Teaser, Details auf /get-involved -->
-  <section class="join">
-    <div class="wrap">
-      <h2 class="join-title"><span>🤝</span> {h.joinKicker}</h2>
-      <p class="section-lede">{h.joinTitle} {h.joinText}</p>
-      <div class="join-grid">
-        {joinCards.map(card => (
-          <article class="join-card">
-            <div class="join-icon">{card.icon}</div>
-            <h3>{card.title}</h3>
-            <p>{card.short}</p>
-            <a class="card-link-dark" href={`/${lang}/get-involved`}>{h.joinMore} →</a>
-          </article>
-        ))}
-      </div>
-      <div class="center cta-row">
-        <a class="btn btn--dark" href={`/${lang}/contact`}>{h.joinCta}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7 · Closing band -->
+  <!-- 5 · Closing band -->
   <section class="band">
     <div class="wrap band-inner">
       <p class="band-title">{t.home.heroSubtitle}</p>
