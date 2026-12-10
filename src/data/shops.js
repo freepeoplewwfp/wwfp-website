@@ -22,7 +22,7 @@ export const shops = [
     placeholder: true,
     video: '/videos/grapheneos-shop.mp4',
     youtubeShort: '4NPKSs7-kfI',
-    description: 'Privacy Phones — GrapheneOS. Sichere Telefone mit GrapheneOS. Freiheit in deiner Tasche.',
+    description: 'Custom Firmware für dein Android-Handy — z. B. GrapheneOS. Wir flashen dein eigenes Telefon: keine Google-Trackings, kein Bloatware. Freiheit in deiner Tasche.',
     customLayout: 'grapheneos-phones',
   },
   {
