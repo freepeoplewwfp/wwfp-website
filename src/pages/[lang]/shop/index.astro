@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { languages } from '../../../i18n/config.js';
 import { getTranslations } from '../../../i18n/utils.js';
-import { shops } from '../../../data/shops.js';
+import { shops, getShopBySlug } from '../../../data/shops.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -25,9 +25,14 @@ const content = {
       { num: '1', title: 'Registrieren', text: 'Frei lebende, künstlerisch begabte Menschen können hier ihr Handwerk präsentieren. Eröffne deinen WWFP-Shop und zeig uns, wer du bist.' },
       { num: '2', title: 'Prüfung & Freigabe', text: 'Wir schauen uns deine Angaben und Dokumente an — wir müssen wissen, wer bei uns handelt. Nach Freigabe bekommst du eine E-Mail.' },
       { num: '3', title: 'Profil & Banner', text: 'Gestalte dein Shop-Profil: Banner, Beschreibung, Profilbild. Alles in deinem Style.' },
-      { num: '4', title: 'Artikel hochladen', text: 'Lade deine Produkte hoch — Fotos, Beschreibung, Preis. Du bestimmst was und wie viel. Du gestaltest deine Preise selbst.' },
-      { num: '5', title: 'Verkaufen', text: 'Kunden kaufen über unsere Plattform. Du behältst 85% des Verkaufspreises. 15% fließen an WWFP — direkt in den Vereinszweck.' }
+      { num: '4', title: 'Intro-Video', text: 'Wir bitten um ein kurzes Intro-Video deines Geschäfts (30–60 Sekunden). So sehen Kunden im Voraus, was für eine Art von Laden oder Handwerk sie erwarten — das schafft Vertrauen, bevor jemand bestellt.' },
+      { num: '5', title: 'Artikel hochladen', text: 'Lade deine Produkte hoch — Fotos, Beschreibung, Preis. Du bestimmst was und wie viel. Du gestaltest deine Preise selbst.' },
+      { num: '6', title: 'Verkaufen', text: 'Kunden kaufen über unsere Plattform. Du behältst 85% des Verkaufspreises. 15% fließen an WWFP — direkt in den Vereinszweck.' }
     ],
+    exampleKicker: 'Musterbeispiel',
+    exampleTitle: 'So sieht ein fertiger WWFP-Shop aus',
+    exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist das Vorbild. Jede Karte zeigt ein Intro-Video, den Namen, den Standort und eine kurze Beschreibung. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie in deinen Shop gehen.',
+    exampleCta: 'Shop ansehen →',
     register: 'Jetzt registrieren',
     footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.',
     reg: {
@@ -79,9 +84,14 @@ const content = {
       { num: '1', title: 'Register', text: 'You are an artisan, artist or hippie with handmade goods? Open the registration window and tell us who you are.' },
       { num: '2', title: 'Review & Approval', text: 'We check your details and documents — we need to know who trades with us. After approval you get an email.' },
       { num: '3', title: 'Profile & Banner', text: 'Design your shop profile: banner, description, profile picture. Everything in your style.' },
-      { num: '4', title: 'Upload Articles', text: 'Upload your products — photos, description, price. You decide what and how much. You set your own prices.' },
-      { num: '5', title: 'Sell', text: 'Customers buy through our platform. You keep 85% of the sale price. 15% goes to WWFP — directly into our mission.' }
+      { num: '4', title: 'Intro video', text: 'We ask for a short intro video of your business (30–60 seconds). This lets customers see in advance what kind of shop or craft they can expect — building trust before anyone orders.' },
+      { num: '5', title: 'Upload Articles', text: 'Upload your products — photos, description, price. You decide what and how much. You set your own prices.' },
+      { num: '6', title: 'Sell', text: 'Customers buy through our platform. You keep 85% of the sale price. 15% goes to WWFP — directly into our mission.' }
     ],
+    exampleKicker: 'Example',
+    exampleTitle: 'What a finished WWFP shop looks like',
+    exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is the model. Each card shows an intro video, the name, the location and a short description. That is exactly how your customers get to know your work before they enter your shop.',
+    exampleCta: 'View shop →',
     register: 'Register now',
     footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.',
     reg: {
@@ -129,6 +139,7 @@ const content = {
 
 const text = content[lang] || content.de;
 const r = text.reg;
+const exampleShop = getShopBySlug('woascht-wohl');
 
 ---
 
@@ -179,6 +190,29 @@ const r = text.reg;
           ))}
         </div>
       </div>
+
+      <!-- Musterbeispiel -->
+      {exampleShop && (
+        <div class="example-box">
+          <p class="kicker">{text.exampleKicker}</p>
+          <h2>{text.exampleTitle}</h2>
+          <p class="example-text">{text.exampleText}</p>
+          <a class="example-card" href={`/${lang}/shop/${exampleShop.slug}`}>
+            <div class="example-media">
+              {exampleShop.video ? (
+                <video autoplay muted loop playsinline preload="metadata" poster={exampleShop.image} src={exampleShop.video} />
+              ) : (
+                <img src={exampleShop.image} alt={exampleShop.name} loading="lazy" />
+              )}
+            </div>
+            <div class="example-info">
+              <strong>{exampleShop.name}</strong>
+              <span>📍 {exampleShop.city}, {exampleShop.country}</span>
+              <span class="example-cta">{text.exampleCta}</span>
+            </div>
+          </a>
+        </div>
+      )}
 
       <p class="shop-footer">{text.footer}</p>
     </div>
@@ -507,6 +541,92 @@ const r = text.reg;
   .how-step h3 { font-size: 1.1rem; margin-bottom: 0.3rem; }
   .how-step p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.6; margin: 0; }
 
+  /* ---------- Musterbeispiel ---------- */
+  .example-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 2.2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .example-box .kicker {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+  }
+
+  .example-box h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .example-text {
+    font-size: 0.98rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    max-width: 760px;
+    margin-bottom: 1.6rem;
+  }
+
+  .example-card {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--paper);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+
+  .example-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--lime-deep);
+  }
+
+  .example-media {
+    flex: 0 0 42%;
+    min-height: 280px;
+    background: #10140e;
+    overflow: hidden;
+  }
+
+  .example-media video,
+  .example-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .example-media img { object-fit: cover; }
+
+  .example-info {
+    flex: 1;
+    padding: 1.6rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .example-info strong {
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .example-info span {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+
+  .example-cta {
+    font-weight: 700;
+    color: var(--pine);
+    margin-top: 0.4rem;
+  }
+
   .shop-footer {
     text-align: center;
     font-size: 0.92rem;
@@ -541,6 +661,11 @@ const r = text.reg;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1.6rem;
+  }
+
+  /* Eine Karte allein → volle Breite; zwei → nebeneinander */
+  .shops-grid > .shop-card:only-child {
+    grid-column: 1 / -1;
   }
 
   .shops-section .wrap {
@@ -641,6 +766,11 @@ const r = text.reg;
 
   @media (max-width: 1000px) {
     .shops-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 820px) {
+    .example-card { flex-direction: column; }
+    .example-media { flex: none; min-height: 240px; }
   }
 
   @media (max-width: 720px) {

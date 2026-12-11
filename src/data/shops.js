@@ -11,19 +11,6 @@ export const shops = [
     youtubeShort: 'u0-kPH1wsso',
     description: 'Woascht Wohl — Handcrafted Spirits. Traditionelle Schnapsbrennerei aus Dornbirn, Österreich.',
   },
-  {
-    slug: 'grapheneos-phones',
-    name: 'GrapheneOS Phones',
-    nameTranslationKey: 'grapheneShop',
-    city: 'Dornbirn',
-    country: 'Österreich',
-    image: '/images/grapheneos-short-thumb.jpg',
-    placeholder: true,
-    video: '/videos/grapheneos-shop.mp4',
-    youtubeShort: '4NPKSs7-kfI',
-    description: 'Custom Firmware für dein Android-Handy — z. B. GrapheneOS. Wir flashen dein eigenes Telefon: keine Google-Trackings, kein Bloatware. Freiheit in deiner Tasche.',
-    customLayout: 'grapheneos-phones',
-  },
 ];
 
 export function getShopBySlug(slug) {
