@@ -13,6 +13,7 @@ const navItems = [
 ];
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
+const accountLabel = (t.account && t.account.login) || 'Login';
 
 const donateOptions = {
   popular: [
@@ -50,8 +51,8 @@ const donateOptions = {
       ))}
 
       <div class="nav-actions">
-        <a href={`/${lang}/login`} class="nav-btn nav-btn-gifts" data-account-link aria-label={label('login', 'Einloggen')}>
-          👤 <span data-account-label>{label('login', 'Einloggen')}</span>
+        <a href={`/${lang}/login`} class="nav-btn nav-btn-gifts nav-btn-login" data-account-link aria-label={accountLabel}>
+          👤 <span data-account-label>{accountLabel}</span>
         </a>
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
           🎁 <span>{label('gifts', 'Gifts')}</span>
