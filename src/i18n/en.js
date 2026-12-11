@@ -411,6 +411,9 @@ export const en = {
     },
       account: {
       login: 'Log in',
+      accountTitle: 'My account',
+      memberSince: 'Account created on',
+      accountStatus: 'Status',
       loginTitle: 'Log in',
       loginSub: 'Log in to your WWFP account.',
       registerTitle: 'Create account',

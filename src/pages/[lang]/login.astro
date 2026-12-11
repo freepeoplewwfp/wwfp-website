@@ -21,8 +21,13 @@ const a = t.account || {};
       <div class="auth-card card" data-card hidden>
         <div data-logged hidden>
           <div class="auth-icon">👋</div>
-          <h1>{a.loginTitle || 'Anmelden'}</h1>
-          <p data-logged-text>{a.haveAccount || 'Bereits ein Konto?'}</p>
+          <h1 data-account-title>{a.accountTitle || 'Benutzerkonto'}</h1>
+          <p class="account-hello" data-logged-text></p>
+          <div class="account-info">
+            <div class="account-row"><span class="account-k" data-i18n-email>{a.email || 'E-Mail-Adresse'}</span><span class="account-v" data-v-email></span></div>
+            <div class="account-row"><span class="account-k" data-i18n-since>{a.memberSince || 'Konto erstellt am'}</span><span class="account-v" data-v-since></span></div>
+            <div class="account-row"><span class="account-k" data-i18n-status>{a.accountStatus || 'Status'}</span><span class="account-v" data-v-status></span></div>
+          </div>
           <button class="btn btn--ghost" data-logout type="button">{a.logout || 'Abmelden'}</button>
         </div>
         <form data-form novalidate>
@@ -65,10 +70,17 @@ const a = t.account || {};
     function showLogged(user) {
       form.hidden = true;
       logged.hidden = false;
-      const p = logged.querySelector('[data-logged-text]');
-      p.textContent = user && user.firstName
-        ? `${user.firstName} — ${t.loginSub || ''}`.trim()
-        : p.textContent;
+      const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+      document.querySelector('[data-account-title]').textContent =
+        (lang === 'de' ? 'Hallo ' : 'Hello ') + (name ? name + ' — ' : '') + t.accountTitle;
+      document.querySelector('[data-logged-text]').textContent =
+        lang === 'de' ? 'Du bist eingeloggt.' : 'You are logged in.';
+      document.querySelector('[data-v-email]').textContent = user.email || '';
+      const since = String(user.createdAt || '').replace('T', ' ').slice(0, 10);
+      document.querySelector('[data-v-since]').textContent = since || '—';
+      document.querySelector('[data-v-status]').textContent = user.status === 'verified'
+        ? (lang === 'de' ? 'verifiziert ✓' : 'verified ✓')
+        : (lang === 'de' ? 'in Prüfung' : 'pending');
     }
 
     // already logged in?
@@ -186,6 +198,25 @@ const a = t.account || {};
     font-size: 0.88rem;
     color: #555;
   }
+  .account-info {
+    text-align: left;
+    background: #fafaf8;
+    border: 1px solid #e6e4de;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+  }
+  .account-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    font-size: 0.92rem;
+  }
+  .account-row + .account-row { border-top: 1px solid #e6e4de; }
+  .account-k { color: #777; }
+  .account-v { color: #222; font-weight: 600; }
+  .account-hello { color: #555; margin-bottom: 0.5rem; }
   a { color: #0f7a4d; font-weight: 600; text-decoration: none; }
   a:hover { text-decoration: underline; }
 </style>

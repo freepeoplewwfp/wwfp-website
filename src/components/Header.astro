@@ -10,7 +10,6 @@ const navItems = [
   { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'Free People App' },
   { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
-  { key: 'login', href: `${lang}/login`, fb: 'Einloggen' },
 ];
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
@@ -51,6 +50,9 @@ const donateOptions = {
       ))}
 
       <div class="nav-actions">
+        <a href={`/${lang}/login`} class="nav-btn nav-btn-gifts" data-account-link aria-label={label('login', 'Einloggen')}>
+          👤 <span data-account-label>{label('login', 'Einloggen')}</span>
+        </a>
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
           🎁 <span>{label('gifts', 'Gifts')}</span>
         </a>
@@ -483,4 +485,18 @@ const donateOptions = {
     e.stopPropagation();
     document.getElementById('donateMenu')?.classList.toggle('open');
   });
+
+  // Account button: show first name when logged in
+  (async () => {
+    let token = '';
+    try { token = localStorage.getItem('wwfp_token') || ''; } catch {}
+    if (!token) return;
+    try {
+      const r = await fetch('https://api.wwfp.global/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
+      const d = await r.json();
+      if (d && d.ok && d.user && d.user.firstName) {
+        document.querySelector('[data-account-label]').textContent = d.user.firstName;
+      }
+    } catch {}
+  })();
 </script>

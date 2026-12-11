@@ -404,6 +404,9 @@ export const de = {
     },
       account: {
       login: 'Einloggen',
+      accountTitle: 'Benutzerkonto',
+      memberSince: 'Konto erstellt am',
+      accountStatus: 'Status',
       loginTitle: 'Anmelden',
       loginSub: 'Melde dich bei deinem WWFP-Konto an.',
       registerTitle: 'Konto erstellen',
