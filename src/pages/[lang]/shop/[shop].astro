@@ -27,16 +27,7 @@ const sp = t.shopPage || {};
 
 <Base lang={lang} t={t}>
   <section class="shop-hero">
-    {shop.video ? (
-      <div class="shop-hero-video-wrap">
-        <video class="shop-hero-video" autoplay muted loop playsinline preload="auto" poster={shop.image}>
-          <source src={shop.video} type="video/mp4" />
-        </video>
-      </div>
-    ) : (
-      <div class="shop-hero-bg" style={`background-image: url('${shop.image}')`}></div>
-    )
-    }
+    <div class="shop-hero-bg" style={`background-image: url('${shop.image}')`}></div>
     <div class="shop-hero-overlay"></div>
     <div class="container shop-hero-content">
       <a href={`/${lang}#shop`} class="shop-back">← {sp.backToShops || 'Back to shops'}</a>
