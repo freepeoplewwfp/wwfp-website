@@ -133,13 +133,33 @@ const r = text.reg;
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" center title={text.title} text={text.subtitle}>
+  <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" center title={sp.shopsSectionTitle || 'Our shops'} text={sp.shopsSectionSub || 'Handmade goods straight from the people who make them.'}>
     <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
   </PageHero>
 
+  <!-- Seller list FIRST: static shops + live API merge -->
+  <section class="section shops-section">
+    <div class="wrap">
+      <div class="shops-grid" data-shops-grid>
+        {shops.map(s => (
+          <article class="shop-card" data-shop-card={s.slug}>
+            <a class="shop-card-banner" href={`/${lang}/shop/${s.slug}`} data-banner-wrap>
+              <img data-banner src={s.image} alt={s.name} loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />
+            </a>
+            <div class="shop-card-body">
+              <h3><a href={`/${lang}/shop/${s.slug}`} data-name>{s.name}</a></h3>
+              <p class="shop-card-loc" data-loc>📍 {s.city}, {s.country}</p>
+              <p class="shop-card-count" data-count><span class="count-soon">{sp.comingSoonShort || 'Coming soon'}</span></p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works (below the shops) -->
   <section class="section">
     <div class="wrap">
-      <!-- How it works -->
       <div class="how-box">
         <h2>{text.howTitle}</h2>
         <div class="how-steps">
@@ -155,30 +175,7 @@ const r = text.reg;
         </div>
       </div>
 
-      <!-- Footer text -->
       <p class="shop-footer">{text.footer}</p>
-    </div>
-  </section>
-
-  <!-- Seller list: static shops + live API merge -->
-  <section class="section shops-section">
-    <div class="wrap">
-      <h2 class="shops-title">{sp.shopsSectionTitle || 'Our shops'}</h2>
-      <p class="shops-sub">{sp.shopsSectionSub || 'Handmade goods straight from the people who make them. Pick a shop and browse the products.'}</p>
-      <div class="shops-grid" data-shops-grid>
-        {shops.map(s => (
-          <article class="shop-card" data-shop-card={s.slug}>
-            <a class="shop-card-banner" href={`/${lang}/shop/${s.slug}`} data-banner-wrap>
-              <img data-banner src={s.image} alt={s.name} loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />
-            </a>
-            <div class="shop-card-body">
-              <h3><a href={`/${lang}/shop/${s.slug}`} data-name>{s.name}</a></h3>
-              <p class="shop-card-loc" data-loc>📍 {s.city}, {s.country}</p>
-              <p class="shop-card-count" data-count><span class="count-soon">{sp.comingSoonShort || 'Coming soon'}</span></p>
-            </div>
-          </article>
-        ))}
-      </div>
     </div>
   </section>
 
