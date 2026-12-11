@@ -14,6 +14,8 @@ const navItems = [
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
 const accountLabel = (t.account && t.account.login) || 'Login';
+const cartLabel = (t.account && t.account.cart) || 'Cart';
+const myShopLabel = (t.account && t.account.myShop) || 'My shop';
 
 const donateOptions = {
   popular: [
@@ -53,6 +55,14 @@ const donateOptions = {
       <div class="nav-actions">
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
           🎁 <span>{label('gifts', 'Gifts')}</span>
+        </a>
+
+        <a href={`/${lang}/checkout`} class="nav-btn nav-btn-cart" data-cart-link aria-label={cartLabel}>
+          🛒 <span class="cart-badge" data-cart-badge hidden>0</span>
+        </a>
+
+        <a href={`/${lang}/shop/admin`} class="nav-link my-shop" data-my-shop hidden>
+          {myShopLabel}
         </a>
 
         <div class="donate-dropdown">
@@ -218,6 +228,51 @@ const donateOptions = {
 .nav-btn-gifts:hover {
   border-color: var(--ink);
   color: var(--ink);
+}
+
+/* Cart button */
+.nav-btn-cart {
+  position: relative;
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+  padding: 0.5rem 0.85rem;
+  font-size: 1rem;
+}
+
+.nav-btn-cart:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.cart-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* My shop — only shown for sellers, after login */
+.my-shop {
+  font-size: 0.85rem;
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.my-shop:hover {
+  color: var(--pine-2);
+  background: rgba(25, 195, 125, 0.08);
 }
 
 .nav-btn-donate {
@@ -521,6 +576,38 @@ const donateOptions = {
       const d = await r.json();
       if (d && d.ok && d.user && d.user.firstName) {
         document.querySelector('[data-account-label]').textContent = d.user.firstName;
+      }
+    } catch {}
+  })();
+
+  // Cart badge — visible for logged-in and anonymous users
+  function cartCount() {
+    try {
+      const items = JSON.parse(localStorage.getItem('wwfp_cart') || '[]');
+      return Array.isArray(items) ? items.reduce((s, i) => s + (Number(i.qty) || 0), 0) : 0;
+    } catch { return 0; }
+  }
+  function updateCartBadge() {
+    const n = cartCount();
+    document.querySelectorAll('[data-cart-badge]').forEach(b => {
+      b.textContent = n;
+      b.hidden = n === 0;
+    });
+  }
+  updateCartBadge();
+  window.addEventListener('wwfp-cart-change', updateCartBadge);
+  window.addEventListener('storage', (e) => { if (e.key === 'wwfp_cart') updateCartBadge(); });
+
+  // My shop link — only for users who actually have a shop (checked after login)
+  (async () => {
+    let token = '';
+    try { token = localStorage.getItem('wwfp_token') || ''; } catch {}
+    if (!token) return;
+    try {
+      const r = await fetch('https://api.wwfp.global/api/sellers/me', { headers: { Authorization: 'Bearer ' + token } });
+      const d = await r.json();
+      if (d && d.ok && d.has_shop !== false) {
+        document.querySelectorAll('[data-my-shop]').forEach(el => { el.hidden = false; });
       }
     } catch {}
   })();

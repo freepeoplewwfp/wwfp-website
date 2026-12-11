@@ -1,0 +1,765 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { languages } from '../../../i18n/config.js';
+import { getTranslations } from '../../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const sp = t.shopPage || {};
+---
+
+<Base lang={lang} t={t}>
+  <section class="admin-section">
+    <div class="wrap">
+      <h1 class="admin-title">{sp.adminTitle || 'My shop'}</h1>
+      <p class="admin-sub">{sp.adminSub || 'Manage your shop profile and your products.'}</p>
+
+      <!-- State: not logged in -->
+      <div class="card state-card" data-state-notlogged hidden>
+        <div class="state-icon">🔑</div>
+        <h2>{sp.adminNotLoggedInTitle || 'Seller dashboard'}</h2>
+        <p>{sp.adminNotLoggedInText || 'Log in to manage your shop profile and your products.'}</p>
+        <a class="btn btn--primary" href={`/${lang}/login`}>{sp.adminToLogin || 'Log in'}</a>
+      </div>
+
+      <!-- State: logged in, no shop -->
+      <div class="card state-card" data-state-noshop hidden>
+        <div class="state-icon">🛍️</div>
+        <h2>{sp.adminNoShopTitle || 'You do not have a shop yet'}</h2>
+        <p>{sp.adminNoShopText || 'Register as an artisan — we review your details and then set up your WWFP shop.'}</p>
+        <a class="btn btn--primary" href={`/${lang}/shop`}>{sp.adminNoShopCta || 'To shop registration'}</a>
+      </div>
+
+      <!-- State: load error -->
+      <div class="card state-card" data-state-error hidden>
+        <div class="state-icon">⚠️</div>
+        <p>{sp.adminLoadError || 'Could not load shop data. Please reload the page.'}</p>
+        <button class="btn btn--ghost" data-reload type="button">↻</button>
+      </div>
+
+      <!-- State: has shop — two-column dashboard -->
+      <div data-state-shop hidden>
+        <div class="admin-grid">
+          <!-- Profile form -->
+          <div class="card panel" id="profile-panel">
+            <h2>{sp.adminProfileTitle || 'Shop profile'}</h2>
+            <form data-profile-form novalidate>
+              <label>{sp.adminShopName || 'Shop name'}
+                <input type="text" data-shop-name readonly />
+              </label>
+              <label>{sp.adminDescription || 'Description / bio (optional)'}
+                <textarea name="description" rows="3"></textarea>
+              </label>
+              <label>{sp.adminCategory || 'Category'}
+                <select name="category">
+                  {(sp.categories || []).map(c => <option value={c}>{c}</option>)}
+                </select>
+              </label>
+              <label>{sp.adminLinks || 'Links (optional)'}
+                <input type="text" name="links" />
+              </label>
+
+              <div class="vis-row">
+                <span class="vis-label">{sp.adminVisibility || 'Visibility'}</span>
+                <button type="button" class="toggle" data-public-toggle role="switch" aria-checked="false">
+                  <span class="toggle-knob"></span>
+                </button>
+              </div>
+              <p class="vis-text" data-vis-text></p>
+
+              <div class="banners-block">
+                <span class="banners-label">{sp.adminBanners || 'Banner photos (max. 3)'}</span>
+                <p class="banners-hint">{sp.adminBannersHint || 'Public shops need at least one banner photo.'}</p>
+                <div class="thumbs" data-banner-thumbs></div>
+                <input type="file" accept="image/*" multiple hidden data-banner-input />
+                <button type="button" class="btn btn--ghost" data-banner-add>+ 📷</button>
+              </div>
+
+              <p class="form-msg" data-profile-msg hidden></p>
+              <button type="submit" class="btn btn--primary" data-profile-submit>
+                {sp.adminSave || 'Save profile'}
+              </button>
+            </form>
+          </div>
+
+          <!-- Products -->
+          <div class="card panel" id="products-panel">
+            <h2>{sp.adminProductsTitle || 'Products'}</h2>
+            <div class="prod-list" data-prod-list></div>
+
+            <div class="prod-form-wrap">
+              <h3 data-prod-form-title>{sp.adminNewProduct || 'New product'}</h3>
+              <form data-prod-form novalidate>
+                <input type="hidden" name="id" />
+                <label>{sp.adminProductTitle || 'Title'} *
+                  <input type="text" name="title" required />
+                </label>
+                <label>{sp.adminProductDesc || 'Description'}
+                  <textarea name="description" rows="3"></textarea>
+                </label>
+                <label>{sp.adminPrice || 'Price (€)'} *
+                  <input type="number" name="price" min="0" step="0.01" required />
+                </label>
+                <div class="banners-block">
+                  <span class="banners-label">{sp.adminPhotos || 'Photos (max. 5 — first = card image)'}</span>
+                  <div class="thumbs" data-prod-thumbs></div>
+                  <input type="file" accept="image/*" multiple hidden data-prod-input />
+                  <button type="button" class="btn btn--ghost" data-prod-add>+ 📷</button>
+                </div>
+                <p class="form-msg" data-prod-msg hidden></p>
+                <div class="prod-form-actions">
+                  <button type="submit" class="btn btn--primary" data-prod-submit>{sp.adminAddProduct || 'Add product'}</button>
+                  <button type="button" class="btn btn--ghost" data-prod-cancel hidden>✕</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="sp-t" set:html={JSON.stringify(sp)}></script>
+
+  <script>
+    import { api, getToken, clearToken } from '../../../lib/auth-client.js';
+
+    const sp = JSON.parse(document.getElementById('sp-t').textContent);
+    const states = {
+      notlogged: document.querySelector('[data-state-notlogged]'),
+      noshop: document.querySelector('[data-state-noshop]'),
+      error: document.querySelector('[data-state-error]'),
+      shop: document.querySelector('[data-state-shop]'),
+    };
+
+    function showState(name) {
+      Object.values(states).forEach(el => { el.hidden = true; });
+      states[name].hidden = false;
+    }
+
+    // ── Profile state ────────────────────────────────
+    let seller = null; // {shop_name, description, category, links, public, banner_images:[paths], products:[]}
+    const banners = []; // pending base64 dataURLs (new uploads); existing shown from seller.banner_images
+
+    const profileForm = document.querySelector('[data-profile-form]');
+    const profileMsg = profileForm.querySelector('[data-profile-msg]');
+    const profileSubmit = profileForm.querySelector('[data-profile-submit]');
+    const publicToggle = profileForm.querySelector('[data-public-toggle]');
+    const visText = profileForm.querySelector('[data-vis-text]');
+    const bannerThumbs = profileForm.querySelector('[data-banner-thumbs]');
+    const bannerInput = profileForm.querySelector('[data-banner-input]');
+
+    let isPublic = false;
+
+    function setPublic(v) {
+      isPublic = v;
+      publicToggle.setAttribute('aria-checked', String(v));
+      visText.textContent = v ? (sp.adminPublic || 'Publicly visible') : (sp.adminPrivate || 'Private (only for you)');
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function renderBannerThumbs() {
+      // existing remote paths first, then pending base64 uploads
+      const existing = (seller.banner_images || []).slice(0, 3);
+      const pending = banners.slice(0, Math.max(0, 3 - existing.length));
+      bannerThumbs.innerHTML = existing.map((p, i) =>
+        '<div class="thumb"><img src="' + (p.match(/^https?:\/\//) ? p : 'https://api.wwfp.global' + p) + '" alt="">' +
+        '<button type="button" data-rm-banner="' + i + '" aria-label="Remove">✕</button></div>'
+      ).join('') + pending.map((p, i) =>
+        '<div class="thumb"><img src="' + p + '" alt="">' +
+        '<button type="button" data-rm-pending="' + i + '" aria-label="Remove">✕</button></div>'
+      ).join('');
+      bannerThumbs.querySelectorAll('[data-rm-banner]').forEach(b =>
+        b.addEventListener('click', () => {
+          const existing = (seller.banner_images || []).slice(0, 3);
+          existing.splice(Number(b.getAttribute('data-rm-banner')), 1);
+          seller.banner_images = existing;
+          renderBannerThumbs();
+        })
+      );
+      bannerThumbs.querySelectorAll('[data-rm-pending]').forEach(b =>
+        b.addEventListener('click', () => {
+          banners.splice(Number(b.getAttribute('data-rm-pending')), 1);
+          renderBannerThumbs();
+        })
+      );
+    }
+
+    profileForm.querySelector('[data-shop-name]').value = seller ? (seller.shop_name || '') : '';
+
+    document.querySelector('[data-banner-add]').addEventListener('click', () => bannerInput.click());
+    bannerInput.addEventListener('change', async () => {
+      const files = Array.from(bannerInput.files || []).slice(0, 3 - banners.length - (seller.banner_images || []).length);
+      for (const f of files) banners.push(await fileToDataURL(f));
+      bannerInput.value = '';
+      renderBannerThumbs();
+    });
+
+    publicToggle.addEventListener('click', () => setPublic(!isPublic));
+
+    function flashMsg(el, text, ok) {
+      el.textContent = text;
+      el.className = 'form-msg ' + (ok ? 'ok' : 'err');
+      el.hidden = false;
+      setTimeout(() => { el.hidden = true; }, 4000);
+    }
+
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      profileMsg.hidden = true;
+      const body = {
+        description: profileForm.querySelector('textarea[name="description"]').value,
+        links: profileForm.querySelector('input[name="links"]').value,
+        category: profileForm.querySelector('select[name="category"]').value,
+        public: isPublic ? 1 : 0,
+      };
+      const existing = (seller.banner_images || []).slice(0, 3);
+      const all = [...existing, ...banners.slice(0, 3 - existing.length)];
+      if (all.length !== (seller.banner_images || []).length || all.length) {
+        // only send banners when they changed or are required
+        if (all.length !== (seller.banner_images || []).length) body.banner_images = all;
+      }
+      if (isPublic && all.length < 1) {
+        flashMsg(profileMsg, sp.adminPublicNoBanner || 'Upload at least one banner photo first to make the shop public.', false);
+        return;
+      }
+      const label = profileSubmit.textContent;
+      profileSubmit.disabled = true;
+      profileSubmit.textContent = sp.adminSaving || 'Saving…';
+      try {
+        const d = await api('/api/sellers/me', { method: 'PATCH', body: JSON.stringify(body) });
+        if (d.ok) {
+          if (body.banner_images) seller.banner_images = body.banner_images;
+          banners.length = 0;
+          seller.description = body.description;
+          renderBannerThumbs();
+          flashMsg(profileMsg, sp.adminSaved || 'Profile saved ✓', true);
+        } else {
+          flashMsg(profileMsg, (d.error === 'public_requires_banner') ? (sp.adminPublicNoBanner || 'Upload at least one banner first.') : (sp.adminError || 'Saving failed — please try again.'), false);
+        }
+      } catch {
+        flashMsg(profileMsg, sp.adminError || 'Saving failed — please try again.', false);
+      } finally {
+        profileSubmit.disabled = false;
+        profileSubmit.textContent = label;
+      }
+    });
+
+    // ── Products ─────────────────────────────────────
+    const prodList = document.querySelector('[data-prod-list]');
+    const prodForm = document.querySelector('[data-prod-form]');
+    const prodMsg = prodForm.querySelector('[data-prod-msg]');
+    const prodThumbs = prodForm.querySelector('[data-prod-thumbs]');
+    const prodInput = prodForm.querySelector('[data-prod-input]');
+    const prodFormTitle = document.querySelector('[data-prod-form-title]');
+    const prodCancel = prodForm.querySelector('[data-prod-cancel]');
+
+    let prodImages = []; // base64 dataURLs for new/edited product (new uploads only)
+    let prodExisting = []; // remote paths when editing
+
+    function fmtPrice(cents) {
+      const v = Number(cents || 0) / 100;
+      const s = v % 1 === 0 ? String(v) : v.toFixed(2).replace('.', ',');
+      return s + ' €';
+    }
+
+    function renderProdList() {
+      const list = seller.products || [];
+      if (!list.length) {
+        prodList.innerHTML = '<p class="no-prods">' + (sp.adminNoProducts || 'No products yet — upload your first one below.') + '</p>';
+        return;
+      }
+      prodList.innerHTML = list.map(p => {
+        const img = p.images && p.images[0] ? (p.images[0].match(/^https?:\/\//) ? p.images[0] : 'https://api.wwfp.global' + p.images[0]) : '';
+        return '<div class="prod-row">' +
+          (img ? '<img class="prod-thumb" src="' + img + '" alt="">' : '<div class="prod-thumb no-img">🛍️</div>') +
+          '<div class="prod-row-info"><strong>' + (p.title || '') + '</strong><span>' + fmtPrice(p.price_cents) + '</span></div>' +
+          '<div class="prod-row-actions">' +
+          '<button type="button" class="mini" data-edit="' + p.id + '">✎</button>' +
+          '<button type="button" class="mini danger" data-del="' + p.id + '">🗑</button>' +
+          '</div></div>';
+      }).join('');
+      prodList.querySelectorAll('[data-edit]').forEach(b =>
+        b.addEventListener('click', () => editProduct(seller.products.find(p => String(p.id) === b.getAttribute('data-edit'))))
+      );
+      prodList.querySelectorAll('[data-del]').forEach(b =>
+        b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-del');
+          if (!confirm(sp.adminDeleteConfirm || 'Really delete this product?')) return;
+          try {
+            const d = await api('/api/sellers/me/products/' + encodeURIComponent(id), { method: 'DELETE' });
+            if (d.ok) {
+              seller.products = (seller.products || []).filter(p => String(p.id) !== String(id));
+              renderProdList();
+            } else flashMsg(prodMsg, sp.adminProductError || 'Product action failed — please try again.', false);
+          } catch {
+            flashMsg(prodMsg, sp.adminProductError || 'Product action failed — please try again.', false);
+          }
+        })
+      );
+    }
+
+    function renderProdThumbs() {
+      const all = [...prodExisting, ...prodImages].slice(0, 5);
+      prodThumbs.innerHTML = all.map((p, i) =>
+        '<div class="thumb"><img src="' + (p.match(/^https?:\/\//) ? p : p) + '" alt="">' +
+        '<button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div>'
+      ).join('');
+      prodThumbs.querySelectorAll('[data-rm]').forEach(b =>
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-rm'));
+          if (i < prodExisting.length) prodExisting.splice(i, 1);
+          else prodImages.splice(i - prodExisting.length, 1);
+          renderProdThumbs();
+        })
+      );
+    }
+
+    function resetProdForm() {
+      prodForm.reset();
+      prodForm.querySelector('input[name="id"]').value = '';
+      prodExisting = [];
+      prodImages = [];
+      renderProdThumbs();
+      prodFormTitle.textContent = sp.adminNewProduct || 'New product';
+      prodForm.querySelector('[data-prod-submit]').textContent = sp.adminAddProduct || 'Add product';
+      prodCancel.hidden = true;
+    }
+
+    function editProduct(p) {
+      if (!p) return;
+      prodForm.querySelector('input[name="id"]').value = p.id;
+      prodForm.querySelector('input[name="title"]').value = p.title || '';
+      prodForm.querySelector('textarea[name="description"]').value = p.description || '';
+      const v = Number(p.price_cents || 0) / 100;
+      prodForm.querySelector('input[name="price"]').value = (v % 1 === 0 ? String(v) : v.toFixed(2));
+      prodExisting = (p.images || []).slice(0, 5);
+      prodImages = [];
+      renderProdThumbs();
+      prodFormTitle.textContent = sp.adminEditProduct || 'Edit product';
+      prodForm.querySelector('[data-prod-submit]').textContent = sp.adminUpdateProduct || 'Save changes';
+      prodCancel.hidden = false;
+      prodForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    prodCancel.addEventListener('click', resetProdForm);
+
+    document.querySelector('[data-prod-add]').addEventListener('click', () => prodInput.click());
+    prodInput.addEventListener('change', async () => {
+      const files = Array.from(prodInput.files || []).slice(0, 5 - prodImages.length - prodExisting.length);
+      for (const f of files) prodImages.push(await fileToDataURL(f));
+      prodInput.value = '';
+      renderProdThumbs();
+    });
+
+    prodForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      prodMsg.hidden = true;
+      const id = prodForm.querySelector('input[name="id"]').value;
+      const price = Number(prodForm.querySelector('input[name="price"]').value);
+      const body = {
+        title: prodForm.querySelector('input[name="title"]').value.trim(),
+        description: prodForm.querySelector('textarea[name="description"]').value.trim(),
+        price_cents: Math.round((isFinite(price) ? price : 0) * 100),
+      };
+      const imgs = [...prodExisting, ...prodImages].slice(0, 5);
+      if (imgs.length !== prodExisting.length) body.images = imgs.filter(i => i.match(/^data:/));
+      if (!body.images && !id) body.images = imgs.filter(i => i.match(/^data:/));
+      const label = prodForm.querySelector('[data-prod-submit]').textContent;
+      prodForm.querySelector('[data-prod-submit]').disabled = true;
+      prodForm.querySelector('[data-prod-submit]').textContent = sp.adminSaving || 'Saving…';
+      try {
+        const d = id
+          ? await api('/api/sellers/me/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(body) })
+          : await api('/api/sellers/me/products', { method: 'POST', body: JSON.stringify(body) });
+        if (d.ok) {
+          flashMsg(prodMsg, sp.adminProductSaved || 'Product saved ✓', true);
+          resetProdForm();
+          await loadProducts();
+        } else {
+          flashMsg(prodMsg, sp.adminProductError || 'Product action failed — please try again.', false);
+        }
+      } catch {
+        flashMsg(prodMsg, sp.adminProductError || 'Product action failed — please try again.', false);
+      } finally {
+        prodForm.querySelector('[data-prod-submit]').disabled = false;
+        prodForm.querySelector('[data-prod-submit]').textContent = label;
+      }
+    });
+
+    async function loadProducts() {
+      try {
+        const d = await api('/api/sellers/me');
+        if (d.ok && d.products) {
+          seller.products = d.products;
+          renderProdList();
+        }
+      } catch {}
+    }
+
+    // ── Init ─────────────────────────────────────────
+    async function init() {
+      const token = getToken();
+      if (!token) { showState('notlogged'); return; }
+      try {
+        const d = await api('/api/sellers/me');
+        if (!d.ok) {
+          if (d.error === 'server') { showState('error'); return; }
+          showState('noshop');
+          return;
+        }
+        if (d.has_shop === false) { showState('noshop'); return; }
+        seller = d;
+        setPublic(Number(seller.public) === 1);
+        profileForm.querySelector('textarea[name="description"]').value = seller.description || '';
+        profileForm.querySelector('input[name="links"]').value = seller.links || '';
+        const sel = profileForm.querySelector('select[name="category"]');
+        if (seller.category) {
+          if (![...sel.options].some(o => o.value === seller.category)) {
+            const o = document.createElement('option');
+            o.value = seller.category;
+            o.textContent = seller.category;
+            sel.appendChild(o);
+          }
+          sel.value = seller.category;
+        }
+        renderBannerThumbs();
+        resetProdForm();
+        renderProdList();
+        showState('shop');
+      } catch {
+        showState('error');
+      }
+    }
+
+    document.querySelector('[data-reload]').addEventListener('click', () => {
+      seller = null;
+      init();
+    });
+
+    // if the token vanishes (logout elsewhere) keep it simple: reload state
+    window.addEventListener('storage', e => {
+      if (e.key === 'wwfp_token' && !getToken()) init();
+    });
+
+    init();
+  </script>
+</Base>
+
+<style>
+  [hidden] { display: none !important; }
+
+  .admin-section {
+    min-height: 60vh;
+    background: var(--paper-alt);
+    padding: 3.5rem 0 4.5rem;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .admin-title {
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    text-align: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .admin-sub {
+    text-align: center;
+    color: var(--ink-soft);
+    margin-bottom: 2.4rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .state-card {
+    max-width: 560px;
+    margin: 2rem auto 0;
+    text-align: center;
+    padding: 2.6rem 2.2rem;
+  }
+
+  .state-icon { font-size: 2.6rem; margin-bottom: 0.8rem; }
+  .state-card h2 { font-size: 1.4rem; margin-bottom: 0.6rem; }
+  .state-card p { color: var(--ink-soft); line-height: 1.6; margin-bottom: 1.4rem; }
+
+  .admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .admin-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel { padding: 1.8rem 1.8rem 2rem; }
+  .panel h2 { font-size: 1.35rem; margin-bottom: 1.2rem; }
+
+  .panel label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.9rem;
+  }
+
+  .panel input[type="text"],
+  .panel input[type="number"],
+  .panel select,
+  .panel textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 400;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .panel input:focus, .panel select:focus, .panel textarea:focus {
+    outline: none;
+    border-color: var(--lime-deep);
+  }
+
+  .panel input[readonly] {
+    background: var(--paper-alt);
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* visibility toggle */
+  .vis-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 1.1rem 0 0.2rem;
+  }
+
+  .vis-label { font-size: 0.85rem; font-weight: 600; }
+
+  .toggle {
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    border: none;
+    background: var(--line);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex: none;
+  }
+
+  .toggle[aria-checked="true"] { background: var(--lime-deep); }
+
+  .toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: left 0.2s;
+  }
+
+  .toggle[aria-checked="true"] .toggle-knob { left: 23px; }
+
+  .vis-text {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.6rem;
+  }
+
+  /* thumbnails (banners + product photos) */
+  .banners-block { margin-bottom: 1.1rem; }
+
+  .banners-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.15rem;
+  }
+
+  .banners-hint {
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.5rem;
+  }
+
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .thumb {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper-alt);
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb button {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(14, 22, 19, 0.75);
+    color: #fff;
+    font-size: 0.65rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .form-msg {
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.88rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .form-msg.ok { background: #e7f6ec; color: #0f7a4d; }
+  .form-msg.err { background: #fdecec; color: #b3261e; }
+
+  /* product list */
+  .prod-list { margin-bottom: 1.6rem; }
+
+  .no-prods {
+    color: var(--ink-faint);
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+
+  .prod-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prod-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex: none;
+    background: var(--paper-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .prod-row-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .prod-row-info strong {
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .prod-row-info span {
+    font-size: 0.85rem;
+    color: var(--pine);
+    font-weight: 600;
+  }
+
+  .prod-row-actions { display: flex; gap: 0.35rem; }
+
+  .mini {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: border-color 0.2s;
+  }
+
+  .mini:hover { border-color: var(--ink); }
+  .mini.danger:hover { border-color: #b3261e; }
+
+  /* product form */
+  .prod-form-wrap {
+    border-top: 2px solid var(--lime);
+    padding-top: 1.3rem;
+  }
+
+  .prod-form-wrap h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .prod-form-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .panel .btn {
+    display: inline-block;
+    padding: 0.7rem 1.5rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .panel .btn:disabled { opacity: 0.6; cursor: wait; }
+</style>

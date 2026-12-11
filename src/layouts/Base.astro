@@ -20,6 +20,12 @@ const textDir = isRtl ? 'rtl' : 'ltr';
   <title>{t.meta.title}</title>
   <meta name="description" content={t.meta.description} />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0e1613" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="WWFP" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -34,5 +40,13 @@ const textDir = isRtl ? 'rtl' : 'ltr';
   </main>
   <Footer lang={lang} t={t} />
   <ChatWidget lang={lang} />
+
+  <script>
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

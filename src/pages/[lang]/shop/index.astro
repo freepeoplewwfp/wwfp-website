@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { languages } from '../../../i18n/config.js';
 import { getTranslations } from '../../../i18n/utils.js';
+import { shops } from '../../../data/shops.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -13,6 +14,7 @@ export async function getStaticPaths() {
 
 const { lang } = Astro.props;
 const t = getTranslations(lang);
+const sp = t.shopPage || {};
 
 const content = {
   de: {
@@ -157,6 +159,88 @@ const r = text.reg;
       <p class="shop-footer">{text.footer}</p>
     </div>
   </section>
+
+  <!-- Seller list: static shops + live API merge -->
+  <section class="section shops-section">
+    <div class="wrap">
+      <h2 class="shops-title">{sp.shopsSectionTitle || 'Our shops'}</h2>
+      <p class="shops-sub">{sp.shopsSectionSub || 'Handmade goods straight from the people who make them. Pick a shop and browse the products.'}</p>
+      <div class="shops-grid" data-shops-grid>
+        {shops.map(s => (
+          <article class="shop-card" data-shop-card={s.slug}>
+            <a class="shop-card-banner" href={`/${lang}/shop/${s.slug}`} data-banner-wrap>
+              <img data-banner src={s.image} alt={s.name} loading="lazy" onerror="this.parentElement.classList.add('no-img'); this.remove();" />
+            </a>
+            <div class="shop-card-body">
+              <h3><a href={`/${lang}/shop/${s.slug}`} data-name>{s.name}</a></h3>
+              <p class="shop-card-loc" data-loc>📍 {s.city}, {s.country}</p>
+              <p class="shop-card-count" data-count><span class="count-soon">{sp.comingSoonShort || 'Coming soon'}</span></p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ sp, lang }}>
+    const API = 'https://api.wwfp.global';
+    const grid = document.querySelector('[data-shops-grid]');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function imgSrc(p) {
+      if (!p) return '';
+      return /^https?:\/\//.test(p) ? p : API + (p.startsWith('/') ? p : '/' + p);
+    }
+    function setCount(card, n) {
+      const el = card.querySelector('[data-count]');
+      if (!el) return;
+      el.innerHTML = n > 0
+        ? esc(n) + ' ' + esc(sp.productsLabel || 'Products')
+        : '<span class="count-soon">' + esc(sp.comingSoonShort || 'Coming soon') + '</span>';
+    }
+
+    (async () => {
+      try {
+        const r = await fetch(API + '/api/sellers/public');
+        const d = await r.json();
+        if (!d || !d.ok || !Array.isArray(d.sellers)) return;
+        for (const s of d.sellers) {
+          if (!s || !s.slug) continue;
+          const card = grid.querySelector('[data-shop-card="' + s.slug + '"]');
+          if (card) {
+            // live data overrides static data for banner / location / product count
+            if (s.banner_images && s.banner_images[0]) {
+              const wrap = card.querySelector('[data-banner-wrap]');
+              wrap.classList.remove('no-img');
+              wrap.innerHTML = '<img data-banner src="' + esc(imgSrc(s.banner_images[0])) + '" alt="" loading="lazy" onerror="this.parentElement.classList.add(\'no-img\'); this.remove();">';
+            }
+            if (s.city && s.country) card.querySelector('[data-loc]').textContent = '📍 ' + s.city + ', ' + s.country;
+            setCount(card, Number(s.product_count) || 0);
+          } else {
+            const banner = s.banner_images && s.banner_images[0] ? imgSrc(s.banner_images[0]) : '';
+            const el = document.createElement('article');
+            el.className = 'shop-card';
+            el.setAttribute('data-shop-card', s.slug);
+            el.innerHTML =
+              '<a class="shop-card-banner' + (banner ? '' : ' no-img') + '" href="/' + esc(lang) + '/shop/' + esc(s.slug) + '">' +
+              (banner
+                ? '<img data-banner src="' + esc(banner) + '" alt="" loading="lazy" onerror="this.parentElement.classList.add(\'no-img\'); this.remove();">'
+                : '<span class="banner-fallback">🛍️</span>') +
+              '</a>' +
+              '<div class="shop-card-body">' +
+              '<h3><a href="/' + esc(lang) + '/shop/' + esc(s.slug) + '">' + esc(s.shop_name || s.slug) + '</a></h3>' +
+              '<p class="shop-card-loc">📍 ' + esc(s.city || '') + (s.city && s.country ? ', ' : '') + esc(s.country || '') + '</p>' +
+              '<p class="shop-card-count" data-count></p>' +
+              '</div>';
+            setCount(el, Number(s.product_count) || 0);
+            grid.appendChild(el);
+          }
+        }
+      } catch {}
+    })();
+  </script>
 
   <!-- Registration modal -->
   <div class="reg-overlay" id="reg-overlay" data-closed hidden>
@@ -428,6 +512,115 @@ const r = text.reg;
     font-style: italic;
     max-width: 700px;
     margin: 0 auto;
+  }
+
+  /* ---------- Seller list ---------- */
+  .shops-section {
+    background: var(--paper);
+    padding: 4rem 0 4.5rem;
+  }
+
+  .shops-title {
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .shops-sub {
+    text-align: center;
+    color: var(--ink-soft);
+    max-width: 640px;
+    margin: 0 auto 2.2rem;
+    line-height: 1.6;
+  }
+
+  .shops-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+  }
+
+  .shop-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shop-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--lime-deep);
+  }
+
+  .shop-card-banner {
+    aspect-ratio: 16 / 9;
+    background: var(--paper-alt);
+    display: block;
+    overflow: hidden;
+  }
+
+  .shop-card-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .shop-card-banner.no-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .banner-fallback {
+    font-size: 2.4rem;
+    opacity: 0.4;
+  }
+
+  .shop-card-body {
+    padding: 1rem 1.2rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .shop-card-body h3 {
+    font-size: 1.05rem;
+  }
+
+  .shop-card-body h3 a {
+    color: var(--ink);
+  }
+
+  .shop-card-body h3 a:hover { color: var(--pine); }
+
+  .shop-card-loc {
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+  }
+
+  .shop-card-count {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--pine);
+  }
+
+  .count-soon {
+    font-weight: 500;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  @media (max-width: 900px) {
+    .shops-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 560px) {
+    .shops-grid { grid-template-columns: 1fr; }
   }
 
   /* ---------- Registration modal ---------- */

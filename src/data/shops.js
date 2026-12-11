@@ -10,7 +10,6 @@ export const shops = [
     video: '/videos/woascht-wohl-shop.mp4',
     youtubeShort: 'u0-kPH1wsso',
     description: 'Woascht Wohl — Handcrafted Spirits. Traditionelle Schnapsbrennerei aus Dornbirn, Österreich.',
-    customLayout: 'woascht-wohl',
   },
   {
     slug: 'grapheneos-phones',
