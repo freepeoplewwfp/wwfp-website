@@ -103,14 +103,14 @@ const RING_SHOP_SPOTS = [
   { x: 12, z: -12 },
   { x: 15, z: -8 },
   { x: 16.5, z: -2 },
-  { x: -16.5, z: -2 },
+  { x: -22, z: -3 },
   { x: 15, z: 3.5 },
 ];
 
 // --- Bauchläden (Gratis-Start-Level, Händlerstand auf zwei Rädern) --------
 const BAUCHLADEN_SPOTS = [
-  { id: 'bauch-1', x: -18.5, z: 12.5 },
-  { id: 'bauch-2', x: 18.5, z: 12.5 },
+  { id: 'bauch-1', x: -17.5, z: 13.5 },
+  { id: 'bauch-2', x: 17.5, z: 13.5 },
 ];
 
 // --- Wohnhäuser für Mitglieder (2–3 mit "Free People Chat"-Schild) --------
