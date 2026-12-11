@@ -20,7 +20,7 @@ const token = (params.get('token') || '').trim();
 <Base lang={lang} t={t}>
   <section class="auth-section">
     <div class="wrap">
-      <div class="auth-card card" data-card hidden>
+      <div class="auth-card card" data-card>
         <div data-pending>
           <div class="auth-icon">📧</div>
           <h1>{a.verifyTitle || 'Konto bestätigen'}</h1>
@@ -45,7 +45,7 @@ const token = (params.get('token') || '').trim();
     const pending = document.querySelector('[data-pending]');
     const ok = document.querySelector('[data-ok]');
     const err = document.querySelector('[data-err]');
-    const token = {TOKEN};
+    const token = (new URLSearchParams(window.location.search).get('token') || '').trim();
 
     card.hidden = false;
     if (!token) {

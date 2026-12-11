@@ -18,7 +18,7 @@ const a = t.account || {};
 <Base lang={lang} t={t}>
   <section class="auth-section">
     <div class="wrap">
-      <div class="auth-card card" data-card>
+      <div class="auth-card card">
         <form data-form novalidate>
           <div class="auth-icon">✨</div>
           <h1>{a.registerTitle || 'Konto erstellen'}</h1>
@@ -34,8 +34,17 @@ const a = t.account || {};
           <label>{a.email || 'E-Mail-Adresse'}
             <input type="email" name="email" autocomplete="email" required />
           </label>
-          <label>{a.password || 'Passwort'} <small class="hint">{a.passwordHint || 'Mindestens 8 Zeichen'}</small>
+          <label>
+            <span class="label-row">{a.password || 'Passwort'} <small class="hint">{a.passwordHint || 'Mindestens 8 Zeichen'}</small>
+              <button type="button" class="pw-toggle" data-toggle-pw aria-label={a.showPassword || 'Passwort anzeigen'}>👁</button>
+            </span>
             <input type="password" name="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <label>
+            <span class="label-row">{a.confirmPassword || 'Passwort bestätigen'}
+              <button type="button" class="pw-toggle" data-toggle-pw2 aria-label={a.showPassword || 'Passwort anzeigen'}>👁</button>
+            </span>
+            <input type="password" name="confirmPassword" autocomplete="new-password" required />
           </label>
           <p class="auth-error" data-error hidden></p>
           <button class="btn btn--primary" data-submit type="submit">{a.registerBtn || 'Konto erstellen'}</button>
@@ -53,6 +62,13 @@ const a = t.account || {};
           <button class="btn btn--ghost" data-resend type="button">{a.resend || 'Bestätigungs-Mail erneut senden'}</button>
           <a class="auth-links-inline" href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
         </div>
+        <div data-exists hidden>
+          <div class="auth-icon">📬</div>
+          <h1>{a.emailExistsTitle || 'Bereits registriert'}</h1>
+          <p data-exists-text>{a.emailExistsSub || 'Diese E-Mail-Adresse ist bereits registriert.'}</p>
+          <button class="btn btn--ghost" data-resend-exists type="button">{a.resend || 'Bestätigungs-Mail erneut senden'}</button>
+          <a class="auth-links-inline" href={`/${lang}/login`}>{a.toLogin || 'Zur Anmeldung'}</a>
+        </div>
       </div>
     </div>
   </section>
@@ -63,39 +79,88 @@ const a = t.account || {};
     import { postJson, errText } from '../../lib/auth-client.js';
 
     const t = JSON.parse(document.getElementById('auth-t').textContent);
-    const card = document.querySelector('[data-card]');
     const form = document.querySelector('[data-form]');
     const success = document.querySelector('[data-success]');
+    const exists = document.querySelector('[data-exists]');
     const error = document.querySelector('[data-error]');
     const submit = document.querySelector('[data-submit]');
     const submitLabel = submit.textContent;
-    const successText = document.querySelector('[data-success-text]');
+    const langCode = window.location.pathname.split('/')[1] || 'de';
     let emailUsed = '';
 
-    card.hidden = false;
+    // password visibility toggles
+    for (const sel of ['[data-toggle-pw]', '[data-toggle-pw2]']) {
+      const btn = form.querySelector(sel);
+      const input = sel.includes('pw2')
+        ? form.querySelector('input[name="confirmPassword"]')
+        : form.querySelector('input[name="password"]');
+      btn.addEventListener('click', () => {
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+      });
+    }
+
+    function sendResend(email) {
+      return postJson('/api/auth/resend', { email, lang: langCode });
+    }
+
+    async function doResend(btn, target) {
+      if (!emailUsed) return;
+      btn.disabled = true;
+      try {
+        await sendResend(emailUsed);
+        target.textContent = langCode === 'de'
+          ? `Falls keine Mail angekommen ist: Wir haben sie gerade erneut an ${emailUsed} geschickt. Schau auch im Spam-Ordner.`
+          : `If no email arrived: we just sent it again to ${emailUsed}. Also check your spam folder.`;
+      } catch {
+        target.textContent = langCode === 'de' ? 'Konnte keine Mail senden — bitte gleich nochmal versuchen.' : 'Could not send email — please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.hidden = true;
-      submit.disabled = true;
-      submit.textContent = t.sending;
       const data = Object.fromEntries(new FormData(form).entries());
-      data.lang = window.location.pathname.split('/')[1] || 'de';
+
+      // client-side checks before hitting the server
+      if (data.password !== data.confirmPassword) {
+        error.textContent = t.passwordMismatch || 'Die Passwörter stimmen nicht überein.';
+        error.hidden = false;
+        return;
+      }
+      if (data.password.length < 8) {
+        error.textContent = t.errPasswordShort || 'Das Passwort braucht mindestens 8 Zeichen.';
+        error.hidden = false;
+        return;
+      }
+
+      delete data.confirmPassword;
+      data.lang = langCode;      submit.disabled = true;
+      submit.textContent = t.sending || 'Bitte warten…';
       try {
         const d = await postJson('/api/auth/register', data);
         if (d.ok) {
           emailUsed = String(data.email || '').trim().toLowerCase();
-          successText.textContent = lang === 'de'
+          successText.textContent = langCode === 'de'
             ? `Fast fertig! Wir haben eine Bestätigungs-Mail an ${emailUsed} geschickt. Bitte klicke dort auf den Link, damit du dich einloggen kannst.`
             : `Almost done! We sent a confirmation email to ${emailUsed}. Click the link there so you can log in.`;
           form.hidden = true;
           success.hidden = false;
+        } else if (d.error === 'email_exists') {
+          emailUsed = String(data.email || '').trim().toLowerCase();
+          existsText.textContent = langCode === 'de'
+            ? `Die Adresse ${emailUsed} ist bei uns schon angemeldet. Wenn du die Bestätigungs-Mail nicht bekommen oder noch nicht geklickt hast, schick sie dir hier erneut — danach kannst du dich anmelden.`
+            : `The address ${emailUsed} is already registered with us. If you did not get or click the confirmation email, resend it here — then you can log in.`;
+          form.hidden = true;
+          exists.hidden = false;
         } else {
           error.textContent = errText(t, d);
           error.hidden = false;
         }
       } catch {
-        error.textContent = t.errServer;
+        error.textContent = t.errServer || 'Serverfehler.';
         error.hidden = false;
       } finally {
         submit.disabled = false;
@@ -103,13 +168,10 @@ const a = t.account || {};
       }
     });
 
-    document.querySelector('[data-resend]').addEventListener('click', async () => {
-      if (!emailUsed) return;
-      try { await postJson('/api/auth/resend', { email: emailUsed, lang: window.location.pathname.split('/')[1] || 'de' }); } catch {}
-      successText.textContent = lang === 'de'
-        ? 'Falls keine Mail angekommen ist: Wir haben sie gerade erneut geschickt. Schau auch im Spam-Ordner.'
-        : 'If no email arrived: we just sent it again. Also check your spam folder.';
-    });
+    const successText = document.querySelector('[data-success-text]');
+    const existsText = document.querySelector('[data-exists-text]');
+    document.querySelector('[data-resend]').addEventListener('click', (e) => doResend(e.currentTarget, successText));
+    document.querySelector('[data-resend-exists]').addEventListener('click', (e) => doResend(e.currentTarget, existsText));
   </script>
 </Base>
 
@@ -132,6 +194,21 @@ const a = t.account || {};
   .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
   h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111; }
   .auth-sub { color: #555; margin-bottom: 1.5rem; }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .pw-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
   form { display: block; }
   .row {
     display: grid;

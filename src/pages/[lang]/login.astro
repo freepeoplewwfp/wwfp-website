@@ -18,15 +18,15 @@ const a = t.account || {};
 <Base lang={lang} t={t}>
   <section class="auth-section">
     <div class="wrap">
-      <div class="auth-card card" data-card>
+      <div class="auth-card card">
         <div data-logged hidden>
           <div class="auth-icon">👋</div>
           <h1 data-account-title>{a.accountTitle || 'Benutzerkonto'}</h1>
           <p class="account-hello" data-logged-text></p>
           <div class="account-info">
-            <div class="account-row"><span class="account-k" data-i18n-email>{a.email || 'E-Mail-Adresse'}</span><span class="account-v" data-v-email></span></div>
-            <div class="account-row"><span class="account-k" data-i18n-since>{a.memberSince || 'Konto erstellt am'}</span><span class="account-v" data-v-since></span></div>
-            <div class="account-row"><span class="account-k" data-i18n-status>{a.accountStatus || 'Status'}</span><span class="account-v" data-v-status></span></div>
+            <div class="account-row"><span class="account-k">{a.email || 'E-Mail-Adresse'}</span><span class="account-v" data-v-email></span></div>
+            <div class="account-row"><span class="account-k">{a.memberSince || 'Konto erstellt am'}</span><span class="account-v" data-v-since></span></div>
+            <div class="account-row"><span class="account-k">{a.accountStatus || 'Status'}</span><span class="account-v" data-v-status></span></div>
           </div>
           <button class="btn btn--ghost" data-logout type="button">{a.logout || 'Abmelden'}</button>
         </div>
@@ -37,7 +37,10 @@ const a = t.account || {};
           <label>{a.email || 'E-Mail-Adresse'}
             <input type="email" name="email" autocomplete="email" required />
           </label>
-          <label>{a.password || 'Passwort'}
+          <label>
+            <span class="label-row">{a.password || 'Passwort'}
+              <button type="button" class="pw-toggle" data-toggle-pw aria-label={a.showPassword || 'Passwort anzeigen'}>👁</button>
+            </span>
             <input type="password" name="password" autocomplete="current-password" required />
           </label>
           <p class="auth-error" data-error hidden></p>
@@ -60,64 +63,76 @@ const a = t.account || {};
     import { getToken, setToken, clearToken, postJson, errText } from '../../lib/auth-client.js';
 
     const t = JSON.parse(document.getElementById('auth-t').textContent);
-    const card = document.querySelector('[data-card]');
     const form = document.querySelector('[data-form]');
     const logged = document.querySelector('[data-logged]');
     const error = document.querySelector('[data-error]');
     const submit = document.querySelector('[data-submit]');
     const submitLabel = submit.textContent;
+    const langCode = window.location.pathname.split('/')[1] || 'de';
+
+    // password visibility toggle
+    const pwInput = form.querySelector('input[name="password"]');
+    const pwToggle = form.querySelector('[data-toggle-pw]');
+    pwToggle.addEventListener('click', () => {
+      const showing = pwInput.type === 'text';
+      pwInput.type = showing ? 'password' : 'text';
+      pwToggle.setAttribute('aria-label', showing ? (t.showPassword || 'Passwort anzeigen') : (t.hidePassword || 'Passwort verbergen'));
+    });
 
     function showLogged(user) {
       form.hidden = true;
       logged.hidden = false;
       const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
       document.querySelector('[data-account-title]').textContent =
-        (lang === 'de' ? 'Hallo ' : 'Hello ') + (name ? name + ' — ' : '') + t.accountTitle;
+        (langCode === 'de' ? 'Hallo ' : 'Hello ') + (name ? name + ' — ' : '') + (t.accountTitle || '');
       document.querySelector('[data-logged-text]').textContent =
-        lang === 'de' ? 'Du bist eingeloggt.' : 'You are logged in.';
+        langCode === 'de' ? 'Du bist eingeloggt.' : 'You are logged in.';
       document.querySelector('[data-v-email]').textContent = user.email || '';
       const since = String(user.createdAt || '').replace('T', ' ').slice(0, 10);
       document.querySelector('[data-v-since]').textContent = since || '—';
       document.querySelector('[data-v-status]').textContent = user.status === 'verified'
-        ? (lang === 'de' ? 'verifiziert ✓' : 'verified ✓')
-        : (lang === 'de' ? 'in Prüfung' : 'pending');
+        ? (langCode === 'de' ? 'verifiziert ✓' : 'verified ✓')
+        : (langCode === 'de' ? 'in Prüfung' : 'pending');
     }
 
-    // already logged in?
-    const token = getToken();
-    if (token) {
-      fetch('https://api.wwfp.global/api/auth/me', { headers: { Authorization: 'Bearer ' + token } })
-        .then(r => r.json())
-        .then(d => { if (d.ok) { card.hidden = false; showLogged(d.user); } })
-        .catch(() => {});
-    } else {
-      card.hidden = false;
+    async function loadMe() {
+      const token = getToken();
+      if (!token) return false;
+      try {
+        const r = await fetch('https://api.wwfp.global/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
+        const d = await r.json();
+        if (d && d.ok && d.user) { showLogged(d.user); return true; }
+        clearToken();
+      } catch {}
+      return false;
     }
+    loadMe();
 
     logged.querySelector('[data-logout]').addEventListener('click', async () => {
       try { await postJson('/api/auth/logout', {}); } catch {}
       clearToken();
       logged.hidden = true;
       form.hidden = false;
+      pwInput.value = '';
     });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.hidden = true;
       submit.disabled = true;
-      submit.textContent = t.sending;
+      submit.textContent = t.sending || 'Bitte warten…';
       const data = Object.fromEntries(new FormData(form).entries());
       try {
         const d = await postJson('/api/auth/login', data);
         if (d.ok) {
           setToken(d.token);
-          window.location.href = `/${lang}`;
+          showLogged(d.user);
         } else {
           error.textContent = errText(t, d);
           error.hidden = false;
         }
       } catch {
-        error.textContent = t.errServer;
+        error.textContent = t.errServer || 'Serverfehler.';
         error.hidden = false;
       } finally {
         submit.disabled = false;
@@ -146,6 +161,19 @@ const a = t.account || {};
   .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
   h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111; }
   .auth-sub { color: #555; margin-bottom: 1.5rem; }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pw-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0.2rem;
+    line-height: 1;
+  }
   form { display: block; }
   label {
     display: block;
