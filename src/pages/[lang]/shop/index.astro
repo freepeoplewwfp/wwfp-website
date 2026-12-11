@@ -539,7 +539,7 @@ const r = text.reg;
 
   .shops-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: 1.6rem;
   }
 
@@ -554,7 +554,8 @@ const r = text.reg;
     overflow: hidden;
     transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: stretch;
   }
 
   .shop-card:hover {
@@ -564,18 +565,24 @@ const r = text.reg;
   }
 
   .shop-card-banner {
-    aspect-ratio: 16 / 9;
-    background: var(--paper-alt);
+    flex: 0 0 42%;
+    min-height: 320px;
+    background: #10140e;
     display: block;
     overflow: hidden;
+    position: relative;
   }
 
   .shop-card-banner img,
   .shop-card-banner video {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
+  }
+
+  .shop-card-banner img {
+    object-fit: cover;
   }
 
   .shop-card-banner.no-img {
@@ -590,10 +597,12 @@ const r = text.reg;
   }
 
   .shop-card-body {
-    padding: 1rem 1.2rem 1.2rem;
+    flex: 1;
+    padding: 1.6rem 1.8rem;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.35rem;
+    justify-content: center;
   }
 
   .shop-card-body h3 {
@@ -631,7 +640,8 @@ const r = text.reg;
   }
 
   @media (max-width: 720px) {
-    .shops-grid { grid-template-columns: 1fr; }
+    .shop-card { flex-direction: column; }
+    .shop-card-banner { flex: none; min-height: 220px; }
   }
 
   /* ---------- Registration modal ---------- */
