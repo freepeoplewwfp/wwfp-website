@@ -31,7 +31,7 @@ const content = {
     ],
     exampleKicker: 'Musterbeispiel',
     exampleTitle: 'So sieht ein fertiger WWFP-Shop aus',
-    exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist das Vorbild. Jede Karte zeigt ein Intro-Video, den Namen, den Standort und eine kurze Beschreibung. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie in deinen Shop gehen.',
+    exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist das Beispiel, und er ist live: Klick rein, sieh dir an, wie so ein Shop von innen aussieht, und kaufe direkt. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie bei dir einkaufen.',
     exampleCta: 'Shop ansehen →',
     register: 'Jetzt registrieren',
     footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.',
@@ -90,7 +90,7 @@ const content = {
     ],
     exampleKicker: 'Example',
     exampleTitle: 'What a finished WWFP shop looks like',
-    exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is the model. Each card shows an intro video, the name, the location and a short description. That is exactly how your customers get to know your work before they enter your shop.',
+    exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is the example, and it is live: click in, see what a shop looks like from the inside, and buy directly. That is exactly how your customers get to know your work before they buy from you.',
     exampleCta: 'View shop →',
     register: 'Register now',
     footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.',
@@ -148,11 +148,11 @@ const exampleShop = getShopBySlug('woascht-wohl');
     <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
   </PageHero>
 
-  <!-- Seller list FIRST: static shops + live API merge -->
-  <section class="section shops-section">
+  <!-- Seller list: future sellers (API merge) — empty until someone opens a shop -->
+  <section class="section shops-section" data-sellers-section>
     <div class="wrap">
       <div class="shops-grid" data-shops-grid>
-        {shops.map(s => (
+        {shops.filter(s => s.slug !== exampleShop?.slug).map(s => (
           <article class="shop-card" data-shop-card={s.slug}>
             <a class="shop-card-banner" href={`/${lang}/shop/${s.slug}`} data-banner-wrap>
               {s.video ? (
@@ -221,6 +221,13 @@ const exampleShop = getShopBySlug('woascht-wohl');
   <script define:vars={{ sp, lang }}>
     const API = 'https://api.wwfp.global';
     const grid = document.querySelector('[data-shops-grid]');
+    const sellersSection = document.querySelector('[data-sellers-section]');
+
+    // Sektion nur zeigen, wenn wirklich Seller-Karten dabei sind
+    function updateSectionVisibility() {
+      if (sellersSection) sellersSection.style.display = grid.children.length ? '' : 'none';
+    }
+    updateSectionVisibility();
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -275,6 +282,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
             grid.appendChild(el);
           }
         }
+        updateSectionVisibility();
       } catch {}
     })();
   </script>
