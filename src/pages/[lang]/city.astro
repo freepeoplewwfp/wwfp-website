@@ -1,0 +1,241 @@
+---
+// Free People City — interaktives 3D-Dorf (Schräg-/Vogelperspektive).
+// Lokal-generiert, Low-Poly, daten-gesteuert über src/data/city.js.
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+import { buildCityData } from '../../data/city.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map((code) => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const city = t.city || getTranslations('de').city; // andere Sprachen fallen auf DE zurück
+const cityData = buildCityData();
+---
+
+<Base lang={lang} t={t}>
+  <section class="city-stage" data-city-data={JSON.stringify(cityData)}
+  data-city-ui={JSON.stringify({
+    plotLabel: city.plotLabel,
+    shopVisit: city.shopVisit,
+    memberText: city.memberText,
+    plotText: city.plotText,
+    plotCta: city.plotCta,
+    contactHref: `/${lang}/contact`,
+  })}>
+    <div id="city-canvas" class="city-canvas" aria-label="3D-Dorf"></div>
+
+    <div class="city-hud">
+      <h1>{city.title}</h1>
+      <p>{city.subtitle}</p>
+      <p class="city-hint">{city.hint}</p>
+      <ul class="city-legend">
+        <li><span class="dot dot-shop"></span>{city.legendShop}</li>
+        <li><span class="dot dot-house"></span>{city.legendHouse}</li>
+        <li><span class="dot dot-plot"></span>{city.legendPlot}</li>
+      </ul>
+    </div>
+
+    <div id="city-panel" class="city-panel" hidden>
+      <button class="city-panel-close" type="button" aria-label="Schließen">✕</button>
+      <h2 class="city-panel-title"></h2>
+      <p class="city-panel-text"></p>
+      <div class="city-panel-actions"></div>
+    </div>
+
+    <script>
+      import { createCityScene } from '../../lib/city-scene.js';
+
+      // Daten + UI-Strings aus den Data-Attributen (Server gerendert, i18n-tauglich).
+      const stage = document.querySelector('.city-stage');
+      const data = stage ? JSON.parse(stage.dataset.cityData) : { buildings: [], plots: [] };
+      const ui = stage ? JSON.parse(stage.dataset.cityUi) : {};
+
+      const el = document.getElementById('city-canvas');
+      if (el) {
+        try {
+          const scene = createCityScene(el, { data, lang: document.documentElement.lang, ui });
+          // Aufräumen, falls die Seite in einem SPA-Wechsel entfernt wird.
+          const mo = new MutationObserver(() => {
+            if (!document.body.contains(el)) {
+              scene.dispose();
+              mo.disconnect();
+            }
+          });
+          mo.observe(document.body, { childList: true, subtree: true });
+        } catch (err) {
+          // z. B. Browser ohne WebGL — statt einer leeren Fläche eine Nachricht zeigen.
+          console.error('Free People City: 3D-Szene konnte nicht starten', err);
+          const note = document.createElement('div');
+          note.className = 'city-fallback';
+          note.textContent = document.documentElement.lang === 'en'
+            ? 'Sorry — this browser does not support 3D (WebGL), so the village cannot be shown.'
+            : 'Entschuldigung — dieser Browser unterstützt kein 3D (WebGL), daher kann das Dorf hier nicht angezeigt werden.';
+          el.appendChild(note);
+        }
+      }
+    </script>
+    <script type="application/json" id="city-ui">
+      {JSON.stringify({
+        plotLabel: city.plotLabel,
+        shopVisit: city.shopVisit,
+        memberText: city.memberText,
+        plotText: city.plotText,
+        plotCta: city.plotCta,
+        contactHref: `/${lang}/contact`,
+      })}
+    </script>
+  </section>
+
+  <style>
+    .city-stage {
+      position: relative;
+      height: calc(100svh - 68px);
+      min-height: 480px;
+      background: #cfe3ee;
+      overflow: hidden;
+    }
+    .city-canvas {
+      position: absolute;
+      inset: 0;
+    }
+    .city-canvas canvas {
+      touch-action: none;
+    }
+    .city-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #14201c;
+      font-size: 0.95rem;
+    }
+
+    .city-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      max-width: 320px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(14, 22, 19, 0.78);
+      color: #f2efe6;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .city-hud h1 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+    .city-hud p {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      opacity: 0.92;
+    }
+    .city-hint {
+      font-size: 0.78rem !important;
+      opacity: 0.75 !important;
+    }
+    .city-legend {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.78rem;
+    }
+    .city-legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-shop { background: #a86b3c; }
+    .dot-house { background: #d98c5f; }
+    .dot-plot { background: #9a8a66; }
+
+    .city-panel {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: min(340px, calc(100vw - 32px));
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(14, 22, 19, 0.88);
+      color: #f2efe6;
+      backdrop-filter: blur(6px);
+      z-index: 3;
+    }
+    .city-panel h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      padding-right: 24px;
+    }
+    .city-panel p {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+    .city-panel-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 0;
+      background: transparent;
+      color: #f2efe6;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .city-panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .city-panel-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #d98c5f;
+      color: #14100a;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+    .city-panel-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (max-width: 640px) {
+      .city-hud {
+        max-width: calc(100vw - 32px);
+        padding: 10px 12px;
+      }
+      .city-hud p {
+        display: none;
+      }
+      .city-hud h1 {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</Base>

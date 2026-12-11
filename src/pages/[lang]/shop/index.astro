@@ -34,6 +34,7 @@ const content = {
     exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist das Beispiel, und er ist live: Klick rein, sieh dir an, wie so ein Shop von innen aussieht, und kaufe direkt. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie bei dir einkaufen.',
     exampleCta: 'Shop ansehen →',
     register: 'Jetzt registrieren',
+    cityCta: '🏘️ Klick in unser Dorf',
     footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.',
     reg: {
       title: 'Registriere dich',
@@ -93,6 +94,7 @@ const content = {
     exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is the example, and it is live: click in, see what a shop looks like from the inside, and buy directly. That is exactly how your customers get to know your work before they buy from you.',
     exampleCta: 'View shop →',
     register: 'Register now',
+    cityCta: '🏘️ Click into our village',
     footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.',
     reg: {
       title: 'Register',
@@ -145,7 +147,10 @@ const exampleShop = getShopBySlug('woascht-wohl');
 
 <Base lang={lang} t={t}>
   <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" center title={sp.shopsSectionTitle || 'Our shops'} text={sp.shopsSectionSub || 'Handmade goods straight from the people who make them.'}>
-    <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
+    <div class="hero-cta-row">
+      <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
+      <a class="hero-cta hero-cta--ghost" href={`/${lang}/city`}>{text.cityCta}</a>
+    </div>
   </PageHero>
 
   <!-- Musterbeispiel oben: unser eigener, live Shop -->
@@ -498,6 +503,13 @@ const exampleShop = getShopBySlug('woascht-wohl');
     font-family: inherit;
   }
   .hero-cta:hover { background: #a8d41e; }
+  .hero-cta-row { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+  .hero-cta--ghost {
+    background: transparent;
+    color: #a8d41e;
+    border: 2px solid #a8d41e;
+  }
+  .hero-cta--ghost:hover { background: rgba(168, 212, 30, 0.12); }
 
   @media (max-width: 600px) {
     .hero-cta { margin-top: 1rem; font-size: 0.9rem; padding: 0.55rem 1.3rem; }
