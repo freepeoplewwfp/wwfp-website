@@ -220,7 +220,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
     </div>
   </section>
 
-  <script define:vars={{ sp, lang }}>
+  <script define:vars={{ sp, lang, exampleSlug: exampleShop?.slug }}>
     const API = 'https://api.wwfp.global';
     const grid = document.querySelector('[data-shops-grid]');
     const sellersSection = document.querySelector('[data-sellers-section]');
@@ -253,6 +253,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
         if (!d || !d.ok || !Array.isArray(d.sellers)) return;
         for (const s of d.sellers) {
           if (!s || !s.slug) continue;
+          if (s.slug === exampleSlug) continue; // Beispiel-Shop steht oben als Musterbeispiel
           const card = grid.querySelector('[data-shop-card="' + s.slug + '"]');
           if (card) {
             // live data overrides static data for banner / location / product count
