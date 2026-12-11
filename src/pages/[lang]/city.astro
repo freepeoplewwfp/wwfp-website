@@ -21,14 +21,7 @@ const cityData = buildCityData();
 
 <Base lang={lang} t={t}>
   <section class="city-stage" data-city-data={JSON.stringify(cityData)}
-  data-city-ui={JSON.stringify({
-    plotLabel: city.plotLabel,
-    shopVisit: city.shopVisit,
-    memberText: city.memberText,
-    plotText: city.plotText,
-    plotCta: city.plotCta,
-    contactHref: `/${lang}/contact`,
-  })}>
+  data-city-ui={JSON.stringify({ ...city, contactHref: `/${lang}/contact` })}>
     <div id="city-canvas" class="city-canvas" aria-label="3D-Dorf"></div>
 
     <div class="city-hud">
@@ -36,6 +29,7 @@ const cityData = buildCityData();
       <p>{city.subtitle}</p>
       <p class="city-hint">{city.hint}</p>
       <ul class="city-legend">
+        <li><span class="dot dot-home"></span>{city.legendHome}</li>
         <li><span class="dot dot-shop"></span>{city.legendShop}</li>
         <li><span class="dot dot-house"></span>{city.legendHouse}</li>
         <li><span class="dot dot-plot"></span>{city.legendPlot}</li>
@@ -82,14 +76,7 @@ const cityData = buildCityData();
       }
     </script>
     <script type="application/json" id="city-ui">
-      {JSON.stringify({
-        plotLabel: city.plotLabel,
-        shopVisit: city.shopVisit,
-        memberText: city.memberText,
-        plotText: city.plotText,
-        plotCta: city.plotCta,
-        contactHref: `/${lang}/contact`,
-      })}
+      {JSON.stringify({ ...city, contactHref: `/${lang}/contact` })}
     </script>
   </section>
 
@@ -168,6 +155,7 @@ const cityData = buildCityData();
       border-radius: 50%;
       display: inline-block;
     }
+    .dot-home { background: #b5824a; }
     .dot-shop { background: #a86b3c; }
     .dot-house { background: #d98c5f; }
     .dot-plot { background: #9a8a66; }

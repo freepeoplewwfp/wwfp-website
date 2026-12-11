@@ -1,16 +1,16 @@
 // Free People City — Low-Poly-3D-Szene (Three.js, vanilla).
 //
 // Schräg-/Vogelperspektive mit OrbitControls (rotieren, zoomen, pannen),
-// Klick auf Gebäude/Grundstücke → Info-Panel. Bewusst einfach gehalten:
-// flache Farben, wenige Lichter, kleine Schatten-Map — läuft auf dem Handy.
+// Klick auf Gebäude → Info-Panel. Warme Abenddämmerung. Bewusst einfach
+// gehalten: flache Farben, wenige Lichter, kleine Schatten-Map — läuft auf dem Handy.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const COLORS = {
-  sky: 0xcfe3ee,
-  grass: 0x7fae62,
-  grassPatch: 0x8cb86e,
+  sky: 0xf0b98a,
+  grass: 0x6f9a55,
+  grassPatch: 0x7daa60,
   sand: 0xd8c58e,
   water: 0x4d8dc4,
   road: 0xb9a988,
@@ -20,6 +20,8 @@ const COLORS = {
   roof: ['#7a4a32', '#8a5a44', '#6e4436', '#946248'],
   plot: 0x9a8a66,
   foliage: ['#4f7d3f', '#5d8a46', '#46743a'],
+  stone: 0x9a9a8a,
+  fence: 0x7a6a52,
 };
 
 // Kleines Canvas-Texture-Hilfswerkzeug (prozedural, keine Bild-Downloads).
@@ -43,7 +45,6 @@ function signTexture(text, { bg = '#f7f1e3', fg = '#3a2c20', w = 512, h = 128 } 
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // Naive Zeilenumbruch, falls der Text zu breit ist.
     let size = 44;
     ctx.font = `600 ${size}px Inter, system-ui, sans-serif`;
     while (ctx.measureText(text).width > W - 40 && size > 18) {
@@ -58,14 +59,16 @@ function flatMat(color, opts = {}) {
   return new THREE.MeshLambertMaterial({ color, ...opts });
 }
 
-// Low-Poly-Haus: Kasten + Pyramidendach + Tür + Fenster (Shop: + Schild).
+function hashCode(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+// Low-Poly-Haus: Kasten + Pyramidendach + Tür + Fenster.
 function makeBuilding(b) {
   const g = new THREE.Group();
-  const isShop = b.kind === 'shop';
-  const w = isShop ? 5 : 4;
-  const d = isShop ? 5 : 4;
-  const h = isShop ? 3.1 : 2.4;
-  const roofH = isShop ? 1.9 : 1.4;
+  const w = 4.2, d = 4.2, h = 2.6, roofH = 1.5;
 
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flatMat(b.color));
   body.position.y = h / 2;
@@ -93,55 +96,143 @@ function makeBuilding(b) {
   win2.position.x = -w * 0.28;
   g.add(win2);
 
-  if (isShop) {
-    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.5), flatMat('#7d6a58'));
-    chimney.position.set(-w * 0.3, h + 0.7, -d * 0.25);
-    chimney.castShadow = true;
-    g.add(chimney);
-
-    // Schild: Pfosten + Tafel mit dem Shop-Namen.
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.6, 6), flatMat(COLORS.wood));
-    post.position.set(w / 2 + 0.55, 0.8, d / 2 - 0.4);
-    g.add(post);
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 0.8, 0.1),
-      new THREE.MeshLambertMaterial({ map: signTexture(b.name, { w: 512, h: 160 }) }),
-    );
-    board.position.set(w / 2 + 0.55, 1.75, d / 2 - 0.4);
-    board.castShadow = true;
-    g.add(board);
-  }
-
   g.position.set(b.x, 0, b.z);
   g.rotation.y = b.rot || 0;
-  g.userData.pick = { type: b.kind, name: b.name, slug: b.slug, description: b.description };
+  g.userData.pick = { type: b.kind, name: b.name, slug: b.slug, description: b.description, chatBadge: b.chatBadge };
   return g;
 }
 
-// Leeres Grundstück mit dezentem „For Sale"-Schild.
-function makePlot(p, plotLabel) {
+// Free People Home — größeres, zweigeschossiges Gebäude in der Mitte.
+function makeHome(b) {
   const g = new THREE.Group();
+  const w = 7, d = 6, h = 4.4;
 
-  const dirt = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), flatMat(COLORS.plot));
-  dirt.rotation.x = -Math.PI / 2;
-  dirt.position.y = 0.02;
-  dirt.receiveShadow = true;
-  g.add(dirt);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flatMat(b.color));
+  body.position.y = h / 2;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  g.add(body);
 
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 6), flatMat(COLORS.wood));
-  post.position.set(1.4, 0.55, 1.2);
-  g.add(post);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.8, 2.4, 4), flatMat('#7a4a32'));
+  roof.position.y = h + 1.15;
+  roof.rotation.y = Math.PI / 4;
+  roof.castShadow = true;
+  g.add(roof);
+
+  // zwei Stockwerke Fenster
+  for (const x of [-w * 0.3, 0, w * 0.3]) {
+    for (const y of [1.3, 3.0]) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.9, 0.1), flatMat(COLORS.window));
+      win.position.set(x, y, d / 2 + 0.02);
+      g.add(win);
+    }
+  }
+
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.9, 0.12), flatMat(COLORS.door));
+  door.position.set(0, 0.95, d / 2 + 0.03);
+  g.add(door);
+
+  // großes Namensschild
   const board = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.55, 0.06),
-    new THREE.MeshLambertMaterial({ map: signTexture(plotLabel, { w: 256, h: 96 }) }),
+    new THREE.BoxGeometry(4.4, 1.1, 0.12),
+    new THREE.MeshLambertMaterial({ map: signTexture(b.name, { w: 512, h: 160, bg: '#3a2c20', fg: '#f7f1e3' }) }),
   );
-  board.position.set(1.4, 1.15, 1.2);
-  board.rotation.y = -0.35;
+  board.position.set(0, 3.9, d / 2 + 0.1);
   g.add(board);
 
-  g.position.set(p.x, 0, p.z);
-  g.rotation.y = p.rot || 0;
-  g.userData.pick = { type: 'plot', name: plotLabel };
+  g.position.set(b.x, 0, b.z);
+  g.rotation.y = b.rot || 0;
+  g.userData.pick = { type: 'home', name: b.name };
+  return g;
+}
+
+// Telefonmast: Pfosten + 2 Querarme + blinkendes Emissive-Licht.
+function makePole(b) {
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 5, 6), flatMat('#6a5a4a'));
+  post.position.y = 2.5;
+  post.castShadow = true;
+  g.add(post);
+
+  for (const y of [4.4, 3.4]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.08), flatMat('#6a5a4a'));
+    arm.position.y = y;
+    g.add(arm);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff5533 }));
+    tip.position.set(0.8, y + 0.05, 0);
+    g.add(tip);
+    const tip2 = tip.clone();
+    tip2.position.x = -0.8;
+    g.add(tip2);
+  }
+
+  g.position.set(b.x, 0, b.z);
+  g.userData.pick = { type: 'pole', name: 'Mesh-Mast' };
+  return g;
+}
+
+// Bauchladen: zwei Räder + Kasten + Sonnendach.
+function makeBauchladen(b) {
+  const g = new THREE.Group();
+  for (const x of [-0.9, 0.9]) {
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.08, 8, 16), flatMat('#4a3a2a'));
+    wheel.rotation.y = Math.PI / 2;
+    wheel.position.set(x, 0.55, 0);
+    g.add(wheel);
+  }
+  const cart = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 1.1), flatMat(b.color));
+  cart.position.y = 1.1;
+  cart.castShadow = true;
+  g.add(cart);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 1.3), flatMat('#d98c5f'));
+  roof.position.y = 1.9;
+  roof.rotation.z = 0.08;
+  g.add(roof);
+  const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 6), flatMat(COLORS.wood));
+  pole1.position.set(-0.9, 1.45, 0);
+  g.add(pole1);
+  const pole2 = pole1.clone();
+  pole2.position.x = 0.9;
+  g.add(pole2);
+
+  // kleines Schild
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 0.45, 0.05),
+    new THREE.MeshLambertMaterial({ map: signTexture('Gratis-Start', { w: 256, h: 96 }) }),
+  );
+  board.position.set(0, 1.6, 0.6);
+  g.add(board);
+
+  g.position.set(b.x, 0, b.z);
+  g.userData.pick = { type: 'bauchladen', name: b.name };
+  return g;
+}
+
+// Leeres For-Sale-Gebäude: flacher Kasten + For-Sale-Schild.
+function makeForSale(b, ui) {
+  const g = new THREE.Group();
+  const w = 3.6, d = 3.6, h = 2.2;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flatMat(b.color));
+  body.position.y = h / 2;
+  body.receiveShadow = true;
+  g.add(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.18, d + 0.3), flatMat('#8a7a5a'));
+  roof.position.y = h + 0.09;
+  g.add(roof);
+
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 6), flatMat(COLORS.wood));
+  post.position.set(w / 2 + 0.5, 0.7, 0);
+  g.add(post);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 0.6, 0.06),
+    new THREE.MeshLambertMaterial({ map: signTexture(ui.forSaleLabel, { w: 256, h: 96, bg: '#f0e0b0', fg: '#5a3a1a' }) }),
+  );
+  board.position.set(w / 2 + 0.5, 1.5, 0);
+  g.add(board);
+
+  g.position.set(b.x, 0, b.z);
+  g.userData.pick = { type: 'for-sale', name: b.name };
   return g;
 }
 
@@ -150,7 +241,7 @@ function makeTree(x, z, scale = 1) {
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.9, 5), flatMat(COLORS.wood));
   trunk.position.y = 0.45;
   g.add(trunk);
-  const color = COLORS.foliage[Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 3)];
+  const color = COLORS.foliage[Math.floor(Math.random() * 3)];
   const crown = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 6), flatMat(color));
   crown.position.y = 1.9;
   crown.castShadow = true;
@@ -164,18 +255,50 @@ function makeTree(x, z, scale = 1) {
   return g;
 }
 
-function hashCode(s) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
+function makeFountain(x, z) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, 0.4, 12), flatMat(COLORS.stone));
+  base.position.y = 0.2;
+  g.add(base);
+  const water = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.35, 1.35, 0.15, 12),
+    new THREE.MeshLambertMaterial({ color: 0x5a9ad0, transparent: true, opacity: 0.9 }),
+  );
+  water.position.y = 0.4;
+  g.add(water);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.1, 8), flatMat(COLORS.stone));
+  pillar.position.y = 1.0;
+  g.add(pillar);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.4, 0.25, 10), flatMat(COLORS.stone));
+  top.position.y = 1.6;
+  g.add(top);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function makeFence(x1, z1, x2, z2) {
+  const g = new THREE.Group();
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  const n = Math.floor(len / 0.9);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.7, 0.1), flatMat(COLORS.fence));
+    post.position.set(x1 + dx * t, 0.35, z1 + dz * t);
+    g.add(post);
+  }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.06, 0.06), flatMat(COLORS.fence));
+  rail.position.set((x1 + x2) / 2, 0.55, (z1 + z2) / 2);
+  rail.rotation.y = Math.atan2(dz, dx);
+  g.add(rail);
+  return g;
 }
 
 /**
- * Baut die Szene in `container` (Element).
- * data: { buildings: [...], plots: [...] } aus buildCityData()
+ * Baut die Szene in `container`.
+ * data: { buildings[], plots[] } aus buildCityData()
  * lang: Sprachcode für shop-Links
- * ui:   { plotLabel, close, shopVisit, memberText, plotText, plotCta, contactHref }
- * Rückgabe: { dispose() }
+ * ui:   i18n-Strings
  */
 export function createCityScene(container, { data, lang, ui }) {
   const panel = document.getElementById('city-panel');
@@ -183,7 +306,6 @@ export function createCityScene(container, { data, lang, ui }) {
   const panelText = panel.querySelector('.city-panel-text');
   const panelActions = panel.querySelector('.city-panel-actions');
 
-  // --- Basis -----------------------------------------------------------
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
@@ -194,31 +316,30 @@ export function createCityScene(container, { data, lang, ui }) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.sky);
-  scene.fog = new THREE.Fog(COLORS.sky, 60, 110);
+  scene.fog = new THREE.Fog(COLORS.sky, 55, 105);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-  camera.position.set(17, 20, 27);
+  camera.position.set(16, 18, 26);
 
-  // Wenig Licht: Himmelslicht + eine Sonne mit kleiner Schatten-Map.
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x87a86b, 1.05));
-  const sun = new THREE.DirectionalLight(0xfff2d8, 1.5);
-  sun.position.set(18, 26, 10);
+  // Warmes Dämmerungslicht.
+  scene.add(new THREE.HemisphereLight(0xffd9b0, 0x6a5a4a, 0.9));
+  const sun = new THREE.DirectionalLight(0xffb870, 1.6);
+  sun.position.set(-18, 18, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -30;
-  sun.shadow.camera.right = 30;
-  sun.shadow.camera.top = 30;
-  sun.shadow.camera.bottom = -30;
+  sun.shadow.camera.left = -32;
+  sun.shadow.camera.right = 32;
+  sun.shadow.camera.top = 32;
+  sun.shadow.camera.bottom = -32;
   scene.add(sun);
 
-  // --- Landschaft ------------------------------------------------------
+  // --- Landschaft --------------------------------------------------------
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), flatMat(COLORS.grass));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Dezente Wiesen-Flecken.
-  [[-16, -12, 7], [12, -14, 6], [-22, 4, 5], [22, 8, 5]].forEach(([x, z, r]) => {
+  [[-16, -12, 7], [12, -14, 6], [-22, 4, 5], [22, 8, 5], [0, 3, 9]].forEach(([x, z, r]) => {
     const patch = new THREE.Mesh(new THREE.CircleGeometry(r, 10), flatMat(COLORS.grassPatch));
     patch.rotation.x = -Math.PI / 2;
     patch.position.set(x, 0.012, z);
@@ -243,36 +364,99 @@ export function createCityScene(container, { data, lang, ui }) {
   // Weg zum Steg + Steg.
   const path = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 12), flatMat(COLORS.road));
   path.rotation.x = -Math.PI / 2;
-  path.position.set(0, 0.02, 6);
+  path.position.set(0, 0.02, 8);
   scene.add(path);
   const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 2.6), flatMat(COLORS.wood));
   pier.position.set(0, 0.25, 15.6);
   pier.castShadow = true;
   scene.add(pier);
 
-  // Bäume (festes Muster, keine Zufalls-Baumpflanzerei).
+  // Bäume.
   const treeSpots = [
     [-26, -10, 1.1], [-28, 2, 0.9], [-24, 10, 1.0], [-18, 12, 0.85],
     [-11, 12, 1.0], [7, 12, 0.9], [15, 12, 1.05], [23, 10, 0.9],
     [27, 2, 1.1], [26, -12, 0.95], [-27, -16, 1.0], [19, -15, 0.9],
-    [-17, -17, 1.05], [5, -16, 0.85], [-4, -17, 1.0],
+    [-17, -17, 1.05], [5, -16, 0.85], [-4, -17, 1.0], [-23, -5, 0.9],
+    [22, -6, 1.0], [-20, 14, 0.95], [20, 14, 1.0],
   ];
   treeSpots.forEach(([x, z, s]) => scene.add(makeTree(x, z, s)));
 
-  // --- Gebäude & Grundstücke (daten-gesteuert) --------------------------
+  // Brunnen auf dem Dorfplatz.
+  scene.add(makeFountain(0, 1.5));
+
+  // Blumen-Flecken.
+  const FLOWER = [0xd98c5f, 0xcaa46a, 0xb5654f];
+  [[-6, 4], [6, 4], [-3, 7], [3, 7], [9, 2], [-9, 2], [0, 5], [-14, 7], [14, 7], [0, 9.5],
+   [-7, 9], [7, 9], [-12, 9], [12, 9], [0, 10.5], [-4, 12.5], [4, 12.5], [-9, 12], [9, 12], [0, 13]]
+    .forEach(([x, z], i) => {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.3, 0.25), flatMat(FLOWER[i % 3]));
+      f.position.set(x, 0.15, z);
+      scene.add(f);
+    });
+
+  // Wegsteine.
+  for (let z = 2; z <= 14; z += 1.5) {
+    const stone = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.5), flatMat(COLORS.stone));
+    stone.position.set((z % 3 === 0 ? 0.3 : -0.3), 0.04, z);
+    scene.add(stone);
+  }
+
+  // Zaun um unser Grundstück (Brennerei + Mühle & Lager).
+  scene.add(makeFence(-19.5, -8, -9.5, -8));
+  scene.add(makeFence(-19.5, -8, -19.5, 1));
+  scene.add(makeFence(-19.5, 1, -9.5, 1));
+  scene.add(makeFence(-9.5, -8, -9.5, 1));
+
+  // --- Gebäude (daten-gesteuert) ------------------------------------------
   const pickables = [];
+  const blinkTips = [];
   data.buildings.forEach((b) => {
-    const g = makeBuilding(b);
+    let g;
+    if (b.kind === 'home') g = makeHome(b);
+    else if (b.kind === 'pole') g = makePole(b);
+    else if (b.kind === 'bauchladen') g = makeBauchladen(b);
+    else if (b.kind === 'for-sale') g = makeForSale(b, ui);
+    else g = makeBuilding(b);
+    // blinkende Lichter an Masten sammeln
+    if (b.kind === 'pole') {
+      g.traverse((o) => { if (o.geometry?.type === 'SphereGeometry') blinkTips.push(o); });
+    }
+    // Chat-Schild für Mitglieder mit App
+    if (b.kind === 'house' && b.chatBadge) {
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.55, 0.06),
+        new THREE.MeshLambertMaterial({ map: signTexture('Free People Chat', { w: 320, h: 96, bg: '#3a2c20', fg: '#d98c5f' }) }),
+      );
+      board.position.set(0, 3.2, 2.3);
+      g.add(board);
+    }
     scene.add(g);
     pickables.push(g);
   });
   data.plots.forEach((p) => {
-    const g = makePlot(p, ui.plotLabel);
+    const g = new THREE.Group();
+    const dirt = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), flatMat(COLORS.plot));
+    dirt.rotation.x = -Math.PI / 2;
+    dirt.position.y = 0.02;
+    dirt.receiveShadow = true;
+    g.add(dirt);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 6), flatMat(COLORS.wood));
+    post.position.set(1.4, 0.55, 1.2);
+    g.add(post);
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.55, 0.06),
+      new THREE.MeshLambertMaterial({ map: signTexture(ui.plotLabel, { w: 256, h: 96 }) }),
+    );
+    board.position.set(1.4, 1.15, 1.2);
+    board.rotation.y = -0.35;
+    g.add(board);
+    g.position.set(p.x, 0, p.z);
+    g.userData.pick = { type: 'plot', name: ui.plotLabel };
     scene.add(g);
     pickables.push(g);
   });
 
-  // --- Steuerung ---------------------------------------------------------
+  // --- Steuerung -----------------------------------------------------------
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 0, 2);
   controls.enableDamping = true;
@@ -280,14 +464,13 @@ export function createCityScene(container, { data, lang, ui }) {
   controls.minDistance = 10;
   controls.maxDistance = 55;
   controls.minPolarAngle = 0.15;
-  controls.maxPolarAngle = 1.32; // bleibt über dem Boden (Schräg-/Vogelperspektive)
+  controls.maxPolarAngle = 1.32;
   controls.update();
 
-  // --- Klick/Panel -------------------------------------------------------
+  // --- Klick/Panel ---------------------------------------------------------
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let downX = 0;
-  let downY = 0;
+  let downX = 0, downY = 0;
 
   function panelAction(label, href) {
     const a = document.createElement('a');
@@ -302,27 +485,58 @@ export function createCityScene(container, { data, lang, ui }) {
   function showPanel(pick) {
     panelActions.innerHTML = '';
     panelTitle.textContent = pick.name;
-    if (pick.type === 'shop') {
-      panelText.textContent = pick.description || '';
-      panelAction(ui.shopVisit, `/${lang}/shop/${pick.slug}`);
-    } else if (pick.type === 'member') {
-      panelText.textContent = ui.memberText;
-    } else {
-      panelText.textContent = ui.plotText;
-      panelAction(ui.plotCta, ui.contactHref);
+    switch (pick.type) {
+      case 'home':
+        panelText.textContent = ui.homeText;
+        panelAction(ui.homeDonate, `/${lang}/support`);
+        break;
+      case 'brennerei':
+        panelText.textContent = pick.description || ui.breweryText;
+        panelAction(ui.shopVisit, `/${lang}/shop/${pick.slug}`);
+        break;
+      case 'annex':
+        panelText.textContent = ui.annexText;
+        break;
+      case 'connect':
+        panelText.textContent = ui.connectText;
+        panelAction(ui.connectApp, `/${lang}/contact`);
+        break;
+      case 'fanartikel':
+        panelText.textContent = ui.fanText;
+        panelAction(ui.fanVisit, `/${lang}/gifts`);
+        break;
+      case 'kargdesign':
+        panelText.textContent = ui.kargText;
+        break;
+      case 'grapheneos':
+        panelText.textContent = ui.grapheneosText;
+        break;
+      case 'for-sale':
+        panelText.textContent = ui.forSaleText;
+        panelAction(ui.forSaleCta, `/${lang}/shop#registrieren`);
+        break;
+      case 'bauchladen':
+        panelText.textContent = ui.bauchText;
+        break;
+      case 'pole':
+        panelText.textContent = ui.poleText;
+        break;
+      case 'house':
+        panelText.textContent = pick.chatBadge ? ui.houseChatText : ui.memberText;
+        break;
+      default:
+        panelText.textContent = ui.memberText;
     }
     panel.hidden = false;
   }
 
-  function hidePanel() {
-    panel.hidden = true;
-  }
+  function hidePanel() { panel.hidden = true; }
   panel.querySelector('.city-panel-close').addEventListener('click', hidePanel);
 
-  function pickAt(clientX, clientY) {
+  function pickAt(cx, cy) {
     const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    pointer.x = ((cx - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((cy - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(pickables, true);
     if (!hits.length) return null;
@@ -331,16 +545,12 @@ export function createCityScene(container, { data, lang, ui }) {
     return o ? o.userData.pick : null;
   }
 
-  function onPointerDown(e) {
-    downX = e.clientX;
-    downY = e.clientY;
-  }
+  function onPointerDown(e) { downX = e.clientX; downY = e.clientY; }
   function onPointerUp(e) {
     const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-    if (dist > 6) return; // war ein Drag, kein Klick
+    if (dist > 6) return;
     const pick = pickAt(e.clientX, e.clientY);
-    if (pick) showPanel(pick);
-    else hidePanel();
+    if (pick) showPanel(pick); else hidePanel();
   }
   function onPointerMove(e) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -351,10 +561,9 @@ export function createCityScene(container, { data, lang, ui }) {
   renderer.domElement.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('pointermove', onPointerMove);
 
-  // --- Resize ------------------------------------------------------------
+  // --- Resize ---------------------------------------------------------------
   function resize() {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
+    const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -364,7 +573,7 @@ export function createCityScene(container, { data, lang, ui }) {
   const ro = new ResizeObserver(resize);
   ro.observe(container);
 
-  // --- Render-Loop (ein bisschen Leben: Wasser schimmert) ----------------
+  // --- Render-Loop (Wasser schimmert, Masten blinken) ------------------------
   const waterMat = water.material;
   const baseWater = new THREE.Color(COLORS.water);
   const t0 = performance.now();
@@ -372,6 +581,11 @@ export function createCityScene(container, { data, lang, ui }) {
     controls.update();
     const t = (performance.now() - t0) / 1000;
     waterMat.color.copy(baseWater).offsetHSL(0, 0, Math.sin(t * 0.8) * 0.015);
+    blinkTips.forEach((o, i) => {
+      const m = o.material;
+      const on = Math.sin(t * 2 + i) > 0;
+      m.color.setHex(on ? 0xff5533 : 0x552211);
+    });
     renderer.render(scene, camera);
   });
 
@@ -387,10 +601,7 @@ export function createCityScene(container, { data, lang, ui }) {
         if (o.geometry) o.geometry.dispose();
         if (o.material) {
           const mats = Array.isArray(o.material) ? o.material : [o.material];
-          mats.forEach((m) => {
-            if (m.map) m.map.dispose();
-            m.dispose();
-          });
+          mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
         }
       });
       renderer.dispose();
