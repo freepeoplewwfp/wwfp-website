@@ -57,10 +57,6 @@ const donateOptions = {
           🎁 <span>{label('gifts', 'Gifts')}</span>
         </a>
 
-        <a href={`/${lang}/checkout`} class="nav-btn nav-btn-cart" data-cart-link aria-label={cartLabel}>
-          🛒 <span class="cart-badge" data-cart-badge hidden>0</span>
-        </a>
-
         <a href={`/${lang}/shop/admin`} class="nav-link my-shop" data-my-shop hidden>
           {myShopLabel}
         </a>
@@ -86,10 +82,6 @@ const donateOptions = {
         </div>
       </div>
 
-      <a href={`/${lang}/login`} class="nav-btn-login" data-account-link>
-        <span data-account-label>{accountLabel}</span>
-      </a>
-
       <div class="lang-switcher">
         <button class="lang-btn" id="langBtn">
           {languages[lang].flag} {languages[lang].name} ▾
@@ -102,6 +94,14 @@ const donateOptions = {
           ))}
         </div>
       </div>
+
+      <a href={`/${lang}/checkout`} class="nav-btn nav-btn-cart" data-cart-link aria-label={cartLabel}>
+        🛒 <span class="cart-badge" data-cart-badge hidden>0</span>
+      </a>
+
+      <a href={`/${lang}/login`} class="nav-btn-login" data-account-link>
+        <span data-account-label>{accountLabel}</span>
+      </a>
     </nav>
 
     <div class="lang-switcher lang-switcher-mobile">
