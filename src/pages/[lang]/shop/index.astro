@@ -148,8 +148,33 @@ const exampleShop = getShopBySlug('woascht-wohl');
     <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
   </PageHero>
 
+  <!-- Musterbeispiel oben: unser eigener, live Shop -->
+  <section class="section shops-section" data-example-section>
+    <div class="wrap">
+      <div class="example-box">
+        <p class="kicker">{text.exampleKicker}</p>
+        <h2>{text.exampleTitle}</h2>
+        <p class="example-text">{text.exampleText}</p>
+        <a class="example-card" href={`/${lang}/shop/${exampleShop.slug}`}>
+          <div class="example-media">
+            {exampleShop.video ? (
+              <video autoplay muted loop playsinline preload="metadata" poster={exampleShop.image} src={exampleShop.video} />
+            ) : (
+              <img src={exampleShop.image} alt={exampleShop.name} loading="lazy" />
+            )}
+          </div>
+          <div class="example-info">
+            <strong>{exampleShop.name}</strong>
+            <span>📍 {exampleShop.city}, {exampleShop.country}</span>
+            <span class="example-cta">{text.exampleCta}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- Seller list: future sellers (API merge) — empty until someone opens a shop -->
-  <section class="section shops-section" data-sellers-section>
+  <section class="section" data-sellers-section>
     <div class="wrap">
       <div class="shops-grid" data-shops-grid>
         {shops.filter(s => s.slug !== exampleShop?.slug).map(s => (
@@ -190,29 +215,6 @@ const exampleShop = getShopBySlug('woascht-wohl');
           ))}
         </div>
       </div>
-
-      <!-- Musterbeispiel -->
-      {exampleShop && (
-        <div class="example-box">
-          <p class="kicker">{text.exampleKicker}</p>
-          <h2>{text.exampleTitle}</h2>
-          <p class="example-text">{text.exampleText}</p>
-          <a class="example-card" href={`/${lang}/shop/${exampleShop.slug}`}>
-            <div class="example-media">
-              {exampleShop.video ? (
-                <video autoplay muted loop playsinline preload="metadata" poster={exampleShop.image} src={exampleShop.video} />
-              ) : (
-                <img src={exampleShop.image} alt={exampleShop.name} loading="lazy" />
-              )}
-            </div>
-            <div class="example-info">
-              <strong>{exampleShop.name}</strong>
-              <span>📍 {exampleShop.city}, {exampleShop.country}</span>
-              <span class="example-cta">{text.exampleCta}</span>
-            </div>
-          </a>
-        </div>
-      )}
 
       <p class="shop-footer">{text.footer}</p>
     </div>
