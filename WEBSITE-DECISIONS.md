@@ -50,3 +50,13 @@
 - Chris: alter Banner „zu unecht, zu wenig Entwicklung, mindestens zwei Menschen die was darstellen"
 - Neu: KI-Team-Szene Nr 1 (drei Entwickler an der Werkbank, lötend/prüfend), ersetzt header-projects-smart-glasses.jpg; Vorher-Version gesichert in /tmp
 - Deployed per redesign→main, md5 live = lokal verifiziert
+
+## 2026-12-11 – Account-System (Registrierung + Login)
+- Chris: „Man soll ein Konto eröffnen können und sich einloggen können." (während er Didi abholt)
+- Backend: wwfp-chat-api/auth.js (node:sqlite data/accounts.db, scrypt-Hashes, Bearer-Sessions 30d, Reset-Tokens 24h)
+- Endpunkte: /api/auth/register|verify|login|me|logout|resend|forgot|reset
+- E-Mail-Flow: Registrierung -> Bestätigungs-Mail (Proton SMTP) -> Login erst nach Verifizierung; Passwort-Reset per Link
+- Seiten: /de/login, /de/register, /de/verify-account, /de/reset-password, /de/forgot-password (10 Sprachen); i18n t.account; nav-Link „Einloggen"
+- CORS: Authorization-Header in Allow-Headers aufgenommen (sonst würde Browser /me blockieren)
+- E2E verifiziert: lokaler Full-Flow + live api.wwfp.global (register -> not_verified -> verify -> login -> me -> logout -> forgot -> reset); Testkonten aus DB entfernt
+- Deployed: API via systemd restart (aktiver), Website redesign->main
