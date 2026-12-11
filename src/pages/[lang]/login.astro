@@ -126,7 +126,7 @@ const a = t.account || {};
         const d = await postJson('/api/auth/login', data);
         if (d.ok) {
           setToken(d.token);
-          showLogged(d.user);
+          window.location.href = `/${langCode}`;
         } else {
           error.textContent = errText(t, d);
           error.hidden = false;
