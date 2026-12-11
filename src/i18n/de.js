@@ -143,6 +143,8 @@ export const de = {
     bankBIC: 'SWIFT/BIC: RVVGAT2B420',
     bankAddress: 'Raiffeisen Bank (BLZ 37420), Österreich',
     bankNote: 'Offizielles WWFP-Vereinskonto — bitte alle Spenden auf dieses Konto.',
+    inNameTitle: 'In jemandes Namen spenden',
+    inNameText: 'Du kannst deine Spende in Gedenken an eine Person oder zu Ehren eines Menschen widmen. Überweise auf das Konto oben und gib im Verwendungszweck den Namen an — oder schreib uns kurz, wir widmen die Spende und bestätigen es dir.',
     paypalTitle: 'PayPal',
     paypalText: 'Schnelle und sichere Online-Spende über PayPal.',
     paypalButton: 'Mit PayPal spenden',

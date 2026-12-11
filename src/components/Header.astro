@@ -19,19 +19,20 @@ const myShopLabel = (t.account && t.account.myShop) || 'My shop';
 
 const donateOptions = {
   popular: [
-    { key: 'donateOnce', label: label('donateOnce', 'Spende machen') },
-    { key: 'donateInName', label: label('donateInName', 'In jemandes Namen spenden') },
-    { key: 'donateMonthly', label: label('donateMonthly', 'Monatlicher Beitrag') },
-    { key: 'becomeMember', label: label('becomeMember', 'Mitglied werden') },
-    { key: 'becomePartner', label: label('becomePartner', 'Partner werden') },
+    { key: 'donateOnce', label: label('donateOnce', 'Spende machen'), to: '#donateOnce' },
+    { key: 'donateInName', label: label('donateInName', 'In jemandes Namen spenden'), to: '#donateInName' },
+    { key: 'donateMonthly', label: label('donateMonthly', 'Monatlicher Beitrag'), to: '#donateMonthly' },
+    { key: 'becomeMember', label: label('becomeMember', 'Mitglied werden'), to: '/get-involved' },
+    { key: 'becomePartner', label: label('becomePartner', 'Partner werden'), to: '/contact' },
   ],
   more: [
-    { key: 'donateGift', label: label('donateGift', 'Spenden statt Geschenke') },
-    { key: 'legacy', label: label('legacy', 'Vermächtnis / Testament') },
-    { key: 'goodsDonation', label: label('goodsDonation', 'Sachspenden') },
-    { key: 'corporatePartner', label: label('corporatePartner', 'Unternehmens-Partnerschaft') },
+    { key: 'donateGift', label: label('donateGift', 'Spenden statt Geschenke'), to: '/gifts' },
+    { key: 'legacy', label: label('legacy', 'Vermächtnis / Testament'), to: '/contact' },
+    { key: 'goodsDonation', label: label('goodsDonation', 'Sachspenden'), to: '/contact' },
+    { key: 'corporatePartner', label: label('corporatePartner', 'Unternehmens-Partnerschaft'), to: '/contact' },
   ],
 };
+const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${opt.to}` : `/${lang}${opt.to}`);
 ---
 
 <header class="site-header">
@@ -69,13 +70,13 @@ const donateOptions = {
             <div class="donate-section">
               <div class="donate-section-title">{label('donatePopular', 'Beliebte Wege zu helfen')}</div>
               {donateOptions.popular.map(opt => (
-                <a href={`/${lang}/support#${opt.key}`} class="donate-link">{opt.label}</a>
+                <a href={donateHref(opt, lang)} class="donate-link">{opt.label}</a>
               ))}
             </div>
             <div class="donate-section">
               <div class="donate-section-title">{label('donateMore', 'Weitere Möglichkeiten')}</div>
               {donateOptions.more.map(opt => (
-                <a href={`/${lang}/support#${opt.key}`} class="donate-link">{opt.label}</a>
+                <a href={donateHref(opt, lang)} class="donate-link">{opt.label}</a>
               ))}
             </div>
           </div>
