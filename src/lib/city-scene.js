@@ -294,6 +294,85 @@ function makeFence(x1, z1, x2, z2) {
   return g;
 }
 
+// Gartenfeld: 10×10 Baumtomaten-Beete + Fortschritts-Schild + seltene Beete + Kompost.
+function makeGarden(b, progress, ui) {
+  const g = new THREE.Group();
+  const planted = Math.min(progress.planted, progress.total);
+  const cols = 10, rows = 10, sx = 0.66, sz = 0.6;
+
+  // Erdbeete (alle Plätze sichtbar), gepflanzte wachsen zu Bäumen.
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      const px = -((cols - 1) / 2) * sx + c * sx;
+      const pz = -((rows - 1) / 2) * sz + r * sz;
+      const mound = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.5), flatMat(0x6b4a2f));
+      mound.position.set(px, 0.09, pz);
+      g.add(mound);
+      if (i < planted) {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.9, 5), flatMat(COLORS.wood));
+        trunk.position.set(px, 0.6, pz);
+        trunk.castShadow = true;
+        g.add(trunk);
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 6), flatMat('#4f7d3f'));
+        crown.position.set(px, 1.45, pz);
+        crown.castShadow = true;
+        g.add(crown);
+        for (const [ox, oy] of [[-0.2, 0.2], [0.2, -0.1], [0, 0.45]]) {
+          const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), flatMat(0xc0392b));
+          fruit.position.set(px + ox, 1.35 + oy, pz);
+          g.add(fruit);
+        }
+      }
+    }
+  }
+
+  // Fortschritts-Schild mit Balken (nördliche Kante, zum Eingang hin).
+  const ratio = planted / progress.total;
+  const boardZ = -((rows - 1) / 2) * sz - 1.1;
+  const barW = 2.4;
+  const boardPost = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.6, 6), flatMat(COLORS.wood));
+  boardPost.position.set(0, 0.8, boardZ);
+  g.add(boardPost);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, 1.0, 0.1),
+    new THREE.MeshLambertMaterial({ map: signTexture(`${ui.gardenTitle} ${planted}/${progress.total}`, { w: 512, h: 160, bg: '#3a2c20', fg: '#f7f1e3' }) }),
+  );
+  board.position.set(0, 1.7, boardZ);
+  g.add(board);
+  const barBg = new THREE.Mesh(new THREE.BoxGeometry(barW, 0.16, 0.05), flatMat(0x2a1f16));
+  barBg.position.set(0, 1.12, boardZ + 0.06);
+  g.add(barBg);
+  if (ratio > 0) {
+    const barFill = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.1, barW * ratio), 0.16, 0.05), flatMat(0x6ab04c));
+    barFill.position.set(-(barW / 2) + (barW * ratio) / 2, 1.12, boardZ + 0.06);
+    g.add(barFill);
+  }
+
+  // Beete für seltene Pflanzen (Hochbeete im östlichen Streifen).
+  [[-1.2, 0xb5654f], [1.2, 0xcaa46a]].forEach(([bz, pc]) => {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.35, 0.9), flatMat(COLORS.wood));
+    bed.position.set(3.9, 0.18, bz);
+    bed.castShadow = true;
+    g.add(bed);
+    for (let k = 0; k < 4; k++) {
+      const plant = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 6), flatMat(k % 2 ? 0x9a4f7d : pc));
+      plant.position.set(3.65 + k * 0.17, 0.45, bz);
+      g.add(plant);
+    }
+  });
+
+  // Komposthaufen (Südost-Ecke).
+  const compost = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.9, 8), flatMat(0x5a4632));
+  compost.position.set(3.9, 0.45, 2.6);
+  compost.castShadow = true;
+  g.add(compost);
+
+  g.position.set(b.x, 0, b.z);
+  g.userData.pick = { type: 'garden', name: b.name };
+  return g;
+}
+
 /**
  * Baut die Szene in `container`.
  * data: { buildings[], plots[] } aus buildCityData()
@@ -401,11 +480,11 @@ export function createCityScene(container, { data, lang, ui }) {
     scene.add(stone);
   }
 
-  // Zaun um unser Grundstück (Brennerei + Mühle & Lager).
+  // Zaun um unser Grundstück (Brennerei + Mühle & Lager + Garten).
   scene.add(makeFence(-19.5, -8, -9.5, -8));
-  scene.add(makeFence(-19.5, -8, -19.5, 1));
-  scene.add(makeFence(-19.5, 1, -9.5, 1));
-  scene.add(makeFence(-9.5, -8, -9.5, 1));
+  scene.add(makeFence(-19.5, -8, -19.5, 8.6));
+  scene.add(makeFence(-19.5, 8.6, -9.5, 8.6));
+  scene.add(makeFence(-9.5, -8, -9.5, 8.6));
 
   // --- Gebäude (daten-gesteuert) ------------------------------------------
   const pickables = [];
@@ -413,6 +492,7 @@ export function createCityScene(container, { data, lang, ui }) {
   data.buildings.forEach((b) => {
     let g;
     if (b.kind === 'home') g = makeHome(b);
+    else if (b.kind === 'garden') g = makeGarden(b, ui.gardenProgress, ui);
     else if (b.kind === 'pole') g = makePole(b);
     else if (b.kind === 'bauchladen') g = makeBauchladen(b);
     else if (b.kind === 'for-sale') g = makeForSale(b, ui);
@@ -493,6 +573,10 @@ export function createCityScene(container, { data, lang, ui }) {
       case 'brennerei':
         panelText.textContent = pick.description || ui.breweryText;
         panelAction(ui.shopVisit, `/${lang}/shop/${pick.slug}`);
+        break;
+      case 'garden':
+        panelText.textContent = ui.gardenText;
+        panelAction(ui.gardenCta, `/${lang}/support#garten`);
         break;
       case 'annex':
         panelText.textContent = ui.annexText;

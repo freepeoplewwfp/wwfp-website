@@ -57,7 +57,7 @@ const CONNECT = {
   id: 'free-people-connect',
   name: 'Free People Connect',
   color: '#4a7fb5',
-  x: -8,
+  x: -6.5,
   z: 6,
   rot: 0.1,
 };
@@ -89,6 +89,17 @@ const GRAPHENEOS = {
   rot: -0.2,
 };
 
+// --- Unser Gartenprojekt (Baumtomaten-Feld, südlich auf dem WWFP-Grund) ---
+// Jede Baumtomate = 25 € Spende. Alle 100 Pflanzen = 2.500 € = Projekt in echt.
+const GARDEN = {
+  kind: 'garden',
+  id: 'wwfp-garden',
+  name: 'WWFP Garten',
+  x: -14.5,
+  z: 4.75,
+};
+export const GARDEN_PROGRESS = { planted: 0, total: 100, pricePer: 25, goalAmount: 2500 };
+
 // --- Leere Läden am Straßenring (For Sale → Registrierung) ----------------
 // Jeder Klick öffnet die Shop-Registrierung (/{lang}/shop#registrieren).
 // Positionen: Bogen im Norden + Flanken, Wasser (Süden) bleibt frei.
@@ -115,7 +126,7 @@ const BAUCHLADEN_SPOTS = [
 
 // --- Wohnhäuser für Mitglieder (2–3 mit "Free People Chat"-Schild) --------
 const HOUSE_SPOTS = [
-  { id: 'house-1', name: 'Familie M.', x: -20, z: 6, chatBadge: true },
+  { id: 'house-1', name: 'Familie M.', x: -23, z: 6, chatBadge: true },
   { id: 'house-2', name: 'Familie K.', x: -21, z: 11, chatBadge: false },
   { id: 'house-3', name: 'Familie S.', x: 0, z: 11.5, chatBadge: true },
   { id: 'house-4', name: 'Familie L.', x: 21, z: 6, chatBadge: false },
@@ -152,6 +163,9 @@ export function buildCityData() {
 
   // Unsere eigenen Läden.
   buildings.push(CONNECT, FANARTIKEL, KARGDESIGN, GRAPHENEOS);
+
+  // Gartenprojekt.
+  buildings.push(GARDEN);
 
   // Leere For-Sale-Läden am Ring.
   RING_SHOP_SPOTS.forEach((p, i) => {

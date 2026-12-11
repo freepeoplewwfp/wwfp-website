@@ -69,3 +69,12 @@ andere Artikel. → Wir senden dem Mitglied das echte Goodie zu (Sped = Spende, 
 - **B:** 1mal-Code + Shop↔Konto-Verknüpfung im App-Backend.
 - **C:** Avatar-Modus (spazieren, mobil), Fahrrad/Handy am Avatar.
 - **D:** Artifakt-Shop (Goodies), live Wachstum, Mesh-Visualisierung an echte Nutzung gekoppelt.
+
+## Gartenprojekt (Baumtomaten-Feld) — Stand 2026-12-11
+
+Unser realer Garten wird virtuell abgebildet: **Baumtomaten-Feld mit 100 Pflanzplätzen** (10×10) auf dem zaunumgebenen WWFP-Grundstück (westlich, südlich der Brennerei).
+
+- **Modell (C auf A):** 25 € pro Baumtomate (Spende in Goodies-Form). Ab 100 € kommt der Name auf ein Holzschild im echten Garten. Alle 100 Pflanzen = 2.500 € = Projekt in echt (Baumtomaten, Beete für seltene Pflanzen, Kompost, Zaun).
+- **3D:** 100 Erdbeete; `GARDEN_PROGRESS.planted` (in `src/data/city.js`) bestimmt, wie viele zu Bäumen mit roten Früchten wachsen. Fortschritts-Schild mit Balken am nördlichen Zaun.
+- **Klick auf das Feld** → Panel mit Erklärtext + CTA „Gartenpatenschaft" → `/{lang}/support#garten` (Karte mit Button zurück zur Stadt).
+- **Stand:** 0/100 gepflanzt (Projektstart). `GARDEN_PROGRESS.planted` wird nach echten Spenden angepasst (Phase B: automatisch aus den Spenden-Daten).
