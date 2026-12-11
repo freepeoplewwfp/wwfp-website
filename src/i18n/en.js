@@ -58,7 +58,7 @@ export const en = {
     corporatePartner: 'Corporate partnership',
     services: 'Services',
     whatWeDo: 'What we do',
-    getInvolved: 'Join Us',
+    getInvolved: 'Become a Member',
     login: 'Log in',
   },
   home: {

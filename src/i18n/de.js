@@ -58,7 +58,7 @@ export const de = {
     privacy: 'Privatsphäre',
     services: 'Leistungen',
     whatWeDo: 'Was wir tun',
-    getInvolved: 'Freiräume',
+    getInvolved: 'Mitglied werden',
     login: 'Einloggen',
   },
   home: {
