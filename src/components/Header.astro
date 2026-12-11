@@ -51,9 +51,6 @@ const donateOptions = {
       ))}
 
       <div class="nav-actions">
-        <a href={`/${lang}/login`} class="nav-btn nav-btn-gifts nav-btn-login" data-account-link aria-label={accountLabel}>
-          👤 <span data-account-label>{accountLabel}</span>
-        </a>
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
           🎁 <span>{label('gifts', 'Gifts')}</span>
         </a>
@@ -78,6 +75,10 @@ const donateOptions = {
           </div>
         </div>
       </div>
+
+      <a href={`/${lang}/login`} class="nav-btn-login" data-account-link>
+        <span data-account-label>{accountLabel}</span>
+      </a>
 
       <div class="lang-switcher">
         <button class="lang-btn" id="langBtn">
@@ -222,6 +223,23 @@ const donateOptions = {
 .nav-btn-donate {
   background: var(--ink);
   color: #fff;
+}
+
+.nav-btn-login {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.nav-btn-login:hover {
+  color: #0f7a4d;
+  background: rgba(25, 195, 125, 0.08);
 }
 
 .nav-btn-donate:hover {
@@ -441,6 +459,12 @@ const donateOptions = {
   .nav-btn {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .nav-btn-login {
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.6rem 0.4rem;
   }
 
   .donate-menu {

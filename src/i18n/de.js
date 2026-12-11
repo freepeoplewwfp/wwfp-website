@@ -403,7 +403,7 @@ export const de = {
       backHome: 'Zur Startseite',
     },
       account: {
-      login: 'Einloggen',
+      login: 'Login',
       accountTitle: 'Benutzerkonto',
       memberSince: 'Konto erstellt am',
       accountStatus: 'Status',
