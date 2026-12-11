@@ -255,6 +255,7 @@ const sp = t.shopPage || {};
           // keep cart until delivery is confirmed
         } else if (out.method === 'card') {
           try { localStorage.setItem(ORDER_EMAIL_KEY, customer.email); } catch {}
+          if (out.url) { window.location.href = out.url; return; }
           const stripe = await loadStripe();
           const pk = out.publishable_key || (await fetchConfigKey());
           if (!stripe || !pk) throw new Error('stripe');
