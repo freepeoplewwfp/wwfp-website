@@ -54,9 +54,14 @@ const t = getTranslations(lang);
     </script>
   </section>
 
+  <style is:global>
+    /* Fullscreen-Globe: kein Seiten-Scrollen, kein Footer — die Erde FÜLLT das Fenster.
+       (is:global, weil body/footer außerhalb des Komponenten-Scopes liegen.) */
+    body:has(.globe-stage) { overflow: hidden; }
+    body:has(.globe-stage) footer.site-footer { display: none; }
+  </style>
+
   <style>
-    /* Fullscreen-Globe: kein Seiten-Scrollen, kein Footer — die Erde FÜLLT das Fenster. */
-    body { overflow: hidden; }
     .globe-stage {
       position: relative;
       height: calc(100svh - 68px);
