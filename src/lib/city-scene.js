@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ROADS, RIVER } from '../data/city.js';
 
 const COLORS = {
@@ -64,6 +65,67 @@ function hashCode(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return h;
+}
+
+// --- Studio-GLB-Modelle (per Tripo/ComfyUI generiert, ~1 MB komprimiert) ---
+// Prozedurales Platzhalter-Bauwerk bleibt sofort sichtbar; sobald das GLB
+// geladen ist, ersetzt es die Kinder des selben Groups (Position/Rotation/
+// userData.pick bleiben am Group, der Raycast-Pick funktioniert weiter).
+const glbCache = new Map();
+function loadGlb(name, targetH) {
+  const key = `${name}|${targetH}`;
+  if (!glbCache.has(key)) {
+    glbCache.set(key, new GLTFLoader().loadAsync(`/city/${name}.glb`).then((gltf) => {
+      const root = gltf.scene;
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      root.scale.setScalar(targetH / Math.max(size.y, 0.001));
+      const box2 = new THREE.Box3().setFromObject(root);
+      root.position.y -= box2.min.y; // auf den Boden
+      root.traverse((o) => {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      });
+      return root;
+    }).catch(() => null));
+  }
+  return glbCache.get(key);
+}
+
+// Gebäude-Typ -> [GLB-Datei, Zielhöhe]. Nicht gelistete Typs bleiben prozedural.
+// b.glb (Daten-Override) hat Vorrang — so können Einzelgebäude in city.js ein
+// bestimmtes Studio-Modell bekommen.
+function glbFor(b) {
+  if (b.glb) return [b.glb, b.glbH || 5];
+  switch (b.kind) {
+    case 'home': return ['home', 5];
+    case 'house': return [b.tier >= 3 ? 'house_big' : 'house_small', b.tier >= 3 ? 6 : 4.5];
+    case 'farm': return ['farm', 8];
+    case 'manor': return ['house_big', 6.5];
+    case 'brennerei': return ['brewery', 6];
+    case 'annex': return ['cottage', 5];
+    case 'connect':
+    case 'fanartikel':
+    case 'kargdesign': return ['shop', 5];
+    default: return null;
+  }
+}
+
+function swapInGlb(g, name, targetH) {
+  loadGlb(name, targetH).then((root) => {
+    if (!root) return; // bleibt prozedural
+    // WICHTIG: root wird pro Gebäude geklont — mehrere Häuser teilen sich
+    // dasselbe Modell (z. B. 5× house_small). Ohne Klon würde add() das
+    // gemeinsame Root-Objekt ins jeweils letzte Gebäude „ziehen".
+    // Geometrie/Materialien bleiben geteilt (gedächtnisfreundlich).
+    const inst = root.clone(true);
+    inst.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const scene = g.parent;
+    if (!scene) return;
+    g.userData.glbName = name; // Panel: Studio-Modell anzeigen
+    g.children.slice().forEach((ch) => g.remove(ch));
+    g.add(inst);
+  });
 }
 
 // Low-Poly-Haus: Kasten + Pyramidendach + Tür + Fenster.
@@ -675,6 +737,9 @@ export function createCityScene(container, { data, lang, ui }) {
     }
     scene.add(g);
     pickables.push(g);
+    // Studio-Modelle asynchron nachladen (Platzhalter bleibt bis dahin).
+    const glb = glbFor(b);
+    if (glb) swapInGlb(g, glb[0], glb[1]);
   });
   data.plots.forEach((p) => {
     const g = new THREE.Group();
@@ -790,6 +855,9 @@ export function createCityScene(container, { data, lang, ui }) {
     panelActions.appendChild(a);
   }
 
+  // Debug: Szene für CDP-Prüfung exponieren (nur Entwicklung nützlich, klein).
+  window.__cityDebug = { scene, glbCache };
+
   function showPanel(pick) {
     panelActions.innerHTML = '';
     panelTitle.textContent = pick.name;
@@ -843,6 +911,13 @@ export function createCityScene(container, { data, lang, ui }) {
       case 'manor':
         panelText.textContent = ui.manorText;
         panelAction(ui.landCta, `/${lang}/contact`);
+        break;
+      case 'castle':
+        panelText.textContent = pick.description || ui.memberText;
+        panelAction(ui.landCta, `/${lang}/contact`);
+        break;
+      case 'tent':
+        panelText.textContent = pick.description || ui.memberText;
         break;
       case 'placed':
         panelText.textContent = ui.placedText;
