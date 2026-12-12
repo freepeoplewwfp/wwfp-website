@@ -43,7 +43,7 @@ const STR = {
   de: {
     title: 'Free People Globe',
     sub: 'Die Neue Erde — ein Paralleluniversum. Alice-Landschaft überall, unser Schloss an jedem echten Schloss, unsere Stadt an jeder echten Hauptstadt. Alles liegt im Nebel — nur eine Gemeinde ist frei.',
-    hint: 'Ziehen: drehen · Scrollen: zoomen',
+    hint: 'Klick: dorthin fliegen & umkreisen · Ziehen: drehen · Scrollen: zoomen',
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ Neue Erde',
     btnCity: '→ In die freie Stadt',
@@ -63,7 +63,7 @@ const STR = {
   en: {
     title: 'Free People Globe',
     sub: 'The New Earth — a parallel universe. Alice landscape everywhere, our castle at every real castle, our town at every real capital. Everything lies in the fog — only one town is free.',
-    hint: 'Drag: rotate · Scroll: zoom',
+    hint: 'Click: fly there & orbit · Drag: rotate · Scroll: zoom',
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ New Earth',
     btnCity: '→ Enter the free town',
@@ -288,16 +288,56 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   controls.maxDistance = 900;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 0.18;
-  controls.addEventListener('start', () => { controls.autoRotate = false; });
-
-  // --- Kamera-Flug (Dornbirn / Erde) ---
-  let fly = null;
-  function flyTo(pos, ms = 1700) {
-    fly = { from: camera.position.clone(), to: pos.clone(), start: performance.now(), dur: ms };
+  controls.addEventListener('start', () => {
     controls.autoRotate = false;
+    if (idleTimer) clearTimeout(idleTimer);
+  });
+  // Nach kurzer Ruhphase wieder anlaufen lassen (sonst bleibt die Welt für immer stehen).
+  let idleTimer = null;
+  controls.addEventListener('end', () => {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { controls.autoRotate = true; }, 5000);
+  });
+
+  // --- Kamera-Flug (mit Ziel-Punkt: Fokus-Modus kreist um einen Ort) ---
+  let fly = null;
+  let focusMode = false;
+  function flyTo(pos, ms = 1700, targetPos = null) {
+    fly = {
+      from: camera.position.clone(),
+      to: pos.clone(),
+      fromT: controls.target.clone(),
+      toT: (targetPos || controls.target).clone(),
+      start: performance.now(),
+      dur: ms,
+    };
+    controls.autoRotate = false;
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { controls.autoRotate = true; }, ms + 2500);
   }
-  const dornbirnPos = dornbirnDir.clone().multiplyScalar(RADIUS + 52); // nah, Blick auf Dornbirn
   const earthPos = dornbirnDir.clone().multiplyScalar(300);
+
+  // Auf einen Punkt der Oberfläche zu und um ihn kreisen (Rundgang-Modus).
+  // Der Kamera-Ziel wird zum Oberfläche-Punkt → Drehen/Zoomen arbeitet AUF dem Ort.
+  function focusOn(lat, lng, dist = 26, ms = 1600) {
+    const dir = latLngToV3(lat, lng, 1).normalize();
+    // Tangente für eine schräge 3/4-Ansicht (sonst Blick exakt senkrecht = unstabil).
+    const ref = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const tan = new THREE.Vector3().crossVectors(dir, ref).normalize();
+    const camDir = dir.clone().addScaledVector(tan, 0.5).normalize();
+    const target = dir.clone().multiplyScalar(RADIUS);
+    const camPos = camDir.multiplyScalar(RADIUS + dist);
+    controls.minDistance = 6;   // nah heran an Pflanzen/Schlösser
+    controls.maxDistance = 400;
+    focusMode = true;           // Nebel hebt sich sanft
+    flyTo(camPos, ms, target);
+  }
+  function resetView(ms = 1500) {
+    controls.minDistance = RADIUS + 1;
+    controls.maxDistance = 900;
+    focusMode = false;
+    flyTo(earthPos, ms, new THREE.Vector3(0, 0, 0));
+  }
 
   // --- UI-Overlay (HUD) ---
   const overlay = document.createElement('div');
@@ -345,12 +385,12 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   overlay.appendChild(loading);
 
   btnDornbirn.addEventListener('click', () => {
-    flyTo(dornbirnPos, 1800);
+    focusOn(DORNBIRN.lat, DORNBIRN.lng, 30);
     btnDornbirn.classList.add('on');
     btnReset.classList.remove('on');
   });
   btnReset.addEventListener('click', () => {
-    flyTo(earthPos, 1500);
+    resetView();
     btnDornbirn.classList.remove('on');
     btnReset.classList.add('on');
   });
@@ -449,6 +489,41 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   });
   ro.observe(container);
 
+  // --- Klick = hinfliegen: Kugel-Schnitt mathematisch + Raycast auf Strukturen ---
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let downX = 0, downY = 0, downT = 0;
+  // Naher Ray–Kugel(RADIUS, Zentrum 0) Schnitt → Oberflächendirektion oder null.
+  function surfaceFromRay(ray) {
+    const b = ray.origin.dot(ray.direction);
+    const c = ray.origin.lengthSq() - RADIUS * RADIUS;
+    const disc = b * b - c;
+    if (disc < 0) return null;
+    const t = -b - Math.sqrt(disc);
+    if (t <= 0) return null;
+    return ray.origin.clone().addScaledVector(ray.direction, t).normalize();
+  }
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    downX = e.clientX; downY = e.clientY; downT = performance.now();
+  });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (performance.now() - downT > 350) return;                    // war ein Ziehen
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    let p = null;
+    const hits = raycaster.intersectObject(parallels.group, true);   // Props/Schlösser/Dörfer
+    if (hits.length) p = hits[0].point.clone().normalize();
+    else p = surfaceFromRay(raycaster.ray);                          // nackte Oberfläche
+    if (!p) return;
+    const lat = 90 - Math.acos(THREE.MathUtils.clamp(p.y, -1, 1)) * 180 / Math.PI;
+    const lng = 90 - Math.atan2(p.z, p.x) * 180 / Math.PI;
+    focusOn(lat, lng, 26);
+    btnDornbirn.classList.remove('on');
+    btnReset.classList.remove('on');
+  });
+
   // --- Render-Loop ---
   let raf = 0;
   let disposed = false;
@@ -460,7 +535,9 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     const dist = camera.position.length();
     const closeness = clamp01((340 - dist) / (340 - (RADIUS + 52)));
     const facing = clamp01(camNorm.dot(dornbirnDir));
-    fogMat.uniforms.uFog.value = 1.0 - 0.28 * closeness * facing; // dicht: nur leichtes Nachlassen
+    // Im Fokus-Modus hebt sich der Nebel sanft, damit man die Landschaft sehen kann.
+    const target = focusMode ? 0.22 : 1.0 - 0.28 * closeness * facing;
+    fogMat.uniforms.uFog.value += (target - fogMat.uniforms.uFog.value) * 0.12;
   }
   function animate() {
     if (disposed) return;
@@ -468,7 +545,9 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
 
     if (fly) {
       const k = clamp01((performance.now() - fly.start) / fly.dur);
-      camera.position.lerpVectors(fly.from, fly.to, easeInOut(k));
+      const e = easeInOut(k);
+      camera.position.lerpVectors(fly.from, fly.to, e);
+      controls.target.lerpVectors(fly.fromT, fly.toT, e);
       if (k >= 1) fly = null;
     }
     controls.update();
@@ -506,8 +585,10 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     view: {
       camera, controls, renderer, scene,
       parallels,
-      flyToDornbirn: () => flyTo(dornbirnPos, 1800),
-      reset: () => flyTo(earthPos, 1500),
+      flyToDornbirn: () => focusOn(DORNBIRN.lat, DORNBIRN.lng, 30),
+      reset: () => resetView(),
+      focusOn: (lat, lng, dist) => focusOn(lat, lng, dist),
+      isFocused: () => focusMode,
       fog: () => fogMat.uniforms.uFog.value,
       setFog: (v) => { fogMat.uniforms.uFog.value = clamp01(v); },
       updateReveal,

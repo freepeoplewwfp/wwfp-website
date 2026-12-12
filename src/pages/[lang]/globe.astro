@@ -55,10 +55,12 @@ const t = getTranslations(lang);
   </section>
 
   <style>
+    /* Fullscreen-Globe: kein Seiten-Scrollen, kein Footer — die Erde FÜLLT das Fenster. */
+    body { overflow: hidden; }
     .globe-stage {
       position: relative;
       height: calc(100svh - 68px);
-      min-height: 480px;
+      min-height: 420px;
       background: #05070f;
       overflow: hidden;
     }
