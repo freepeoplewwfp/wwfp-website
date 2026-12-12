@@ -104,6 +104,10 @@ export const de = {
     blockIcons: { tree: '🌲', bush: '🌿', bench: '🪑', lamp: '💡', stall: '⛺', hut: '🛖', sign: '🪧' },
     placedText: 'Platzierter Baustein — du kannst ihn hier entfernen.',
     deleteCta: 'Entfernen',
+    studioTitle: '🎨 Studio',
+    roofTitle: 'Dachfarbe',
+    themeNames: { dusk: 'Dämmerung', day: 'Tag', autumn: 'Herbst', winter: 'Winter' },
+    themeIcons: { dusk: '🌆', day: '☀️', autumn: '🍁', winter: '❄️' },
   },
   home: {
     heroTitle: 'Wir bauen, was Menschen brauchen — Wasser, Energie, Bildung, ein eigenes Leben.',

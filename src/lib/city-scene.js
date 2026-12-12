@@ -549,7 +549,8 @@ export function createCityScene(container, { data, lang, ui }) {
   camera.position.set(30, 32, 42);
 
   // Warmes Dämmerungslicht.
-  scene.add(new THREE.HemisphereLight(0xffd9b0, 0x6a5a4a, 0.9));
+  const hemi = new THREE.HemisphereLight(0xffd9b0, 0x6a5a4a, 0.9);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffb870, 1.6);
   sun.position.set(-18, 18, 8);
   sun.castShadow = true;
@@ -929,6 +930,90 @@ export function createCityScene(container, { data, lang, ui }) {
   const ro = new ResizeObserver(resize);
   ro.observe(container);
 
+  // --- Studio (Themes: Landschaft / Pflanzen / Materialien) ----------------
+  const hexOf = (c) => new THREE.Color(c).getHex();
+  const reg = {};
+  const roleForHex = (hex) => {
+    if (hex === hexOf(COLORS.grass)) return 'grass';
+    if (hex === hexOf(COLORS.grassPatch)) return 'grassPatch';
+    if (hex === hexOf(COLORS.sand)) return 'sand';
+    if (hex === hexOf(COLORS.water)) return 'water';
+    if (hex === hexOf(COLORS.road)) return 'road';
+    if (hex === hexOf(COLORS.wood)) return 'wood';
+    if (hex === hexOf(COLORS.fence)) return 'fence';
+    if (hex === hexOf(COLORS.stone)) return 'stone';
+    if (hex === hexOf(COLORS.plot)) return 'plot';
+    if (COLORS.foliage.map(hexOf).includes(hex)) return 'foliage';
+    if (COLORS.roof.map(hexOf).includes(hex)) return 'roof';
+    return null;
+  };
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (!m || !m.color || m.map) return;
+      const r = roleForHex(m.color.getHex());
+      if (r) (reg[r] = reg[r] || []).push(m);
+    });
+  });
+  const THEMES = {
+    dusk: {
+      sky: 0xf0b98a, grass: 0x6f9a55, grassPatch: 0x7daa60, sand: 0xd8c58e,
+      water: 0x4d8dc4, road: 0xb9a988, wood: 0x8a5a33, fence: 0x7a6a52,
+      stone: 0x9a9a8a, plot: 0x9a8a66,
+      foliage: ['#4f7d3f', '#5d8a46', '#46743a'],
+      roof: ['#7a4a32', '#8a5a44', '#6e4436', '#946248'],
+      hemiSky: 0xffd9b0, hemiGround: 0x6a5a4a, hemiInt: 0.9, sunColor: 0xffb870, sunInt: 1.6,
+      fog: [60, 190],
+    },
+    day: {
+      sky: 0x9ec9e8, grass: 0x79a85e, grassPatch: 0x86b868, sand: 0xd8c58e,
+      water: 0x4d8dc4, road: 0xb9a988, wood: 0x8a5a33, fence: 0x7a6a52,
+      stone: 0x9a9a8a, plot: 0x9a8a66,
+      foliage: ['#5f9a4a', '#6fae54', '#548a40'],
+      roof: ['#7a4a32', '#8a5a44', '#6e4436', '#946248'],
+      hemiSky: 0xbfdfff, hemiGround: 0x7a8a6a, hemiInt: 1.0, sunColor: 0xfff2d8, sunInt: 1.8,
+      fog: [70, 210],
+    },
+    autumn: {
+      sky: 0xe8b58a, grass: 0x8a8a4a, grassPatch: 0x9a9a55, sand: 0xd0b880,
+      water: 0x4d86b4, road: 0xb09878, wood: 0x7a4a2a, fence: 0x6a5a42,
+      stone: 0x8a8a7a, plot: 0x8a7a56,
+      foliage: ['#c07030', '#b85a28', '#d08838', '#a84a20'],
+      roof: ['#7a4a32', '#8a5a44', '#6e4436', '#946248'],
+      hemiSky: 0xffd0a0, hemiGround: 0x6a5040, hemiInt: 0.85, sunColor: 0xffa050, sunInt: 1.5,
+      fog: [55, 180],
+    },
+    winter: {
+      sky: 0xdce8f0, grass: 0xe8eef0, grassPatch: 0xdce6ec, sand: 0xe8e4dc,
+      water: 0x6a9ac4, road: 0xcfc8b8, wood: 0x6a4a30, fence: 0x8a8a80,
+      stone: 0xb0b0a8, plot: 0xb8b8b0,
+      foliage: ['#e8eef0', '#dce6ec', '#cfd8dc'],
+      roof: ['#8a5a44', '#7a4a36', '#6e4438', '#845640'],
+      hemiSky: 0xe8f0f8, hemiGround: 0xb8c0c8, hemiInt: 0.9, sunColor: 0xfff8e8, sunInt: 1.3,
+      fog: [65, 200],
+    },
+  };
+  const setRole = (role, val) => {
+    const arr = reg[role];
+    if (!arr) return;
+    if (Array.isArray(val)) arr.forEach((m, i) => m.color.set(val[i % val.length]));
+    else arr.forEach((m) => m.color.set(val));
+  };
+  function applyTheme(id) {
+    const th = THEMES[id];
+    if (!th) return;
+    scene.background.set(th.sky);
+    if (scene.fog) { scene.fog.color.set(th.sky); scene.fog.near = th.fog[0]; scene.fog.far = th.fog[1]; }
+    hemi.color.set(th.hemiSky); hemi.groundColor.set(th.hemiGround); hemi.intensity = th.hemiInt;
+    sun.color.set(th.sunColor); sun.intensity = th.sunInt;
+    ['grass', 'grassPatch', 'sand', 'water', 'road', 'wood', 'fence', 'stone', 'plot', 'foliage', 'roof']
+      .forEach((r) => setRole(r, th[r]));
+  }
+  function applyThemePartial(p) {
+    Object.entries(p || {}).forEach(([r, v]) => setRole(r, v));
+  }
+
   // --- Render-Loop (Wasser schimmert, Masten blinken) ------------------------
   const waterMat = water.material;
   const baseWater = new THREE.Color(COLORS.water);
@@ -969,7 +1054,7 @@ export function createCityScene(container, { data, lang, ui }) {
   });
 
   return {
-    view: { camera, controls, scene, renderer, avatar, blocks: { set: setBlock, clear: clearBlock, place: placeAt, ids: Object.keys(BLOCK_DEFS) } },
+    view: { camera, controls, scene, renderer, avatar, blocks: { set: setBlock, clear: clearBlock, place: placeAt, ids: Object.keys(BLOCK_DEFS) }, theme: { apply: applyTheme, partial: applyThemePartial, presets: Object.keys(THEMES) } },
     dispose() {
       renderer.setAnimationLoop(null);
       window.removeEventListener('keydown', keyDown);

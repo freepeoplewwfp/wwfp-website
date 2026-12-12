@@ -103,7 +103,11 @@ export const en = {
     blockNames: { tree: 'Tree', bush: 'Bush', bench: 'Bench', lamp: 'Lamp', stall: 'Market stall', hut: 'Hut', sign: 'Sign' },
     blockIcons: { tree: '🌲', bush: '🌿', bench: '🪑', lamp: '💡', stall: '⛺', hut: '🛖', sign: '🪧' },
     placedText: 'Placed block — you can remove it here.',
-    deleteCta: 'Remove'
+    deleteCta: 'Remove',
+    studioTitle: '🎨 Studio',
+    roofTitle: 'Roof colour',
+    themeNames: { dusk: 'Dusk', day: 'Day', autumn: 'Autumn', winter: 'Winter' },
+    themeIcons: { dusk: '🌆', day: '☀️', autumn: '🍁', winter: '❄️' }
   },
   home: {
     heroTitle: 'We build what people need — water, energy, education, a life of their own.',

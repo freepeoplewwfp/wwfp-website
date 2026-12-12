@@ -44,6 +44,13 @@ const cityData = buildCityData();
       <div class="city-panel-actions"></div>
     </div>
 
+    <div class="city-studio" id="city-studio">
+      <h2>{city.studioTitle}</h2>
+      <div class="city-studio-row" data-studio="themes"></div>
+      <h3>{city.roofTitle}</h3>
+      <div class="city-studio-row city-studio-roof" data-studio="roof"></div>
+    </div>
+
     <div class="city-blocks" id="city-blocks">
       <h2>{city.blocksTitle}</h2>
       <div class="city-blocks-row"></div>
@@ -100,6 +107,38 @@ const cityData = buildCityData();
             }
           });
           mo.observe(document.body, { childList: true, subtree: true });
+          // Studio: Landschafts-Themes + Dachfarben live wechseln.
+          const studio = document.getElementById('city-studio');
+          if (studio && scene.view && scene.view.theme) {
+            const themeRow = studio.querySelector('[data-studio="themes"]');
+            const themeIcons = ui.themeIcons || {};
+            const themeNames = ui.themeNames || {};
+            scene.view.theme.presets.forEach((id) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'city-studio-btn on';
+              btn.textContent = themeIcons[id] || id;
+              btn.setAttribute('aria-label', themeNames[id] || id);
+              btn.title = themeNames[id] || id;
+              btn.addEventListener('click', () => {
+                scene.view.theme.apply(id);
+                themeRow.querySelectorAll('.on').forEach((b) => b.classList.remove('on'));
+                btn.classList.add('on');
+              });
+              themeRow.appendChild(btn);
+            });
+            const roofRow = studio.querySelector('[data-studio="roof"]');
+            const roofColors = ['#7a4a32', '#8a5a44', '#6e4436', '#946248', '#3a4a5a', '#5a3a5a', '#3a5a3a'];
+            roofColors.forEach((c) => {
+              const sw = document.createElement('button');
+              sw.type = 'button';
+              sw.className = 'city-studio-swatch';
+              sw.style.background = c;
+              sw.setAttribute('aria-label', c);
+              sw.addEventListener('click', () => scene.view.theme.partial({ roof: [c] }));
+              roofRow.appendChild(sw);
+            });
+          }
         } catch (err) {
           // z. B. Browser ohne WebGL — statt einer leeren Fläche eine Nachricht zeigen.
           console.error('Free People City: 3D-Szene konnte nicht starten', err);
@@ -263,6 +302,60 @@ const cityData = buildCityData();
         font-size: 1rem;
       }
     }
+    .city-studio {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(14, 22, 19, 0.78);
+      color: #f2efe6;
+      backdrop-filter: blur(6px);
+      z-index: 3;
+    }
+    .city-studio h2 {
+      margin: 0 0 6px;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+    .city-studio h3 {
+      margin: 8px 0 4px;
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+    .city-studio-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .city-studio-btn {
+      border: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f2efe6;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+    .city-studio-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .city-studio-btn.on {
+      background: #6ab04c;
+    }
+    .city-studio-swatch {
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .city-studio-swatch:hover {
+      border-color: #fff;
+    }
+
     .city-blocks {
       position: absolute;
       left: 16px;
