@@ -98,6 +98,12 @@ export const de = {
     farmText: 'Bauernhof-Grundstück am Dorfrand — Platz für Anbau, Tiere und Eigenversorgung. Hier kann etwas Größeres anfangen. Preis: ab 12.000 €.',
     manorText: 'Herrenhaus-Grundstück, repräsentativ am Rand — Raum für Gemeinde, Retreat oder Kultur. Preis: ab 5.000 €.',
     landCta: 'Interesse? Schreib uns',
+    blocksTitle: '🧱 Bausteine',
+    blocksHint: 'Baustein wählen, dann auf die Wiese klicken — so oft du willst. Rechtsklick oder Esc: abbrechen.',
+    blockNames: { tree: 'Baum', bush: 'Busch', bench: 'Bank', lamp: 'Lampe', stall: 'Markt-Stand', hut: 'Hütte', sign: 'Schild' },
+    blockIcons: { tree: '🌲', bush: '🌿', bench: '🪑', lamp: '💡', stall: '⛺', hut: '🛖', sign: '🪧' },
+    placedText: 'Platzierter Baustein — du kannst ihn hier entfernen.',
+    deleteCta: 'Entfernen',
   },
   home: {
     heroTitle: 'Wir bauen, was Menschen brauchen — Wasser, Energie, Bildung, ein eigenes Leben.',

@@ -328,6 +328,87 @@ function makeFountain(x, z) {
   return g;
 }
 
+// --- Bausteine der Block-Bibliothek (platzierbar) --------------------------
+function makeBush() {
+  const g = new THREE.Group();
+  for (const [x, s] of [[-0.4, 1], [0.35, 0.8], [0.05, 0.6]]) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.45 * s, 7, 6), flatMat(COLORS.foliage[0]));
+    m.position.set(x, 0.35 * s, 0);
+    m.castShadow = true;
+    g.add(m);
+  }
+  return g;
+}
+
+function makeBench() {
+  const g = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.08, 0.5), flatMat(COLORS.wood));
+  seat.position.y = 0.45; seat.castShadow = true; g.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 0.08), flatMat(COLORS.wood));
+  back.position.set(0, 0.75, -0.21); g.add(back);
+  for (const x of [-0.65, 0.65]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.4), flatMat(COLORS.wood));
+    leg.position.set(x, 0.22, 0); g.add(leg);
+  }
+  return g;
+}
+
+function makeLamp() {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.2, 6), flatMat(0x3a3a3a));
+  pole.position.y = 1.1; g.add(pole);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8),
+    new THREE.MeshLambertMaterial({ color: 0xffe9a8, emissive: 0xffd266, emissiveIntensity: 0.7 }));
+  head.position.y = 2.28; g.add(head);
+  return g;
+}
+
+function makeStall() {
+  const g = new THREE.Group();
+  const table = new THREE.Mesh(new THREE.BoxGeometry(2, 0.9, 1), flatMat(COLORS.wood));
+  table.position.y = 0.45; table.castShadow = true; g.add(table);
+  for (const x of [-0.9, 0.9]) for (const z of [-0.4, 0.4]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), flatMat(COLORS.wood));
+    leg.position.set(x, 0.25, z); g.add(leg);
+  }
+  for (let i = 0; i < 4; i++) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 1.5), flatMat(i % 2 ? 0xf4f1e8 : 0xc0392b));
+    stripe.position.set(-0.78 + i * 0.52, 2.05, 0);
+    g.add(stripe);
+  }
+  for (const x of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2, 5), flatMat(COLORS.wood));
+    post.position.set(x, 1, 0.5); g.add(post);
+  }
+  for (const [x, c] of [[-0.5, 0xd0653a], [0, 0xe8a13a], [0.5, 0x7fb069]]) {
+    const good = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 5), flatMat(c));
+    good.position.set(x, 1.02, 0.2); g.add(good);
+  }
+  return g;
+}
+
+function makeHut() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 1.3, 7), flatMat(0xc9b38c));
+  body.position.y = 0.65; body.castShadow = true; g.add(body);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.1, 7), flatMat(0x8a5a3a));
+  roof.position.y = 1.85; roof.castShadow = true; g.add(roof);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.1), flatMat(0x4a3524));
+  door.position.set(0, 0.4, 1.12); g.add(door);
+  return g;
+}
+
+function makeSignpost() {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.8, 0.08), flatMat(COLORS.wood));
+  pole.position.y = 0.9; g.add(pole);
+  const s1 = new THREE.Mesh(new THREE.BoxGeometry(1, 0.26, 0.05), flatMat(0x7a5230));
+  s1.position.set(0.35, 1.45, 0); s1.rotation.y = 0.3; g.add(s1);
+  const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.26, 0.05), flatMat(0x8f6236));
+  s2.position.set(-0.3, 1.15, 0); s2.rotation.y = -0.35; g.add(s2);
+  return g;
+}
+
 function makeFence(x1, z1, x2, z2) {
   const g = new THREE.Group();
   const dx = x2 - x1, dz = z2 - z1;
@@ -633,13 +714,65 @@ export function createCityScene(container, { data, lang, ui }) {
   avatar.position.set(6, 0, 14);
   scene.add(avatar);
   const keys = {};
-  const keyDown = (e) => { keys[e.key.toLowerCase()] = true; };
+  const keyDown = (e) => { keys[e.key.toLowerCase()] = true; if (e.key === 'Escape') clearBlock(); };
   const keyUp = (e) => { keys[e.key.toLowerCase()] = false; };
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
   const AV_SPEED = 6; // Einheiten pro Sekunde
   const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _mv = new THREE.Vector3();
   const _UP = new THREE.Vector3(0, 1, 0);
+
+  // --- Baustein-Bibliothek (Blöcke platzieren) -----------------------------
+  const placedGroup = new THREE.Group();
+  scene.add(placedGroup);
+  const BLOCK_DEFS = {
+    tree: { build: () => makeTree(0, 0, 1) },
+    bush: { build: makeBush },
+    bench: { build: makeBench },
+    lamp: { build: makeLamp },
+    stall: { build: makeStall },
+    hut: { build: makeHut },
+    sign: { build: makeSignpost },
+  };
+  let ghost = null;
+  let activeBlock = null;
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const _gp = new THREE.Vector3();
+
+  function setBlock(id) {
+    clearBlock();
+    if (!id || !BLOCK_DEFS[id]) return;
+    activeBlock = id;
+    ghost = BLOCK_DEFS[id].build();
+    ghost.traverse((o) => {
+      if (o.material) {
+        o.material = o.material.clone();
+        o.material.transparent = true;
+        o.material.opacity = 0.45;
+      }
+    });
+    ghost.visible = false;
+    scene.add(ghost);
+  }
+  function clearBlock() {
+    if (ghost) {
+      scene.remove(ghost);
+      ghost.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      ghost = null;
+    }
+    activeBlock = null;
+  }
+  function placeAt(id, x, z) {
+    const b = BLOCK_DEFS[id].build();
+    b.position.set(x, 0, z);
+    b.userData.pick = {
+      type: 'placed',
+      block: id,
+      ref: b,
+      name: (ui.blockNames && ui.blockNames[id]) || 'Baustein',
+    };
+    placedGroup.add(b);
+  }
 
   // --- Klick/Panel ---------------------------------------------------------
   const raycaster = new THREE.Raycaster();
@@ -710,6 +843,21 @@ export function createCityScene(container, { data, lang, ui }) {
         panelText.textContent = ui.manorText;
         panelAction(ui.landCta, `/${lang}/contact`);
         break;
+      case 'placed':
+        panelText.textContent = ui.placedText;
+        {
+          const del = document.createElement('button');
+          del.className = 'city-panel-btn';
+          del.type = 'button';
+          del.textContent = ui.deleteCta;
+          del.addEventListener('click', () => {
+            placedGroup.remove(pick.ref);
+            pick.ref.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+            hidePanel();
+          });
+          panelActions.appendChild(del);
+        }
+        break;
       default:
         panelText.textContent = ui.memberText;
     }
@@ -735,17 +883,39 @@ export function createCityScene(container, { data, lang, ui }) {
   function onPointerUp(e) {
     const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
     if (dist > 6) return;
+    if (activeBlock) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.ray.intersectPlane(groundPlane, _gp) && Math.hypot(_gp.x, _gp.z) < 100) {
+        placeAt(activeBlock, _gp.x, _gp.z);
+      }
+      return;
+    }
     const pick = pickAt(e.clientX, e.clientY);
     if (pick) showPanel(pick); else hidePanel();
   }
   function onPointerMove(e) {
     const rect = renderer.domElement.getBoundingClientRect();
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+    if (activeBlock) {
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.ray.intersectPlane(groundPlane, _gp);
+      if (hit) { ghost.visible = true; ghost.position.set(hit.x, 0, hit.z); }
+      else ghost.visible = false;
+      renderer.domElement.style.cursor = 'crosshair';
+      return;
+    }
     renderer.domElement.style.cursor = pickAt(e.clientX, e.clientY) ? 'pointer' : 'grab';
   }
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
   renderer.domElement.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('pointermove', onPointerMove);
+  function onContextMenu(e) { e.preventDefault(); clearBlock(); }
+  renderer.domElement.addEventListener('contextmenu', onContextMenu);
 
   // --- Resize ---------------------------------------------------------------
   function resize() {
@@ -799,7 +969,7 @@ export function createCityScene(container, { data, lang, ui }) {
   });
 
   return {
-    view: { camera, controls, scene, renderer, avatar },
+    view: { camera, controls, scene, renderer, avatar, blocks: { set: setBlock, clear: clearBlock, place: placeAt, ids: Object.keys(BLOCK_DEFS) } },
     dispose() {
       renderer.setAnimationLoop(null);
       window.removeEventListener('keydown', keyDown);
@@ -808,6 +978,8 @@ export function createCityScene(container, { data, lang, ui }) {
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('contextmenu', onContextMenu);
+      clearBlock();
       controls.dispose();
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();

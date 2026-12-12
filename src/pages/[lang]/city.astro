@@ -44,6 +44,12 @@ const cityData = buildCityData();
       <div class="city-panel-actions"></div>
     </div>
 
+    <div class="city-blocks" id="city-blocks">
+      <h2>{city.blocksTitle}</h2>
+      <div class="city-blocks-row"></div>
+      <p class="city-blocks-hint">{city.blocksHint}</p>
+    </div>
+
     <script>
       import { createCityScene } from '../../lib/city-scene.js';
 
@@ -58,6 +64,34 @@ const cityData = buildCityData();
           const scene = createCityScene(el, { data, lang: document.documentElement.lang, ui });
           // Debug-Griff für Screenshots/Inspektion (nicht Teil der UI).
           window.__cityView = scene.view;
+
+          // Baustein-Palette: Klick wählt einen Baustein, Klick auf die Wiese platziert.
+          const blockPalette = document.getElementById('city-blocks');
+          if (blockPalette && scene.view && scene.view.blocks) {
+            const row = blockPalette.querySelector('.city-blocks-row');
+            let active = null;
+            scene.view.blocks.ids.forEach((id) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'city-block-btn';
+              btn.dataset.block = id;
+              btn.textContent = (ui.blockIcons && ui.blockIcons[id]) || id;
+              btn.setAttribute('aria-label', (ui.blockNames && ui.blockNames[id]) || id);
+              btn.addEventListener('click', () => {
+                if (active === id) {
+                  scene.view.blocks.set(null);
+                  active = null;
+                  btn.classList.remove('on');
+                } else {
+                  scene.view.blocks.set(id);
+                  active = id;
+                  row.querySelectorAll('.city-block-btn.on').forEach((b) => b.classList.remove('on'));
+                  btn.classList.add('on');
+                }
+              });
+              row.appendChild(btn);
+            });
+          }
           // Aufräumen, falls die Seite in einem SPA-Wechsel entfernt wird.
           const mo = new MutationObserver(() => {
             if (!document.body.contains(el)) {
@@ -228,6 +262,51 @@ const cityData = buildCityData();
       .city-hud h1 {
         font-size: 1rem;
       }
+    }
+    .city-blocks {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(14, 22, 19, 0.78);
+      color: #f2efe6;
+      backdrop-filter: blur(6px);
+      z-index: 3;
+    }
+    .city-blocks h2 {
+      margin: 0 0 6px;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+    .city-blocks-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: 320px;
+    }
+    .city-block-btn {
+      border: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f2efe6;
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+    .city-block-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .city-block-btn.on {
+      background: #6ab04c;
+    }
+    .city-blocks-hint {
+      margin: 6px 0 0;
+      font-size: 0.7rem;
+      opacity: 0.7;
+      max-width: 270px;
+      line-height: 1.4;
     }
   </style>
 </Base>

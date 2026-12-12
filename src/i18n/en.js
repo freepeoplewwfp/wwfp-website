@@ -97,7 +97,13 @@ export const en = {
     houseChatText: 'This member is part of the Free People community — the Free People Chat sign shows it. This is how you see who is in the network.',
     farmText: 'Farm plot at the edge of the village — room for crops, animals and self-sufficiency. Something bigger can start here. Price: from EUR 12,000.',
     manorText: 'Manor plot, representative at the edge — space for the community, retreats or culture. Price: from EUR 5,000.',
-    landCta: 'Interested? Write to us'
+    landCta: 'Interested? Write to us',
+    blocksTitle: '🧱 Blocks',
+    blocksHint: 'Pick a block, then click the meadow — as often as you like. Right-click or Esc: cancel.',
+    blockNames: { tree: 'Tree', bush: 'Bush', bench: 'Bench', lamp: 'Lamp', stall: 'Market stall', hut: 'Hut', sign: 'Sign' },
+    blockIcons: { tree: '🌲', bush: '🌿', bench: '🪑', lamp: '💡', stall: '⛺', hut: '🛖', sign: '🪧' },
+    placedText: 'Placed block — you can remove it here.',
+    deleteCta: 'Remove'
   },
   home: {
     heroTitle: 'We build what people need — water, energy, education, a life of their own.',
