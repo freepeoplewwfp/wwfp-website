@@ -425,6 +425,21 @@ function makeGarden(b, progress, ui) {
   return g;
 }
 
+// Wanderbarer Avatar: kleiner Low-Poly-Mensch (WWFP-Grün) + Namensschild.
+function makeAvatar() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 1.15, 10), flatMat('#3f7d5a'));
+  body.position.y = 0.72; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), flatMat('#e8c9a8'));
+  head.position.y = 1.55; head.castShadow = true; g.add(head);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), flatMat('#2e5d46'));
+  cap.position.y = 1.58; g.add(cap);
+  const tag = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.05),
+    new THREE.MeshLambertMaterial({ map: signTexture('Du', { w: 128, h: 64, bg: '#3a2c20', fg: '#f7f1e3' }) }));
+  tag.position.y = 2.05; g.add(tag);
+  return g;
+}
+
 /**
  * Baut die Szene in `container`.
  * data: { buildings[], plots[] } aus buildCityData()
@@ -613,6 +628,19 @@ export function createCityScene(container, { data, lang, ui }) {
   controls.maxPolarAngle = 1.35;
   controls.update();
 
+  // --- Avatar (wanderbar) --------------------------------------------------
+  const avatar = makeAvatar();
+  avatar.position.set(6, 0, 14);
+  scene.add(avatar);
+  const keys = {};
+  const keyDown = (e) => { keys[e.key.toLowerCase()] = true; };
+  const keyUp = (e) => { keys[e.key.toLowerCase()] = false; };
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('keyup', keyUp);
+  const AV_SPEED = 6; // Einheiten pro Sekunde
+  const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _mv = new THREE.Vector3();
+  const _UP = new THREE.Vector3(0, 1, 0);
+
   // --- Klick/Panel ---------------------------------------------------------
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -735,9 +763,32 @@ export function createCityScene(container, { data, lang, ui }) {
   const waterMat = water.material;
   const baseWater = new THREE.Color(COLORS.water);
   const t0 = performance.now();
+  let lastT = t0;
   renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
     controls.update();
-    const t = (performance.now() - t0) / 1000;
+    const t = (now - t0) / 1000;
+    // Avatar bewegen (WASD/Pfeile) — Kamera und Target folgen.
+    camera.getWorldDirection(_fwd); _fwd.y = 0; _fwd.normalize();
+    _right.crossVectors(_fwd, _UP);
+    _mv.set(0, 0, 0);
+    if (keys['w'] || keys['arrowup']) _mv.add(_fwd);
+    if (keys['s'] || keys['arrowdown']) _mv.sub(_fwd);
+    if (keys['d'] || keys['arrowright']) _mv.add(_right);
+    if (keys['a'] || keys['arrowleft']) _mv.sub(_right);
+    if (_mv.lengthSq() > 0) {
+      _mv.normalize().multiplyScalar(AV_SPEED * dt);
+      const nx = avatar.position.x + _mv.x, nz = avatar.position.z + _mv.z;
+      if (Math.hypot(nx, nz) < 100) {
+        const ddx = nx - avatar.position.x, ddz = nz - avatar.position.z;
+        avatar.position.x = nx; avatar.position.z = nz;
+        avatar.rotation.y = Math.atan2(ddx, ddz);
+        controls.target.x += ddx; controls.target.z += ddz;
+        camera.position.x += ddx; camera.position.z += ddz;
+      }
+    }
     waterMat.color.copy(baseWater).offsetHSL(0, 0, Math.sin(t * 0.8) * 0.015);
     blinkTips.forEach((o, i) => {
       const m = o.material;
@@ -748,9 +799,11 @@ export function createCityScene(container, { data, lang, ui }) {
   });
 
   return {
-    view: { camera, controls, scene, renderer },
+    view: { camera, controls, scene, renderer, avatar },
     dispose() {
       renderer.setAnimationLoop(null);
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
       ro.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
