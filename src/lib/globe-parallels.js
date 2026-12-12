@@ -78,6 +78,12 @@ function pickProp(rng) {
   return props[props.length - 1].id;
 }
 
+// Hero-GLB-Verteilung: echte Studio-Modelle an ausgewählten Stellen (Rest = Instanced-Platzhalter).
+const HERO_COUNTS = {
+  mushroom_giant: 6, flower_mega: 5, tree_crooked: 4, rabbit_hole: 4,
+  checker_path: 4, glass_dome: 3, giant_clock: 3, teapot_land: 3,
+};
+
 export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDornbirn = { lat: 47.417, lng: 9.626 } }) {
   const group = new THREE.Group();
   scene.add(group);
@@ -138,7 +144,58 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     disposables.push(inst, geo, mat);
   }
 
-  // --- 2) CASTLE_MIRRORS: unser Schloss an jeder echten Schloss-Position ------
+  // --- 2) ALICE HERO: echte Studio-GLB-Modelle (Swap-in, geteilte Geometrie/Materialien) ---
+  // Deterministisch; Aussparungen: freie Dornbirn-Zone + alle Landmark-Standorte.
+  const LANDMARK_DIST = [...CASTLE_MIRRORS, ...CAPITAL_SEEDS].map((lm) => ({ lat: lm.lat, lng: lm.lng }));
+  const heroRng = mulberry32(4711);
+  let heroesLoaded = 0;
+  function heroSpots(n, minDistDeg) {
+    const spots = [];
+    let guard = 0;
+    while (spots.length < n && guard++ < 800) {
+      const lat = (heroRng() * 2 - 1) * 72; // Pole meiden
+      const lng = (heroRng() * 2 - 1) * 180;
+      if (skipDornbirn && distDeg(lat, lng, skipDornbirn.lat, skipDornbirn.lng) < 2.5) continue;
+      if (spots.some((s) => distDeg(lat, lng, s.lat, s.lng) < minDistDeg)) continue;
+      if (LANDMARK_DIST.some((lm) => distDeg(lat, lng, lm.lat, lm.lng) < 2.0)) continue;
+      spots.push({ lat, lng, s: 0.8 + heroRng() * 0.7 });
+    }
+    return spots;
+  }
+  const glbNames = new Set(ALICE_LAYER.props.map((p) => p.glb).filter(Boolean));
+  for (const [type, count] of Object.entries(HERO_COUNTS)) {
+    if (!glbNames.has(type)) continue;
+    const glbName = type;
+    const spots = heroSpots(count, 4.0);
+    const key = 'alice_' + glbName;
+    if (!glbCache[key]) {
+      glbCache[key] = new Promise((resolve) => {
+        gltf.load(BASE + 'city/' + glbName + '.glb', (g) => resolve(g.scene), undefined, () => resolve(null));
+      });
+    }
+    glbCache[key].then((root) => {
+      if (!root) return;
+      spots.forEach((sp) => {
+        const clone = root.clone(true); // eigene Instanz, geteilte Geometrie/Materialien
+        const pos = latLngToV3(sp.lat, sp.lng, RADIUS).normalize();
+        const holder = new THREE.Group();
+        holder.position.copy(latLngToV3(sp.lat, sp.lng, RADIUS * (1 + 0.003)));
+        holder.quaternion.copy(upToNormal(pos));
+        holder.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(_y, heroRng() * Math.PI * 2));
+        const box = new THREE.Box3().setFromObject(clone);
+        const size = box.getSize(new THREE.Vector3());
+        const sc = (5.5 * sp.s) / Math.max(size.y, 0.001);
+        clone.scale.setScalar(sc);
+        const center = box.getCenter(new THREE.Vector3());
+        clone.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
+        holder.add(clone);
+        group.add(holder);
+        heroesLoaded += 1;
+      });
+    });
+  }
+
+  // --- 3) CASTLE_MIRRORS: unser Schloss an jeder echten Schloss-Position ------
   function placeGlb(url, lat, lng, targetH, fallback) {
     const pos = latLngToV3(lat, lng, RADIUS).clone().normalize();
     const upv = pos;
@@ -179,7 +236,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     });
   }
 
-  // --- 3) CAPITAL_SEEDS: unser Dorf an jeder echten Hauptstadt ----------------
+  // --- 4) CAPITAL_SEEDS: unser Dorf an jeder echten Hauptstadt ----------------
   // Kleines prozedurales Dorf (einige Häuser + Free People Home) + Marker.
   const villageGroup = new THREE.Group();
   group.add(villageGroup);
@@ -244,6 +301,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
   return {
     group,
     aliceCount: ALICE_LAYER.total,
+    heroes: () => heroesLoaded,
     castles: CASTLE_MIRRORS.length,
     villages: CAPITAL_SEEDS.length,
     dispose() {
