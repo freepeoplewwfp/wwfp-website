@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ROADS, RIVER } from '../data/city.js';
 
 const COLORS = {
   sky: 0xf0b98a,
@@ -99,6 +100,57 @@ function makeBuilding(b) {
   g.position.set(b.x, 0, b.z);
   g.rotation.y = b.rot || 0;
   g.userData.pick = { type: b.kind, name: b.name, slug: b.slug, description: b.description, chatBadge: b.chatBadge };
+  return g;
+}
+
+// Bauernhof (Randlage): Scheune + Silo + Stallfluegel + Ackerstreifen.
+function makeFarm(b) {
+  const g = new THREE.Group();
+  const barn = new THREE.Mesh(new THREE.BoxGeometry(7, 3.4, 5), flatMat(b.color || '#a86b3c'));
+  barn.position.y = 1.7; barn.castShadow = true; barn.receiveShadow = true; g.add(barn);
+  const barnRoof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.2, 4), flatMat('#6e4436'));
+  barnRoof.position.y = 4.4; barnRoof.rotation.y = Math.PI / 4; barnRoof.castShadow = true; g.add(barnRoof);
+  const silo = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 4.6, 12), flatMat('#c2a385'));
+  silo.position.set(5.2, 2.3, 0); silo.castShadow = true; g.add(silo);
+  const siloTop = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.1, 12), flatMat('#7a4a32'));
+  siloTop.position.set(5.2, 5.1, 0); g.add(siloTop);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(4.5, 2.6, 3), flatMat('#8a6a48'));
+  wing.position.set(-4.6, 1.3, 1.5); wing.castShadow = true; g.add(wing);
+  const wingRoof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.6, 4), flatMat('#8a5a44'));
+  wingRoof.position.set(-4.6, 3.3, 1.5); wingRoof.rotation.y = Math.PI / 4; g.add(wingRoof);
+  const field = new THREE.Mesh(new THREE.PlaneGeometry(9, 6), flatMat(0x9a8a4a));
+  field.rotation.x = -Math.PI / 2; field.position.set(0, 0.02, -5.5); g.add(field);
+  for (let i = -2; i <= 2; i++) {
+    const row = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.12, 0.5), flatMat(0x6b4a2f));
+    row.position.set(0, 0.1, -3.6 + i * 1.1); g.add(row);
+  }
+  g.position.set(b.x, 0, b.z); g.rotation.y = b.rot || 0;
+  g.userData.pick = { type: 'farm', name: b.name, price: b.price };
+  return g;
+}
+
+// Herrenhaus (repraesentative Randlage): zweigeschossig, Saulen, Schieferdach.
+function makeManor(b) {
+  const g = new THREE.Group();
+  const w = 9, d = 5.5, h = 5.4;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), flatMat('#cfc4a6'));
+  body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 1.2, d + 0.6), flatMat('#4a5560'));
+  roof.position.y = h + 0.5; roof.castShadow = true; g.add(roof);
+  for (const x of [-3.2, -1.1, 1.1, 3.2]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, h, 8), flatMat('#e6ddc4'));
+    col.position.set(x, h / 2, d / 2 + 0.15); col.castShadow = true; g.add(col);
+    for (const y of [1.6, 3.9]) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.1), flatMat(0x35454f));
+      win.position.set(x, y, d / 2 + 0.03); g.add(win);
+    }
+  }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.1, 0.12), flatMat('#3a2c20'));
+  door.position.set(0, 1.05, d / 2 + 0.04); g.add(door);
+  const porch = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 0.2, 1.6), flatMat(COLORS.stone));
+  porch.position.set(0, 0.1, d / 2 + 0.9); g.add(porch);
+  g.position.set(b.x, 0, b.z); g.rotation.y = b.rot || 0;
+  g.userData.pick = { type: 'manor', name: b.name, price: b.price };
   return g;
 }
 
@@ -395,10 +447,10 @@ export function createCityScene(container, { data, lang, ui }) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.sky);
-  scene.fog = new THREE.Fog(COLORS.sky, 55, 105);
+  scene.fog = new THREE.Fog(COLORS.sky, 60, 190);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
-  camera.position.set(16, 18, 26);
+  camera.position.set(30, 32, 42);
 
   // Warmes Dämmerungslicht.
   scene.add(new THREE.HemisphereLight(0xffd9b0, 0x6a5a4a, 0.9));
@@ -406,14 +458,14 @@ export function createCityScene(container, { data, lang, ui }) {
   sun.position.set(-18, 18, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -32;
-  sun.shadow.camera.right = 32;
-  sun.shadow.camera.top = 32;
-  sun.shadow.camera.bottom = -32;
+  sun.shadow.camera.left = -95;
+  sun.shadow.camera.right = 95;
+  sun.shadow.camera.top = 95;
+  sun.shadow.camera.bottom = -95;
   scene.add(sun);
 
-  // --- Landschaft --------------------------------------------------------
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), flatMat(COLORS.grass));
+  // --- Landschaft (Neue Erde: grosse Welt, Wald, Strassen, Fluss) ----------
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), flatMat(COLORS.grass));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -425,30 +477,42 @@ export function createCityScene(container, { data, lang, ui }) {
     scene.add(patch);
   });
 
-  // Aue: Sandkante + Wasser (Donau-Andeutung) im Süden.
-  const sand = new THREE.Mesh(new THREE.PlaneGeometry(64, 3), flatMat(COLORS.sand));
-  sand.rotation.x = -Math.PI / 2;
-  sand.position.set(0, 0.015, 14.5);
-  sand.receiveShadow = true;
-  scene.add(sand);
+  // Wald (daten-gesteuert, grosse Welt drumherum).
+  (data.forest || []).forEach((f) => scene.add(makeTree(f.x, f.z, f.s)));
 
+  // Strassen (Hauptweg Nord-Sued + Dorfweg Ost-West).
+  ROADS.forEach((r) => {
+    const dx = r.x2 - r.x1, dz = r.z2 - r.z1;
+    const len = Math.hypot(dx, dz);
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(r.w, len), flatMat(COLORS.road));
+    road.rotation.x = -Math.PI / 2;
+    road.rotation.z = Math.atan2(dx, dz);
+    road.position.set((r.x1 + r.x2) / 2, 0.02, (r.z1 + r.z2) / 2);
+    road.receiveShadow = true;
+    scene.add(road);
+  });
+
+  // Fluss im Sueden (Donau-Andeutung) + Sandkaeten.
+  const riverZ = (RIVER.z1 + RIVER.z2) / 2, riverH = RIVER.z2 - RIVER.z1;
+  const bank1 = new THREE.Mesh(new THREE.PlaneGeometry(220, 2), flatMat(COLORS.sand));
+  bank1.rotation.x = -Math.PI / 2; bank1.position.set(0, 0.015, RIVER.z1 - 1); bank1.receiveShadow = true; scene.add(bank1);
+  const bank2 = new THREE.Mesh(new THREE.PlaneGeometry(220, 2), flatMat(COLORS.sand));
+  bank2.rotation.x = -Math.PI / 2; bank2.position.set(0, 0.015, RIVER.z2 + 1); bank2.receiveShadow = true; scene.add(bank2);
   const water = new THREE.Mesh(
-    new THREE.PlaneGeometry(64, 14),
+    new THREE.PlaneGeometry(220, riverH),
     new THREE.MeshLambertMaterial({ color: COLORS.water, transparent: true, opacity: 0.92 }),
   );
   water.rotation.x = -Math.PI / 2;
-  water.position.set(0, 0.05, 21.5);
+  water.position.set(0, 0.05, riverZ);
   scene.add(water);
 
-  // Weg zum Steg + Steg.
-  const path = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 12), flatMat(COLORS.road));
-  path.rotation.x = -Math.PI / 2;
-  path.position.set(0, 0.02, 8);
-  scene.add(path);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 2.6), flatMat(COLORS.wood));
-  pier.position.set(0, 0.25, 15.6);
-  pier.castShadow = true;
-  scene.add(pier);
+  // Bruecken ueber den Fluss (an den Strassen-Kreuzungen).
+  RIVER.bridgeX.forEach((bx) => {
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.25, riverH + 2), flatMat(COLORS.wood));
+    bridge.position.set(bx, 0.25, riverZ);
+    bridge.castShadow = true;
+    scene.add(bridge);
+  });
 
   // Bäume.
   const treeSpots = [
@@ -496,6 +560,8 @@ export function createCityScene(container, { data, lang, ui }) {
     else if (b.kind === 'pole') g = makePole(b);
     else if (b.kind === 'bauchladen') g = makeBauchladen(b);
     else if (b.kind === 'for-sale') g = makeForSale(b, ui);
+    else if (b.kind === 'farm') g = makeFarm(b);
+    else if (b.kind === 'manor') g = makeManor(b);
     else g = makeBuilding(b);
     // blinkende Lichter an Masten sammeln
     if (b.kind === 'pole') {
@@ -542,9 +608,9 @@ export function createCityScene(container, { data, lang, ui }) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 10;
-  controls.maxDistance = 55;
-  controls.minPolarAngle = 0.15;
-  controls.maxPolarAngle = 1.32;
+  controls.maxDistance = 130;
+  controls.minPolarAngle = 0.12;
+  controls.maxPolarAngle = 1.35;
   controls.update();
 
   // --- Klick/Panel ---------------------------------------------------------
@@ -607,6 +673,14 @@ export function createCityScene(container, { data, lang, ui }) {
         break;
       case 'house':
         panelText.textContent = pick.chatBadge ? ui.houseChatText : ui.memberText;
+        break;
+      case 'farm':
+        panelText.textContent = ui.farmText;
+        panelAction(ui.landCta, `/${lang}/contact`);
+        break;
+      case 'manor':
+        panelText.textContent = ui.manorText;
+        panelAction(ui.landCta, `/${lang}/contact`);
         break;
       default:
         panelText.textContent = ui.memberText;
@@ -674,6 +748,7 @@ export function createCityScene(container, { data, lang, ui }) {
   });
 
   return {
+    view: { camera, controls, scene, renderer },
     dispose() {
       renderer.setAnimationLoop(null);
       ro.disconnect();

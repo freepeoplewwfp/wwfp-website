@@ -95,6 +95,9 @@ export const en = {
     bauchText: 'The shoulder cart — the free starter level for every new shop owner. No building, but visible and active in the village. Everyone starts here.',
     poleText: 'Mesh mast — this is how our network becomes visible. Every device using the app is a node. The more people join, the stronger the mesh.',
     houseChatText: 'This member is part of the Free People community — the Free People Chat sign shows it. This is how you see who is in the network.',
+    farmText: 'Farm plot at the edge of the village — room for crops, animals and self-sufficiency. Something bigger can start here. Price: from EUR 12,000.',
+    manorText: 'Manor plot, representative at the edge — space for the community, retreats or culture. Price: from EUR 5,000.',
+    landCta: 'Interested? Write to us'
   },
   home: {
     heroTitle: 'We build what people need — water, energy, education, a life of their own.',

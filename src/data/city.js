@@ -1,10 +1,19 @@
-// Free People City — Datenmodell für die 3D-Stadt.
+// Free People City — Datenmodell für die 3D-Gemeinde „Auefeld".
 //
 // WACHSBAR: Neue Mitglieder oder Shops hier (bzw. in shops.js) ergänzen —
-// die Stadt generiert sich selbst aus diesen Daten.
+// die Gemeinde generiert sich selbst aus diesen Daten.
 //
-// Koordinaten: x = links/rechts, z = nord/süd (nord = -z). Das Wasser (Aue)
-// liegt im Süden bei z≈14. Die Dorfmitte (Platz/Brunnen) liegt bei z≈0.
+// Koordinaten: x = links/rechts, z = nord/süd (nord = -z). Die Aue (Fluss)
+// liegt im Süden. Das Dorfzentrum (Marktplatz/Brunnen) liegt bei (0, 2).
+//
+// PREISABSTUFUNG (bewusst sichtbar, wie in der echten Welt):
+//   tier1  Kleines Haus        ab 300 €    — einfache Hütte/Anbau
+//   tier2  Mittelhaus          ab 800 €
+//   tier3  Großes Haus         ab 1.500 €  — zweigeschossig
+//   manor  Herrenhaus-Grund    ab 5.000 €
+//   farm   Bauernhof-Grund     ab 12.000 €
+// Zentrumsnähe = teuer, Rand = günstig. Das gibt der Gemeinde ihre
+// soziale Struktur: Zentrum (Shops/Markt) → Wohnring → Bauernhöfe/Herrenhäuser.
 
 import { shops } from './shops.js';
 
@@ -15,30 +24,79 @@ const HOUSE_COLORS = [
   '#8fae7e',
   '#b5654f',
   '#7d9c8a',
+  '#c2a385',
+  '#a3b18a',
+  '#c98a6a',
 ];
 
-// --- Das Free People Home (Zentrale) ------------------------------------
-// Nur Informationszugang + direkte Spenden. KEIN Shop hier.
+// --- Das Free People Home (Zentrale, Dorfzentrum) -------------------------
 const HOME = {
   kind: 'home',
   id: 'free-people-home',
   name: 'Free People Home',
   color: '#b5824a',
   x: 0,
-  z: -6,
+  z: -14,
   rot: 0,
 };
 
-// --- Unser Grundstück (westlich, zaunumgeben) ----------------------------
-// Die Brennerei ist ein GETRENNTES, EIGENES Geschäft (Didis Sachen).
+// --- Markt (Rund um den Marktplatz) ---------------------------------------
+// Marktstände sind Figuren + Tisch + gestreiftes Zelt — kein Gebäude.
+const STALLS = [
+  { id: 'stall-1', name: 'Obst & Gemüse', x: 15, z: -7, rot: -1.2, stripes: ['#c0392b', '#f2e9d8'], goods: 0xc0392b },
+  { id: 'stall-2', name: 'Käse & Brot', x: 20, z: 3, rot: -1.6, stripes: ['#2e6da4', '#f2e9d8'], goods: 0xcaa46a },
+  { id: 'stall-3', name: 'Blumen & Kräuter', x: 15, z: 13, rot: 2.4, stripes: ['#4a8a3f', '#f2e9d8'], goods: 0xd98c5f },
+  { id: 'stall-4', name: 'Handwerk', x: 5, z: 19, rot: 2.9, stripes: ['#b5654f', '#f2e9d8'], goods: 0x8a5a33 },
+];
+
+// Straßenhändler (FIGUR mit Tisch, kein Gebäude) — vertickt GrapheneOS.
+const GRAPHENEOS = {
+  kind: 'vendor',
+  id: 'grapheneos-stand',
+  name: 'GrapheneOS',
+  x: 27,
+  z: -3,
+  rot: 0.1,
+};
+
+// --- Unsere eigenen Läden (Zentrumsring) ----------------------------------
+const CONNECT = {
+  kind: 'connect',
+  id: 'free-people-connect',
+  name: 'Free People Connect',
+  color: '#4a7fb5',
+  x: -20,
+  z: -8,
+  rot: 0.12,
+};
+const FANARTIKEL = {
+  kind: 'fanartikel',
+  id: 'wwfp-fanartikel',
+  name: 'WWFP Fanartikel',
+  color: '#b56a9a',
+  x: 24,
+  z: 16,
+  rot: -0.12,
+};
+const KARGDESIGN = {
+  kind: 'kargdesign',
+  id: 'karg-design',
+  name: 'karg.design',
+  color: '#4a5560',
+  x: -26,
+  z: 8,
+  rot: 0.18,
+};
+
+// --- Unser Grundstück: Außenlage Westen (Brennerei gehört ans Dorfrand) ----
 const BREWERY = {
   kind: 'brennerei',
   id: 'shop-woascht-wohl',
   slug: 'woascht-wohl',
   name: 'WWFP Tradition & Brennerei',
   color: '#a86b3c',
-  x: -12,
-  z: -5,
+  x: -56,
+  z: -20,
   rot: 0.35,
 };
 const ANNEX = {
@@ -46,175 +104,157 @@ const ANNEX = {
   id: 'our-annex',
   name: 'Mühle & Lager',
   color: '#8a6a48',
-  x: -16.5,
-  z: -1,
+  x: -68,
+  z: -8,
   rot: 0.35,
 };
-
-// --- Unsere eigenen Läden (beleben die Stadt von Anfang an) --------------
-const CONNECT = {
-  kind: 'connect',
-  id: 'free-people-connect',
-  name: 'Free People Connect',
-  color: '#4a7fb5',
-  x: -6.5,
-  z: 6,
-  rot: 0.1,
-};
-const FANARTIKEL = {
-  kind: 'fanartikel',
-  id: 'wwfp-fanartikel',
-  name: 'WWFP Fanartikel',
-  color: '#b56a9a',
-  x: 8,
-  z: 6,
-  rot: -0.1,
-};
-const KARGDESIGN = {
-  kind: 'kargdesign',
-  id: 'karg-design',
-  name: 'karg.design',
-  color: '#6a8a9a',
-  x: -13.5,
-  z: 9,
-  rot: 0.2,
-};
-const GRAPHENEOS = {
-  kind: 'grapheneos',
-  id: 'grapheneos-stand',
-  name: 'GrapheneOS',
-  color: '#5a6a72',
-  x: 13.5,
-  z: 9,
-  rot: -0.2,
-};
-
-// --- Unser Gartenprojekt (Baumtomaten-Feld, südlich auf dem WWFP-Grund) ---
-// Jede Baumtomate = 25 € Spende. Alle 100 Pflanzen = 2.500 € = Projekt in echt.
 const GARDEN = {
   kind: 'garden',
   id: 'wwfp-garden',
   name: 'WWFP Garten',
-  x: -14.5,
-  z: 4.75,
+  x: -54,
+  z: 4,
 };
 export const GARDEN_PROGRESS = { planted: 0, total: 100, pricePer: 25, goalAmount: 2500 };
 
-// --- Leere Läden am Straßenring (For Sale → Registrierung) ----------------
-// Jeder Klick öffnet die Shop-Registrierung (/{lang}/shop#registrieren).
-// Positionen: Bogen im Norden + Flanken, Wasser (Süden) bleibt frei.
-const RING_SHOP_SPOTS = [
-  { x: -15, z: -8 },
-  { x: -12, z: -12 },
-  { x: -8, z: -14.5 },
-  { x: -4, z: -15.5 },
-  { x: 0, z: -16 },
-  { x: 4, z: -15.5 },
-  { x: 8, z: -14.5 },
-  { x: 12, z: -12 },
-  { x: 15, z: -8 },
-  { x: 16.5, z: -2 },
-  { x: -22, z: -3 },
-  { x: 15, z: 3.5 },
+// --- Bauernhöfe (Außenlage, nie mitten im Dorf) ----------------------------
+const FARMS = [
+  { id: 'farm-1', name: 'Hubers Bauernhof', x: -78, z: 28, rot: 0.5, tier: 'farm', price: 'ab 12.000 €' },
+  { id: 'farm-2', name: 'Gut Rosenau', x: 82, z: 10, rot: -2.6, tier: 'farm', price: 'ab 12.000 €' },
 ];
 
-// --- Bauchläden (Gratis-Start-Level, Händlerstand auf zwei Rädern) --------
-const BAUCHLADEN_SPOTS = [
-  { id: 'bauch-1', x: -17.5, z: 13.5 },
-  { id: 'bauch-2', x: 17.5, z: 13.5 },
+// --- Herrenhäuser (Randlagen, repräsentativ) -------------------------------
+const MANORS = [
+  { id: 'manor-1', name: 'Altes Jagdhaus', x: 58, z: -42, rot: 2.8, price: 'ab 5.000 €' },
+  { id: 'manor-2', name: 'Herrenhaus Lindenau', x: -48, z: -58, rot: 0.6, price: 'ab 5.000 €' },
 ];
 
-// --- Wohnhäuser für Mitglieder (2–3 mit "Free People Chat"-Schild) --------
+// --- Wohnhäuser für Mitglieder (verteilt, Abstand, Preisstufen) ------------
 const HOUSE_SPOTS = [
-  { id: 'house-1', name: 'Familie M.', x: -23, z: 6, chatBadge: true },
-  { id: 'house-2', name: 'Familie K.', x: -21, z: 11, chatBadge: false },
-  { id: 'house-3', name: 'Familie S.', x: 0, z: 11.5, chatBadge: true },
-  { id: 'house-4', name: 'Familie L.', x: 21, z: 6, chatBadge: false },
-  { id: 'house-5', name: 'Familie B.', x: 21, z: 11, chatBadge: true },
+  { id: 'house-1', name: 'Familie M.', tier: 2, x: -17, z: -28, chatBadge: true },
+  { id: 'house-2', name: 'Familie K.', tier: 1, x: -32, z: -20, chatBadge: false },
+  { id: 'house-3', name: 'Familie S.', tier: 3, x: 18, z: -36, chatBadge: true },
+  { id: 'house-4', name: 'Familie L.', tier: 2, x: 38, z: -16, chatBadge: false },
+  { id: 'house-5', name: 'Familie B.', tier: 1, x: -36, z: 30, chatBadge: true },
+  { id: 'house-6', name: 'Familie W.', tier: 2, x: 28, z: 32, chatBadge: false },
+  { id: 'house-7', name: 'Familie H.', tier: 1, x: -16, z: 42, chatBadge: false },
+  { id: 'house-8', name: 'Familie G.', tier: 3, x: 14, z: 46, chatBadge: true },
 ];
+export const HOUSE_PRICES = { 1: 'ab 300 €', 2: 'ab 800 €', 3: 'ab 1.500 €' };
 
-// --- Telefonmasten (sichtbares Mesh-Netzwerk, blinkende Lichter) ----------
+// --- Telefonmasten (Mesh-Netzwerk, entlang der Wege) ------------------------
 const POLE_SPOTS = [
-  { id: 'pole-1', x: -5, z: -1 },
-  { id: 'pole-2', x: 5, z: -1 },
-  { id: 'pole-3', x: -11, z: 3 },
-  { id: 'pole-4', x: 11, z: 3 },
-  { id: 'pole-5', x: -2, z: 8.5 },
-  { id: 'pole-6', x: 2, z: 8.5 },
+  { id: 'pole-1', x: -11, z: -7 },
+  { id: 'pole-2', x: 11, z: -7 },
+  { id: 'pole-3', x: -18, z: 8 },
+  { id: 'pole-4', x: 22, z: 8 },
+  { id: 'pole-5', x: -7, z: 15 },
+  { id: 'pole-6', x: 7, z: 15 },
+  { id: 'pole-7', x: 0, z: -28 },
+  { id: 'pole-8', x: 0, z: 24 },
+  { id: 'pole-9', x: 0, z: -50 },
+  { id: 'pole-10', x: -40, z: -10 },
 ];
 
-// --- Noch freie Grundstücke (Wachstum) ------------------------------------
+// --- Freie Grundstücke (Wachstum, mit Preisstufe) ---------------------------
 const PLOT_SPOTS = [
-  { id: 'plot-1', x: -19, z: -10 },
-  { id: 'plot-2', x: 19, z: -10 },
+  { id: 'plot-1', x: -17, z: -46, tier: 1 },
+  { id: 'plot-2', x: 17, z: -52, tier: 2 },
+  { id: 'plot-3', x: 44, z: -4, tier: 1 },
+  { id: 'plot-4', x: -42, z: 16, tier: 2 },
+  { id: 'plot-5', x: 17, z: 30, tier: 2 },
+  { id: 'plot-6', x: -17, z: 30, tier: 1 },
+  { id: 'plot-7', x: 55, z: 26, tier: 2 },
+  { id: 'plot-8', x: 44, z: -24, tier: 3 },
+  { id: 'plot-9', x: -60, z: 46, tier: 1 },
+  { id: 'plot-10', x: 66, z: -16, tier: 3 },
 ];
+
+// --- Leere Ladenlokale (For Sale → Registrierung, Zentrumsring) -------------
+const RING_SHOP_SPOTS = [
+  { x: -30, z: -30, tier: 1 },
+  { x: 40, z: -32, tier: 1 },
+  { x: 34, z: 24, tier: 1 },
+  { x: -28, z: 24, tier: 2 },
+];
+
+// --- Bauchläden (Gratis-Start-Level, am Markt) ------------------------------
+const BAUCHLADEN_SPOTS = [
+  { id: 'bauch-1', x: 9, z: -10 },
+  { id: 'bauch-2', x: -8, z: 12 },
+  { id: 'bauch-3', x: 30, z: 10 },
+];
+
+// --- Landschafts-Bäume (Wälder drumherum, große Welt) -----------------------
+const FOREST = [];
+(function makeForest() {
+  const rng = (seed) => {
+    let s = seed;
+    return () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  };
+  const r = rng(42);
+  // große Wälder in den Ecken der Gemeinde + Randbäume (kein Baum im Dorf)
+  const clusters = [
+    { cx: -85, cz: -60, n: 42, spread: 30 },
+    { cx: 92, cz: 48, n: 46, spread: 32 },
+    { cx: 90, cz: -52, n: 26, spread: 22 },
+    { cx: -88, cz: 55, n: 30, spread: 24 },
+    { cx: 20, cz: -85, n: 24, spread: 28 },
+    { cx: -30, cz: 80, n: 20, spread: 26 },
+  ];
+  clusters.forEach((c) => {
+    for (let i = 0; i < c.n; i++) {
+      FOREST.push({ x: c.cx + (r() - 0.5) * c.spread * 2, z: c.cz + (r() - 0.5) * c.spread * 2, s: 0.8 + r() * 0.9 });
+    }
+  });
+  // Einzelbäume im weiten Ring
+  for (let i = 0; i < 70; i++) {
+    const ang = r() * Math.PI * 2;
+    const rad = 62 + r() * 50;
+    FOREST.push({ x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, s: 0.7 + r() * 0.8 });
+  }
+})();
+
+// --- Straßen (für Szene + Minikarte) ---------------------------------------
+export const ROADS = [
+  { x1: 0, z1: -60, x2: 0, z2: 58, w: 3.4 },   // Nord-Süd-Hauptweg (Brücke bei z=58)
+  { x1: -60, z1: 2, x2: 62, z2: 2, w: 3.2 },  // Ost-West-Dorfweg (Brücke bei x=45)
+];
+export const RIVER = { z1: 58, z2: 78, bridgeX: [0, 45] };
 
 export function buildCityData() {
   const buildings = [];
 
-  // Zentrale
   buildings.push(HOME);
 
-  // Unser Grundstück: Brennerei (klickbar → Shop) + Nebengebäude.
-  // Echte Shop-Daten (Description) aus shops.js nachladen.
   const realShop = shops.find((s) => s.slug === BREWERY.slug);
   buildings.push({ ...BREWERY, description: realShop ? realShop.description : '' });
   buildings.push(ANNEX);
-
-  // Unsere eigenen Läden.
-  buildings.push(CONNECT, FANARTIKEL, KARGDESIGN, GRAPHENEOS);
-
-  // Gartenprojekt.
   buildings.push(GARDEN);
 
-  // Leere For-Sale-Läden am Ring.
+  STALLS.forEach((s) => buildings.push({ kind: 'stall', ...s }));
+  buildings.push(CONNECT, FANARTIKEL, KARGDESIGN, GRAPHENEOS);
+
   RING_SHOP_SPOTS.forEach((p, i) => {
-    buildings.push({
-      kind: 'for-sale',
-      id: `for-sale-${i + 1}`,
-      name: 'For Sale',
-      color: '#9a8a66',
-      ...p,
-    });
+    buildings.push({ kind: 'for-sale', id: `for-sale-${i + 1}`, name: 'For Sale', tier: p.tier, color: '#9a8a66', x: p.x, z: p.z });
   });
 
-  // Bauchläden.
   BAUCHLADEN_SPOTS.forEach((p) => {
-    buildings.push({
-      kind: 'bauchladen',
-      id: p.id,
-      name: 'Bauchladen – Gratis-Start',
-      color: '#b58a5a',
-      x: p.x,
-      z: p.z,
-    });
+    buildings.push({ kind: 'bauchladen', id: p.id, name: 'Bauchladen – Gratis-Start', color: '#b58a5a', x: p.x, z: p.z });
   });
 
-  // Wohnhäuser.
+  FARMS.forEach((f) => buildings.push({ kind: 'farm', ...f }));
+  MANORS.forEach((m) => buildings.push({ kind: 'manor', ...m }));
+
   HOUSE_SPOTS.forEach((p, i) => {
-    buildings.push({
-      kind: 'house',
-      id: p.id,
-      name: p.name,
-      chatBadge: !!p.chatBadge,
-      color: HOUSE_COLORS[i % HOUSE_COLORS.length],
-      x: p.x,
-      z: p.z,
-    });
+    buildings.push({ kind: 'house', id: p.id, name: p.name, tier: p.tier, chatBadge: !!p.chatBadge, color: HOUSE_COLORS[i % HOUSE_COLORS.length], x: p.x, z: p.z });
   });
 
-  // Telefonmasten.
   POLE_SPOTS.forEach((p) => {
-    buildings.push({
-      kind: 'pole',
-      id: p.id,
-      name: 'Mesh-Mast',
-      x: p.x,
-      z: p.z,
-    });
+    buildings.push({ kind: 'pole', id: p.id, name: 'Mesh-Mast', x: p.x, z: p.z });
   });
 
-  const plots = PLOT_SPOTS.map((p) => ({ kind: 'plot', id: p.id, x: p.x, z: p.z }));
+  const plots = PLOT_SPOTS.map((p) => ({ kind: 'plot', id: p.id, tier: p.tier, x: p.x, z: p.z }));
 
-  return { buildings, plots };
+  return { buildings, plots, forest: FOREST };
 }

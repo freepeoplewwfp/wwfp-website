@@ -95,6 +95,9 @@ export const de = {
     bauchText: 'Der Bauchladen — das Gratis-Start-Level für jeden neuen Shop-Betreiber. Kein Gebäude, aber sichtbar und aktiv im Dorf. Jeder fängt hier an.',
     poleText: 'Mesh-Mast — so wird unser Netzwerk sichtbar. Jedes Gerät, das die App nutzt, ist ein Knoten. Je mehr mitmachen, desto stärker das Mesh.',
     houseChatText: 'Dieses Mitglied gehört zur Free People Community — das Free People Chat-Schild zeigt es. So sieht man, wer im Netzwerk ist.',
+    farmText: 'Bauernhof-Grundstück am Dorfrand — Platz für Anbau, Tiere und Eigenversorgung. Hier kann etwas Größeres anfangen. Preis: ab 12.000 €.',
+    manorText: 'Herrenhaus-Grundstück, repräsentativ am Rand — Raum für Gemeinde, Retreat oder Kultur. Preis: ab 5.000 €.',
+    landCta: 'Interesse? Schreib uns',
   },
   home: {
     heroTitle: 'Wir bauen, was Menschen brauchen — Wasser, Energie, Bildung, ein eigenes Leben.',
