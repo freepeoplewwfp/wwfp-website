@@ -1,0 +1,9 @@
+✗ Generation concurrency limit hit (task families share a pool) (You have exceeded the limit of generation)
+  → Try again later. You can also check `Retry-After` header.
+  request_id: 16f2ac69-f391-4de3-8b5f-3435477f870d
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; print(json.load(sys.stdin)['task_id'])
+                           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+KeyError: 'task_id'
+IMG_FAIL: {"error":"Generation concurrency limit hit (task families share a pool) (You have exceeded the limit of generation)","exit_code":9,"api_code":2000,"request_id":"16f2ac69-f391-4de3-8b5f-3435477f870d","http_status":429,"suggestion":"Try again later. You can also check `Retry-After` header."}

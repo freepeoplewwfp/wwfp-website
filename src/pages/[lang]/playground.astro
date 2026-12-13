@@ -6,6 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
+import { WORLD_ASSETS, WORLD_PATHS } from '../../lib/playground-assets.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map((code) => ({
@@ -20,12 +21,16 @@ const ui = {
   title: 'WWFP Playground',
   sub:
     lang === 'de'
-      ? 'Die leere Erde mit der Alice-Maske. Drehen: Maus ziehen · Zoomen: Rad · Verschieben: rechte Taste.'
-      : 'The empty Earth with the Alice skin. Drag to rotate · Wheel to zoom · Right-drag to pan.',
+      ? 'Die Neue Erde — Alice × Herr-der-Ringe. Begehbar: WASD · Umrunden: Maus ziehen · Zoom: Rad.'
+      : 'The New Earth — Alice × Lord of the Rings. Walk: WASD · Orbit: drag mouse · Zoom: wheel.',
   hint:
     lang === 'de'
-      ? 'Kamera-Adresse kopieren: ?lat=…&lng=…&dist=… — damit Jenny genau deine Ansicht sieht.'
-      : 'Copy camera address: ?lat=…&lng=…&dist=… — so Jenny sees exactly your view.',
+      ? 'Klick auf ein Gebäude = Jenny-Baumeisterin mit Kostenvoranschlag. Kamera: ?lat=…&lng=…&dist=…'
+      : 'Click a building = Jenny the builder with a quote. Camera: ?lat=…&lng=…&dist=…',
+  walk: lang === 'de' ? 'Begehen (WASD)' : 'Walk (WASD)',
+  orbit: lang === 'de' ? 'Umrunden' : 'Orbit',
+  open: lang === 'de' ? 'Spende anbieten' : 'Offer donation',
+  chat: lang === 'de' ? 'Baumaßnahme an Jenny anfragen' : 'Request build from Jenny',
 };
 ---
 
@@ -37,18 +42,34 @@ const ui = {
       <p>{ui.sub}</p>
       <p class="pg-camline" id="pg-camline"></p>
       <p class="pg-hint">{ui.hint}</p>
+      <div class="pg-modes">
+        <button type="button" id="pg-mode-walk">{ui.walk}</button>
+        <button type="button" id="pg-mode-orbit">{ui.orbit}</button>
+      </div>
+    </div>
+    <div class="pg-card" id="pg-card" hidden>
+      <button type="button" class="pg-card-x" id="pg-card-x">✕</button>
+      <h2 id="pg-card-name"></h2>
+      <p id="pg-card-desc"></p>
+      <p class="pg-card-don" id="pg-card-don"></p>
+      <div class="pg-card-actions">
+        <button type="button" class="pg-card-btn" id="pg-card-donate"></button>
+        <a class="pg-card-btn pg-card-glb" id="pg-card-glb" download>GLB</a>
+      </div>
     </div>
   </section>
 
+  <script id="pg-world" type="application/json" set:html={JSON.stringify({ assets: WORLD_ASSETS, paths: WORLD_PATHS, ui: { don: ui.open, chat: ui.chat } })}></script>
   <script>
-    const UI = document.querySelector('.playground-stage');
+    const W = JSON.parse(document.getElementById('pg-world').textContent);
     const mount = document.getElementById('pg-canvas');
     const camline = document.getElementById('pg-camline');
 
-    let THREE, OrbitControls;
+    let THREE, OrbitControls, GLTFLoader;
     {
       THREE = await import('three');
       ({ OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js'));
+      ({ GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'));
     }
 
     // --- deterministisches Value-Noise (keine Zufalls-Körner zwischen Builds) ---
@@ -226,9 +247,19 @@ const ui = {
 
     // --- Kamera ---
     const camera = new THREE.PerspectiveCamera(50, 1, 0.02, 100);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    mount.appendChild(renderer.domElement);
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      mount.appendChild(renderer.domElement);
+    } catch (e) {
+      console.warn('WebGL nicht verfügbar — Fallback', e);
+      renderer = { domElement: document.createElement('div'), setPixelRatio() {}, setSize() {}, render() {}, dispose() {} };
+      const fb = document.createElement('div');
+      fb.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#dfe8f5;font-size:0.9rem;padding:20px;text-align:center';
+      fb.textContent = '3D-Ansicht braucht WebGL. Bitte in einem aktuellen Browser öffnen.';
+      mount.appendChild(fb);
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -256,19 +287,175 @@ const ui = {
       controls.update();
     }
 
-    // --- On-demand Rendering: rAF läuft, gerendert wird nur bei Kamera-Bewegung ---
+    // --- Begehbare Welt: Assets, Wege, Avatar, Jenny-Baumeisterin ---
+    const ASSETS = W.assets;
+    const PATHS = W.paths;
+    const UI = W.ui;
+    const clickables = [];
+    const loader = new GLTFLoader();
+
+    function addPlaceholder(a, pos) {
+      const m = new THREE.Mesh(
+        new THREE.ConeGeometry(0.0012, 0.003, 6),
+        new THREE.MeshLambertMaterial({ color: 0xd8b4e8 })
+      );
+      m.position.copy(pos);
+      m.userData.asset = a;
+      scene.add(m);
+      clickables.push(m);
+    }
+
+    function placeAsset(a) {
+      const surf = R + (dornbirn && a.lat >= dornbirn.lat_min && a.lat <= dornbirn.lat_max && a.lng >= dornbirn.lng_min && a.lng <= dornbirn.lng_max ? heightAt(a.lat, a.lng) : 0.0008);
+      const pos = latLngToVec(a.lat, a.lng, surf);
+      const hasGlb = a.glb && a.glb.includes('.glb');
+      if (!hasGlb) { addPlaceholder(a, pos); return; } // Platzhalter, bis das Tripo-GLB da ist
+      loader.load(a.glb, (g) => {
+        const grp = new THREE.Group();
+        grp.add(g.scene);
+        grp.position.copy(pos);
+        // auf Zielgröße normieren (a.scale = max. Ausdehnung in Szeneneinheiten)
+        const box = new THREE.Box3().setFromObject(grp);
+        const size = box.getSize(new THREE.Vector3()).length();
+        grp.scale.setScalar(a.scale / Math.max(1e-6, size));
+        // Basis auf das Terrain stellen
+        const box2 = new THREE.Box3().setFromObject(grp);
+        grp.position.y += surf - box2.min.y;
+        // Front zeigt vom Erdzentrum weg (außen)
+        grp.lookAt(pos.clone().multiplyScalar(2));
+        grp.userData.asset = a;
+        grp.traverse((o) => { if (o.isMesh) { clickables.push(o); o.userData.assetRoot = a; } });
+        scene.add(grp);
+        needsRender = true;
+      }, undefined, (err) => {
+        console.warn('Asset-Ladefehler', a.glb, err);
+        addPlaceholder(a, pos);
+      });
+    }
+    ASSETS.forEach(placeAsset);
+
+    // Wege auf dem Terrain (pastellfarbene Bänder)
+    PATHS.forEach((p) => {
+      const pts = p.points.map((pt) => {
+        const h = (dornbirn && pt.lat >= dornbirn.lat_min && pt.lat <= dornbirn.lat_max && pt.lng >= dornbirn.lng_min && pt.lng <= dornbirn.lng_max) ? heightAt(pt.lat, pt.lng) : 0;
+        return latLngToVec(pt.lat, pt.lng, R + h + 0.0004);
+      });
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 48, 0.0006, 5),
+        new THREE.MeshLambertMaterial({ color: 0xe8c9a0 })
+      );
+      scene.add(tube);
+    });
+
+    // --- Avatar + Begehbare Modus (WASD) ---
+    const avatar = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.0006, 0.0012, 4, 8),
+      new THREE.MeshLambertMaterial({ color: 0xf3d9f8 })
+    );
+    body.position.y = 0.0014;
+    avatar.add(body);
+    scene.add(avatar);
+    let walkMode = false;
+    let avatarLat = 47.4163, avatarLng = 9.6240; // Start: Dorfkern bei Jenny
+    const keys = {};
+    function avatarSurface(lat, lng) {
+      const inDb = dornbirn && lat >= dornbirn.lat_min && lat <= dornbirn.lat_max && lng >= dornbirn.lng_min && lng <= dornbirn.lng_max;
+      return R + (inDb ? heightAt(lat, lng) : 0.0008);
+    }
+    function moveAvatar(dt) {
+      if (!walkMode) return;
+      const speed = 0.09 * dt; // Grad/Frame — langsam, begehbar
+      if (keys['KeyW'] || keys['ArrowUp']) avatarLat += speed;
+      if (keys['KeyS'] || keys['ArrowDown']) avatarLat -= speed;
+      if (keys['KeyA'] || keys['ArrowLeft']) avatarLng -= speed;
+      if (keys['KeyD'] || keys['ArrowRight']) avatarLng += speed;
+      const surf = avatarSurface(avatarLat, avatarLng);
+      avatar.position.copy(latLngToVec(avatarLat, avatarLng, surf));
+      controls.target.copy(latLngToVec(avatarLat + 0.02, avatarLng + 0.02, avatarSurface(avatarLat + 0.02, avatarLng + 0.02)));
+      needsRender = true;
+    }
+    function setWalk(on) {
+      walkMode = on;
+      if (on) {
+        avatarLat = 47.4163; avatarLng = 9.6240;
+        const surf = avatarSurface(avatarLat, avatarLng);
+        avatar.position.copy(latLngToVec(avatarLat, avatarLng, surf));
+        controls.minDistance = 0.01;
+        controls.maxDistance = 0.5;
+        camera.position.copy(latLngToVec(avatarLat + 0.2, avatarLng + 0.2, surf + 0.02));
+        controls.target.copy(latLngToVec(avatarLat + 0.03, avatarLng + 0.03, surf + 0.001));
+      } else {
+        controls.minDistance = R + 0.02;
+        controls.maxDistance = R + 2.5;
+        cameraFromParams(47.415, 9.69, 1.3);
+      }
+      document.getElementById('pg-mode-walk').classList.toggle('on', on);
+      document.getElementById('pg-mode-orbit').classList.toggle('on', !on);
+      needsRender = true;
+    }
+    document.getElementById('pg-mode-walk').addEventListener('click', () => setWalk(true));
+    document.getElementById('pg-mode-orbit').addEventListener('click', () => setWalk(false));
+    window.addEventListener('keydown', (e) => { keys[e.code] = true; });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // --- Klick auf Gebäude = Jenny-Baumeisterin (Kostenvoranschlag → Spende) ---
+    const ray = new THREE.Raycaster();
+    const card = document.getElementById('pg-card');
+    let downXY = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => { downXY = [e.clientX, e.clientY]; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!downXY) return;
+      const dx = e.clientX - downXY[0], dy = e.clientY - downXY[1];
+      downXY = null;
+      if (dx * dx + dy * dy > 36) return; // war eine Drag-Bewegung
+      const r = renderer.domElement.getBoundingClientRect();
+      ray.setFromCamera(
+        { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 },
+        camera
+      );
+      const hits = ray.intersectObjects(clickables, false);
+      if (!hits.length) { card.hidden = true; return; }
+      let a = hits[0].object.userData.asset || hits[0].object.userData.assetRoot;
+      if (!a) { card.hidden = true; return; }
+      document.getElementById('pg-card-name').textContent = a.name;
+      document.getElementById('pg-card-desc').textContent = a.desc;
+      const donEl = document.getElementById('pg-card-don');
+      const btn = document.getElementById('pg-card-donate');
+      const glb = document.getElementById('pg-card-glb');
+      if (a.donation > 0) {
+        donEl.textContent = `Kostenvoranschlag Jenny: ${a.donation} € Spende — „${a.action}“`;
+        btn.hidden = false;
+        btn.textContent = `${UI.don} (${a.donation} €)`;
+        btn.onclick = () => { window.location.href = `/de/support/?asset=${a.id}&amount=${a.donation}`; };
+      } else {
+        donEl.textContent = 'Jenny ist deine Baumeisterin — sag ihr, was gebaut werden soll.';
+        btn.hidden = false;
+        btn.textContent = UI.chat;
+        btn.onclick = () => { window.location.href = `/de/free-people-chat/?msg=${encodeURIComponent(`Hallo Jenny, ich möchte an ${a.name} (${a.lat}, ${a.lng}) eine Baumaßnahme anfragen: `)}`; };
+      }
+      glb.href = a.glb; glb.hidden = !a.glb.includes('.glb');
+      card.hidden = false;
+    });
+    document.getElementById('pg-card-x').addEventListener('click', () => { card.hidden = true; });
+
+    // --- On-demand Rendering: rAF läuft, gerendert wird bei Bewegung/Avatar/GLB ---
     let needsRender = true;
-    function frame() {
+    let lastT = performance.now();
+    function frame(t) {
+      const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+      moveAvatar(dt);
       if (controls.update()) needsRender = true;
+      if (walkMode) needsRender = true; // Avatar-Bewegung rendert permanent
       if (needsRender) {
         renderer.render(scene, camera);
         needsRender = false;
       }
       requestAnimationFrame(frame);
-    window.__pg = { THREE, scene, camera, renderer, controls, mask, tex, dornbirn }; // Debug-/Steuer-Hook
     }
     requestAnimationFrame(frame);
-    window.__pg = { THREE, scene, camera, renderer, controls, mask, tex, dornbirn }; // Debug-/Steuer-Hook
+    window.__pg = { THREE, scene, camera, renderer, controls, mask, tex, dornbirn, avatar, walkMode: () => walkMode }; // Debug-/Steuer-Hook
 
     // --- URL-Parameter (deterministische Kamera = Chris' Blick) ---
     function readCam() {
@@ -332,5 +519,42 @@ const ui = {
     .pg-hud p { font-size: 0.8rem; margin: 2px 0; line-height: 1.35; }
     .pg-camline { font-family: ui-monospace, monospace; color: #9fd0ff; }
     .pg-hint { opacity: 0.75; }
+    .pg-modes {
+      display: flex; gap: 8px; margin-top: 8px;
+      pointer-events: auto;
+    }
+    .pg-modes button {
+      background: #0d1526cc; color: #dfe8f5;
+      border: 1px solid #3b4d6e; border-radius: 8px;
+      padding: 6px 12px; font-size: 0.8rem; cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .pg-modes button.on {
+      background: #d8b4e8; color: #241332; border-color: #d8b4e8; font-weight: 600;
+    }
+    .pg-card {
+      position: absolute; right: 16px; bottom: 16px;
+      width: min(340px, calc(100% - 32px));
+      background: #0d1526ee; color: #dfe8f5;
+      border: 1px solid #3b4d6e; border-radius: 12px;
+      padding: 14px 16px; backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px #0009;
+    }
+    .pg-card h2 { margin: 0 0 4px; font-size: 1.05rem; color: #f3d9f8; }
+    .pg-card p { margin: 4px 0; font-size: 0.82rem; line-height: 1.4; }
+    .pg-card-don { color: #9fd0ff; font-weight: 600; }
+    .pg-card-x {
+      position: absolute; top: 8px; right: 10px;
+      background: none; border: none; color: #9fb3d4;
+      font-size: 1rem; cursor: pointer;
+    }
+    .pg-card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .pg-card-btn {
+      background: #d8b4e8; color: #241332; border: none; border-radius: 8px;
+      padding: 8px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; text-align: center;
+    }
+    .pg-card-btn:hover { background: #e8c9f2; }
+    .pg-card-glb { background: #3b4d6e; color: #dfe8f5; }
   </style>
 </Base>

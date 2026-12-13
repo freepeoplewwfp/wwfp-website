@@ -27,3 +27,8 @@ video_originals/
 # Large video files - kept on server storage, not in git
 *.mp4
 !public/videos/*.mp4
+
+# lokale Tripo-Artefakte
+tripo-out/
+public/chris-brennerei.glb
+public/glb-render.html

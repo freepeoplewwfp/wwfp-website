@@ -5,6 +5,11 @@
     "glb": "/globe/assets/schloss-alice.glb"
   },
   {
+    "name": "hobbit",
+    "desc": "Hobbit-Anwesen — runde Tuer, warme Fenster, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/hobbit.glb"
+  },
+  {
     "name": "wiese",
     "desc": "Wiese — sanft gewelltes Grasfeld",
     "glb": "/globe/assets/wiese.glb"
@@ -43,5 +48,20 @@
     "name": "figur-hase",
     "desc": "Figur Hase — weiss, Alice-Staffage",
     "glb": "/globe/assets/figur-hase.glb"
+  },
+  {
+    "name": "baum",
+    "desc": "Altbau-Baum — leuchtende Spirit-Blätter, Avatar x Alice, Tripo KI.",
+    "glb": "/globe/assets/baum.glb"
+  },
+  {
+    "name": "brennerei",
+    "desc": "Brennerei — Kupferkolben, Faesser, Kletterranken, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/brennerei.glb"
+  },
+  {
+    "name": "farm",
+    "desc": "Hof — Scheune, Heu, Obstgarten, Brunnen, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/farm.glb"
   }
 ]
