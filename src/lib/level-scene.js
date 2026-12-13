@@ -144,6 +144,10 @@ export function createLevelScene(el, {
         if (item.mode === 'rock' && elev < eMin + span * 0.5) continue;    // Felsen oben
         const p = toLocal(lat, lng, elev);
         const o = proto.clone();
+        // Die Assets tragen ein breites flaches "Ground"-Patch (12×12) mit —
+        // auf realen Hängen schwebt es als Plattform über dem Gelände (Ziggurat-
+        // Artefakt). Das Terrain ist der Boden → Patch ausblenden.
+        o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
         o.position.set(p.x, p.y, p.z);
         o.rotation.y = rand() * Math.PI * 2;
         o.scale.setScalar(0.75 + rand() * 0.5); // Prototyp ist bereits auf Zielhöhe skaliert
