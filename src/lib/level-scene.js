@@ -256,10 +256,10 @@ export function createLevelScene(el, {
     controls.target.set(0, 0, 0);
     camera.position.set(maxDim * 0.95, maxDim * 0.85, maxDim * 1.15);
     camera.near = Math.max(0.1, maxDim / 100);
-    camera.far = maxDim * 20;
+    camera.far = maxDim * 8; // enges Near/Far-Verhältnis → saubere Tiefenauflösung (kein Terrassen-Artefakt)
     camera.updateProjectionMatrix();
     fog.near = maxDim * 2.5;
-    fog.far = maxDim * 7;
+    fog.far = maxDim * 6; // innerhalb camera.far halten
     controls.minDistance = maxDim * 0.2;
     controls.maxDistance = maxDim * 4;
 
