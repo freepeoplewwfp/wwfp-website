@@ -1,0 +1,47 @@
+{
+ "generated": "2026-12-13T15:12:39+0100",
+ "counts": {
+  "elevation": 2097152,
+  "borders": 258,
+  "capitals": 200,
+  "cities": 7342,
+  "airports": 893,
+  "lakes": 1355,
+  "rivers": 1473,
+  "highways": 10074,
+  "landmarks": 101
+ },
+ "bytes": {
+  "elevation.bin": 8388608,
+  "elevation.json": 228,
+  "borders.json": 532959,
+  "capitals.json": 12518,
+  "cities.json": 541312,
+  "airports.json": 75477,
+  "lakes.json": 291137,
+  "rivers.json": 291130,
+  "highways.json": 1177626,
+  "landmarks.json": 9596
+ },
+ "total_bytes": 11320591,
+ "elevation": {
+  "min": -9286.0,
+  "max": 8249.0,
+  "unit": "meters",
+  "w": 2048,
+  "h": 1024,
+  "layout": "row-major, index=j*2048+i, j=0 north (+90) .. j=1023 south (-90), i=0 west (-180) .. i=2047 east (+180), little-endian float32"
+ },
+ "notes": [
+  "elevation: AWS 'elevation-tiles-prod' S3 bucket (SRTM/GEBCO-based world terrain); z5 Web-Mercator tiles (1024 x 512x512) merged, reprojected to equirectangular 2048x1024 with max resampling to preserve real peaks/troughs (pure bilinear gave max ~6152 m). Spot checks: Everest 8121 m, Mariana -8317 m.",
+  "elevation caveat: polar rows beyond +/-85.05 deg were filled from the nearest valid row; Antarctic interior (SRTM coverage ends 56S) reads ~ -500..+1300 m instead of the ~2500 m ice sheet - data-source artifact, kept as-is (real data, not fabricated).",
+  "all Natural Earth layers resolved at 10m (https://naciscdn.org/naturalearth/10m/<category>/); 110m fallback was NOT needed.",
+  "capitals: ne_10m_populated_places ADM0CAP==1 (200 national capitals incl. microstates).",
+  "cities: all 7342 populated places 10m, sorted by population desc; p=-99 (no data) normalized to 0; no thinning needed (541 KB).",
+  "airports: all 893 from ne_10m_airports; i=1 (international) derived from IATA code presence (880 intl / 13 domestic) - no explicit intl flag exists in the NE schema.",
+  "borders: ne_10m_admin_0_countries (258 features, POLYGON/MULTIPOLYGON), shapely.simplify(0.25, preserve_topology), coords rounded to 0.0001 deg.",
+  "lakes: ne_10m_lakes (1355), simplify(0.1), rounded 0.001 deg. rivers: ne_10m_rivers_lake_centerlines centerlines (1473), simplify(0.15), rounded 0.001 deg.",
+  "highways: ne_10m_roads - simplify(0.75), drop lines <0.75 deg, decimate every 2nd point, rounded 0.001 deg -> 10074 features / 1.18 MB (<1.5 MB target).",
+  "landmarks: 101 curated places (50 landmarks, 29 castles, 22 cave systems), coordinates from knowledge; 'Hang Son Thung' rendered as Hang En, 'Windyhill' as Wind Cave (nearest well-attested system)."
+ ]
+}

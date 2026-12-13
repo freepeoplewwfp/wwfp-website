@@ -39,6 +39,7 @@ const landmarks = [
   >
     <div id="globe-view" class="scene-view"></div>
     <div id="city-view" class="scene-view" hidden></div>
+    <div id="level-view" class="scene-view" hidden></div>
 
     <div id="city-panel" class="city-panel" hidden>
       <button class="city-panel-close" type="button" aria-label="Schließen">✕</button>
@@ -54,6 +55,7 @@ const landmarks = [
       <div class="studio-tabs" role="tablist">
         <button type="button" class="studio-tab on" data-scene="globe">🌍 Neue Erde</button>
         <button type="button" class="studio-tab" data-scene="city">🏘️ 3D-Stadt</button>
+        <button type="button" class="studio-tab" data-scene="level">⛰️ Level: Dornbirn</button>
       </div>
 
       <div class="studio-stats">
@@ -82,6 +84,16 @@ const landmarks = [
         </div>
       </div>
 
+      <div class="studio-group" id="level-tools">
+        <h2>Level (Länder)</h2>
+        <label class="studio-label">Land als Level öffnen</label>
+        <div class="studio-row">
+          <select id="lv-select" class="studio-select"><option value="">… lädt …</option></select>
+          <button type="button" class="studio-btn" id="btn-level">→</button>
+        </div>
+        <p class="studio-hint" id="lv-info">Jedes Land ist ein Level: Form, Höhen &amp; Tiefen — hier bearbeitbar.</p>
+      </div>
+
       <div class="studio-group">
         <h2>Darstellung</h2>
         <label class="studio-check"><input type="checkbox" id="chk-wire" /> Drahtgitter (Wireframe)</label>
@@ -107,6 +119,7 @@ const landmarks = [
     <script>
       import { createGlobeScene } from '../../lib/globe-scene.js';
       import { createCityScene } from '../../lib/city-scene.js';
+      import { createLevelScene } from '../../lib/level-scene.js';
 
       const stage = document.querySelector('.studio-stage');
       const lang = (stage && stage.dataset.studioLang) || 'de';
@@ -116,6 +129,8 @@ const landmarks = [
 
       const globeEl = document.getElementById('globe-view');
       const cityEl = document.getElementById('city-view');
+      const levelEl = document.getElementById('level-view');
+      const sceneEls = { globe: globeEl, city: cityEl, level: levelEl };
       let activeScene = null; // { kind, api }
       let activeKind = null;
       let wireOn = false;
@@ -124,7 +139,7 @@ const landmarks = [
 
       function disposeActive() {
         if (!activeScene) return;
-        const el = activeScene.kind === 'globe' ? globeEl : cityEl;
+        const el = sceneEls[activeScene.kind];
         // Canvas entfernen, dann Szene entsorgen.
         const canvas = el.querySelector('canvas');
         if (canvas && canvas.parentNode === el) el.removeChild(canvas);
@@ -147,26 +162,56 @@ const landmarks = [
       function mount(kind) {
         if (activeKind === kind && activeScene) return;
         disposeActive();
-        const el = kind === 'globe' ? globeEl : cityEl;
-        const other = kind === 'globe' ? cityEl : globeEl;
-        el.hidden = false;
-        other.hidden = true;
+        const el = sceneEls[kind];
+        Object.entries(sceneEls).forEach(([k, e]) => { e.hidden = k !== kind; });
         try {
           if (kind === 'globe') {
             const api = createGlobeScene(el, { lang, studio: true });
             activeScene = { kind, api };
             $('btn-dornbirn').disabled = false;
             $('btn-earth').disabled = false;
-          } else {
+          } else if (kind === 'city') {
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
+            activeScene = { kind, api };
+          } else if (kind === 'level') {
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level.glb', name: 'Dornbirn' });
             activeScene = { kind, api };
           }
         } catch (err) {
           console.error('WWFP Studio: Szene nicht gestartet', err);
         }
         activeKind = kind;
+        if (kind === 'globe') refreshLevels();
         wireframeAll(activeScene.api.view.scene, wireOn);
       }
+
+      // --- Level (Länder) ---
+      const lvSelect = $('lv-select');
+      function refreshLevels() {
+        if (activeKind !== 'globe' || !activeScene) return;
+        const levels = activeScene.api.view.getLevels();
+        if (!levels.length) { setTimeout(refreshLevels, 400); return; }
+        lvSelect.innerHTML = '';
+        const opt0 = document.createElement('option');
+        opt0.value = '';
+        opt0.textContent = levels.length + ' Länder …';
+        lvSelect.appendChild(opt0);
+        levels.forEach((l) => {
+          const o = document.createElement('option');
+          o.value = l.id;
+          o.textContent = l.name;
+          lvSelect.appendChild(o);
+        });
+      }
+      $('btn-level').addEventListener('click', () => {
+        if (!activeScene || activeScene.kind !== 'globe' || !lvSelect.value) return;
+        const lv = activeScene.api.view.selectLevel(lvSelect.value);
+        if (lv) {
+          $('lv-info').textContent =
+            lv.name + ' — Höhen: ' + lv.elevMin + ' … ' + lv.elevMax + ' m'
+            + (lv.hasOcean ? ' · mit Küste' : ' · Land') + ' · ausgewählt (gelb)';
+        }
+      });
 
       // --- Tabs ---
       document.querySelectorAll('.studio-tab').forEach((tab) => {
@@ -176,6 +221,7 @@ const landmarks = [
           const kind = tab.dataset.scene;
           mount(kind);
           $('globe-tools').hidden = kind !== 'globe';
+          $('level-tools').hidden = kind !== 'globe';
           $('chk-fog-wrap').hidden = kind !== 'globe';
           $('chk-rot-wrap').hidden = kind !== 'globe';
           $('hint-globe').hidden = kind !== 'globe';

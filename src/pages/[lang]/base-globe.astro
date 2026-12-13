@@ -1,0 +1,147 @@
+---
+// WWFP Base Globe — die Erdkugel als reines Mesh: echte Höhen/Tiefen + monochrome
+// Vektor-Layer (Grenzen, Städte, Hauptstädte, Seen, Flüsse, Flughäfen, Autobahnen,
+// berühmte Bauwerke/Schlösser/Höhlen). Keine Farbe, keine Landschaft.
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map((code) => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const de = lang === 'de';
+const ui = {
+  title: de ? 'Basis-Globus' : 'Base Globe',
+  sub: de
+    ? 'Reines Mesh mit echten Höhen & Tiefen. Alle Grundlayer als monochrome Linien & Punkte — keine Farbe.'
+    : 'A pure mesh with real heights & depths. All base layers as monochrome lines & points — no color.',
+  hint: de
+    ? 'Drehen: ziehen · Zoom: Rad · Der Nebel lichtet sich, wenn du über eine Region fliegst.'
+    : 'Rotate: drag · Zoom: wheel · The fog clears as you fly over a region.',
+  auto: de ? 'Drehen' : 'Spin',
+  wire: de ? 'Gitter' : 'Wire',
+  fog: de ? 'Nebel' : 'Fog',
+  fogDensity: de ? 'Nebel-Decke' : 'Fog density',
+  layers: [
+    ['borders', de ? 'Grenzen' : 'Borders'],
+    ['capitals', de ? 'Hauptstädte' : 'Capitals'],
+    ['cities', de ? 'Städte' : 'Cities'],
+    ['airports', de ? 'Flughäfen' : 'Airports'],
+    ['lakes', de ? 'Seen' : 'Lakes'],
+    ['rivers', de ? 'Flüsse' : 'Rivers'],
+    ['highways', de ? 'Autobahnen' : 'Highways'],
+    ['landmarks', de ? 'Bauwerke · Schlösser · Höhlen' : 'Landmarks · Castles · Caves'],
+  ],
+};
+---
+
+<Base lang={lang} t={t}>
+  <section class="bg-stage" data-lang={lang}>
+    <div id="bg-canvas" class="bg-canvas" aria-label="WWFP Base Globe"></div>
+
+    <div class="bg-hud">
+      <h1>{ui.title}</h1>
+      <p>{ui.sub}</p>
+      <p class="bg-hint">{ui.hint}</p>
+      <div class="bg-toggles">
+        <button type="button" class="bg-tgl on" data-act="auto">{ui.auto}</button>
+        <button type="button" class="bg-tgl on" data-act="fog">{ui.fog}</button>
+        <button type="button" class="bg-tgl" data-act="wire">{ui.wire}</button>
+      </div>
+      <div class="bg-fogrange">
+        <label>{ui.fogDensity}<input type="range" min="0" max="100" value="92" data-fog-density /></label>
+      </div>
+      <div class="bg-layers">
+        {ui.layers.map(([key, label]) => (
+          <label class="bg-layer">
+            <input type="checkbox" checked data-layer={key} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <script>
+      import { createBaseGlobe } from '../../lib/base-globe-scene.js';
+      const el = document.getElementById('bg-canvas');
+      const stage = document.querySelector('.bg-stage');
+      const lang = (stage && stage.dataset.lang) || 'de';
+      let view = null;
+      try {
+        const res = await createBaseGlobe(el, { lang });
+        view = res.view;
+        window.__baseGlobe = view;
+        document.querySelectorAll('[data-layer]').forEach((cb) => {
+          cb.addEventListener('change', () => view.setLayer(cb.dataset.layer, cb.checked));
+        });
+        const autoBtn = document.querySelector('[data-act="auto"]');
+        const wireBtn = document.querySelector('[data-act="wire"]');
+        autoBtn.addEventListener('click', () => {
+          const on = !autoBtn.classList.contains('on');
+          autoBtn.classList.toggle('on', on);
+          view.setAutoRotate(on);
+        });
+        wireBtn.addEventListener('click', () => {
+          const on = !wireBtn.classList.contains('on');
+          wireBtn.classList.toggle('on', on);
+          view.setWire(on);
+        });
+        const fogBtn = document.querySelector('[data-act="fog"]');
+        fogBtn.addEventListener('click', () => {
+          const on = !fogBtn.classList.contains('on');
+          fogBtn.classList.toggle('on', on);
+          view.setFog(on);
+        });
+        const fogRange = document.querySelector('[data-fog-density]');
+        fogRange.addEventListener('input', () => view.setFogDensity(Number(fogRange.value) / 100));
+      } catch (err) {
+        console.error('Base Globe fehlgeschlagen', err);
+      }
+      if (view) {
+        const mo = new MutationObserver(() => {
+          if (!document.body.contains(el)) { view.dispose && view.dispose(); mo.disconnect(); }
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+      }
+    </script>
+  </section>
+
+  <style is:global>
+    body:has(.bg-stage) { overflow: hidden; }
+    body:has(.bg-stage) footer.site-footer { display: none; }
+  </style>
+
+  <style>
+    .bg-stage { position: relative; height: calc(100svh - 68px); min-height: 420px; background: #05070c; overflow: hidden; }
+    .bg-canvas { position: absolute; inset: 0; }
+    .bg-canvas canvas { display: block; touch-action: none; }
+    .bg-hud {
+      position: absolute; top: 16px; left: 16px; width: min(300px, calc(100vw - 32px));
+      padding: 14px 16px; border-radius: 14px; background: rgba(8,12,22,.72);
+      color: #eef4fb; backdrop-filter: blur(8px); border: 1px solid #24304a;
+    }
+    .bg-hud h1 { margin: 0 0 6px; font-size: 1.1rem; letter-spacing: .2px; }
+    .bg-hud p { margin: 0 0 6px; font-size: .82rem; line-height: 1.4; opacity: .9; }
+    .bg-hint { font-size: .74rem; opacity: .65 !important; }
+    .bg-toggles { display: flex; gap: 8px; margin: 10px 0; }
+    .bg-tgl {
+      flex: 1; border: 1px solid #3b4d6e; background: #0d1526cc; color: #cfe0f2;
+      border-radius: 8px; padding: 6px 10px; font-size: .78rem; cursor: pointer;
+    }
+    .bg-tgl.on { background: #8b97a8; color: #0a0f1a; font-weight: 600; border-color: #8b97a8; }
+    .bg-fogrange { margin: 0 0 8px; font-size: .74rem; opacity: .85; }
+    .bg-fogrange label { display: flex; align-items: center; gap: 8px; }
+    .bg-fogrange input[type="range"] { flex: 1; accent-color: #8b97a8; margin: 0; }
+    .bg-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; max-height: 40vh; overflow: auto; }
+    .bg-layer { display: flex; align-items: center; gap: 7px; font-size: .76rem; cursor: pointer; user-select: none; }
+    .bg-layer input { accent-color: #cfe0f2; margin: 0; }
+    #bg-status { z-index: 20; }
+    @media (max-width: 640px) { .bg-hud { padding: 10px 12px; } .bg-hud p { display: none; } .bg-hud h1 { font-size: 1rem; } .bg-layers { grid-template-columns: 1fr; } }
+  </style>
+</Base>

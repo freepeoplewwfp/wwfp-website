@@ -1,0 +1,1 @@
+{"w": 2048, "h": 1024, "min": -9286.0, "max": 8249.0, "unit": "meters", "source": "AWS elevation-tiles-prod (SRTM/GEBCO world terrain) z5 Web-Mercator tiles -> equirectangular 2048x1024, max-resampled to preserve peaks/troughs"}

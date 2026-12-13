@@ -670,42 +670,88 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
     // (Daten werden async geladen, hier nur die Accessoren vorbereitet.)
   }
 
+  // --- Level (Länder) — jedes Land ist ein bearbeitbarer Level ---
+  let polysData = [];
+  let selectedLevelId = null;
+  const levels = []; // [{id, name, elevMin, elevMax, hasOcean, centroid, span}]
+
+  function levelDistance(span) {
+    // Kamera-Distanz nach Landgröße: kleine Staaten näher, Kontinente weiter.
+    if (!span) return 220;
+    const deg = Math.max(span[2] - span[0], span[3] - span[1]);
+    if (deg <= 1.5) return 34;
+    if (deg <= 4) return 70;
+    if (deg <= 10) return 140;
+    if (deg <= 25) return 240;
+    return 340;
+  }
+
+  // Level wählen: hervorheben + hinfliegen. Liefert die Level-Metadaten.
+  function selectLevel(id) {
+    const lv = levels.find((l) => l.id === id);
+    if (!lv) return null;
+    selectedLevelId = id;
+    if (polysData.length) globe.polygonsData(polysData); // Re-Render mit Highlight
+    if (lv.centroid) focusOn(lv.centroid[0], lv.centroid[1], levelDistance(lv.span));
+    return lv;
+  }
+
   async function loadData() {
-    const [countriesTopo, austria, rivers] = await Promise.all([
-      fetchJson(BASE + 'data/countries-50m.json'),
-      fetchJson(BASE + 'data/austria-states.json'),
-      fetchJson(BASE + 'data/rivers-major.json'),
+    // Jeder Layer lädt eigenständig — der Globus läuft auch, wenn eine Datei fehlt.
+    const [countries, austria, rivers] = await Promise.all([
+      fetchJson(BASE + 'data/countries.json').catch((e) => { console.warn('countries:', e.message); return null; }),
+      fetchJson(BASE + 'data/austria-states.json').catch((e) => { console.warn('austria-states:', e.message); return null; }),
+      fetchJson(BASE + 'data/rivers-major.json').catch((e) => { console.warn('rivers-major:', e.message); return null; }),
     ]);
 
-    const countries = feature(countriesTopo, countriesTopo.objects.countries).features;
-    const polys = [
-      ...countries.map((c) => ({ ...c, _l: 'c' })),
-      ...austria.features.map((c) => ({ ...c, _l: 'a' })),
+    const countryFeatures = countries
+      ? (countries.type === 'FeatureCollection'
+        ? countries.features
+        : feature(countries, countries.objects.countries).features)
+      : [];
+
+    polysData = [
+      ...countryFeatures.map((c) => {
+        const id = c.properties.iso_a3 || (c.properties.name ? c.properties.name.replace(/[^a-zA-Z0-9]/g, '') : 'f' + polysData.length);
+        levels.push({
+          id,
+          name: c.properties.name || id,
+          elevMin: c.properties.elevMin ?? null,
+          elevMax: c.properties.elevMax ?? null,
+          hasOcean: !!c.properties.hasOcean,
+          centroid: c.properties.centroid || null,
+          span: c.properties.span || null,
+        });
+        return { ...c, _l: 'c', _levelId: id };
+      }),
+      ...((austria && austria.features) || []).map((c) => ({ ...c, _l: 'a' })),
     ];
 
     globe
-      .polygonsData(polys)
-      .polygonAltitude((d) => (d._l === 'a' ? 0.0032 : 0.0016))
-      .polygonSideColor((d) => (d._l === 'a' ? '#8fd8ff' : '#e6b24a'))
-      .polygonCapColor((d) => (d._l === 'a' ? 'rgba(150,214,255,0.07)' : 'rgba(255,244,214,0.035)'))
+      .polygonsData(polysData)
+      .polygonAltitude((d) => (d._l === 'a' ? 0.0032 : d._levelId === selectedLevelId ? 0.0035 : 0.0016))
+      .polygonSideColor((d) => (d._l === 'a' ? '#8fd8ff' : d._levelId === selectedLevelId ? '#ffd35c' : '#e6b24a'))
+      .polygonCapColor((d) => (d._l === 'a' ? 'rgba(150,214,255,0.07)' : d._levelId === selectedLevelId ? 'rgba(255,211,92,0.30)' : 'rgba(255,244,214,0.035)'))
       .polygonsTransitionDuration(1100);
 
-    // Flüsse: MultiLineString auf einzelne Wege aufklappen → pathsLayer.
-    const riverPaths = [];
-    rivers.features.forEach((f) => {
-      const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
-      lines.forEach((line) => {
-        riverPaths.push({ _line: line.map(([lng, lat]) => ({ lat, lng })) });
+    // Flüsse (optional): MultiLineString auf einzelne Wege aufklappen → pathsLayer.
+    if (rivers) {
+      const riverPaths = [];
+      rivers.features.forEach((f) => {
+        const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+        lines.forEach((line) => {
+          riverPaths.push({ _line: line.map(([lng, lat]) => ({ lat, lng })) });
+        });
       });
-    });
-    globe
-      .pathsData(riverPaths)
-      .pathPoints((d) => d._line)
-      .pathPointLat((p) => p.lat)
-      .pathPointLng((p) => p.lng)
-      .pathPointAlt(0.0045)
-      .pathColor(() => '#4fb0ff')
-      .pathResolution(2);
+      globe
+        .pathsData(riverPaths)
+        .pathPoints((d) => d._line)
+        .pathPointLat((p) => p.lat)
+        .pathPointLng((p) => p.lng)
+        .pathPointAlt(0.0045)
+        .pathColor(() => '#4fb0ff')
+        .pathResolution(2);
+    }
 
     // Dornbirn: pulsierender Ring + Label.
     globe
@@ -921,6 +967,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
       },
       setPixelRatio: (r) => { renderer.setPixelRatio(r); },
       setFogEnabled: (b) => { fogEnabled = !!b; },
+      // --- Level-API (jedes Land = ein Level) ---
+      getLevels: () => levels.map((l) => ({ ...l })),
+      selectLevel: (id) => selectLevel(id),
+      getSelectedLevel: () => selectedLevelId,
       setAutoRotate: (b) => { controls.autoRotate = !!b; },
       updateReveal,
       facingDornbirn: () => camera.position.clone().normalize().dot(dornbirnDir),
