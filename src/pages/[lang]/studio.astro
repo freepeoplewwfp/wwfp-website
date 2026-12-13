@@ -111,8 +111,9 @@ const landmarks = [
       <p class="studio-hint" id="hint-city" hidden>WASD / Pfeile: laufen · Maus: umsehen · Klick: Gebäude</p>
 
       <div class="studio-links">
-        <a href={`/${lang}/globe`}>🌍 Globe (Webseite)</a>
+        <a href={`/${lang}/globe`}>🌍 Free People Globe</a>
         <a href={`/${lang}/city`}>🏘️ 3D-Stadt (Webseite)</a>
+        <a href={`/${lang}/playground`}>🌸 Neue Erde</a>
       </div>
     </aside>
 
@@ -214,19 +215,18 @@ const landmarks = [
       });
 
       // --- Tabs ---
+      function setScene(kind) {
+        document.querySelectorAll('.studio-tab').forEach((b) => b.classList.toggle('on', b.dataset.scene === kind));
+        mount(kind);
+        $('globe-tools').hidden = kind !== 'globe';
+        $('level-tools').hidden = kind !== 'globe';
+        $('chk-fog-wrap').hidden = kind !== 'globe';
+        $('chk-rot-wrap').hidden = kind !== 'globe';
+        $('hint-globe').hidden = kind !== 'globe';
+        $('hint-city').hidden = kind !== 'city';
+      }
       document.querySelectorAll('.studio-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.studio-tab').forEach((b) => b.classList.remove('on'));
-          tab.classList.add('on');
-          const kind = tab.dataset.scene;
-          mount(kind);
-          $('globe-tools').hidden = kind !== 'globe';
-          $('level-tools').hidden = kind !== 'globe';
-          $('chk-fog-wrap').hidden = kind !== 'globe';
-          $('chk-rot-wrap').hidden = kind !== 'globe';
-          $('hint-globe').hidden = kind !== 'globe';
-          $('hint-city').hidden = kind !== 'city';
-        });
+        tab.addEventListener('click', () => setScene(tab.dataset.scene));
       });
 
       // --- Landmarken-Springer ---
@@ -283,8 +283,9 @@ const landmarks = [
         $('st-geo').textContent = fmt(info.memory.geometries) + ' Geoms';
       }, 600);
 
-      // Start: Neue Erde.
-      mount('globe');
+      // Start: Szene aus URL (?scene=level) oder Neue Erde.
+      const startScene = new URLSearchParams(location.search).get('scene');
+      setScene(['globe', 'city', 'level'].includes(startScene) ? startScene : 'globe');
     </script>
   </section>
 
