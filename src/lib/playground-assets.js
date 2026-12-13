@@ -62,6 +62,26 @@ export const WORLD_ASSETS = [
     donation: 0,
     action: 'Baumaßnahme anfragen',
   },
+  {
+    id: 'schlaraffen',
+    name: 'Schlaraffen-Baum',
+    desc: 'Aus dem Land der Fülle — Honig läuft den Stamm hinab, goldene Ähren am Ast. Andere Länder, andere Wälder.',
+    lat: 47.4090, lng: 9.7350,
+    glb: '/globe/assets/schlaraffen.glb',
+    scale: 0.008,
+    donation: 299,
+    action: 'Schlaraffen-Baum pflanzen',
+  },
+  {
+    id: 'phantasia',
+    name: 'Haus aus Phantasien',
+    desc: 'Aus dem Endlos-Land — Kristallspitzen und ein Garten, der nie aufhört. Jedes Land hat seine eigene Fantasie.',
+    lat: 47.4230, lng: 9.6950,
+    glb: '/globe/assets/phantasia.glb',
+    scale: 0.006,
+    donation: 399,
+    action: 'Phantasien-Haus bauen',
+  },
 ];
 
 // Wege: Haus → Farm → Tal (Dorfkern) — begehbar.
