@@ -197,9 +197,44 @@ export function createLevelScene(el, {
         const targetY = (scatter.waterM - (scatter.waterExportM ?? 585)) * (scatter.scale ?? 0.005);
         o.position.y += targetY;
       }
+      // Wasser-Shader: sich fortbewegende Strömung (Farbbänder entlang des Flusslaufs).
+      if (o.name && o.name.includes('Wasser')) {
+        waterUniforms = {
+          uTime: { value: 0 },
+          uDeep: { value: new THREE.Color(0.09, 0.31, 0.52) },
+          uShallow: { value: new THREE.Color(0.38, 0.65, 0.74) },
+        };
+        o.material = new THREE.ShaderMaterial({
+          transparent: true,
+          uniforms: waterUniforms,
+          vertexShader: `
+            varying vec2 vPos;
+            void main() {
+              vPos = position.xz; // Wasser liegt in glTF-Raum (Y-up) in der XZ-Ebene
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }`,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uDeep;
+            uniform vec3 uShallow;
+            varying vec2 vPos;
+            void main() {
+              vec2 p = vPos * 0.9;
+              // Strömungsbänder, die in Flussrichtung "laufen".
+              float band1 = sin(p.x * 2.2 + p.y * 0.8 - uTime * 2.4);
+              float band2 = sin(p.x * 1.1 - p.y * 2.6 + uTime * 1.7);
+              float fine  = sin(p.x * 6.0 - uTime * 4.5) * sin(p.y * 4.0 + uTime * 3.1);
+              float f = smoothstep(-1.0, 1.0, band1 * 0.65 + band2 * 0.35 + fine * 0.18);
+              vec3 col = mix(uDeep, uShallow, f);
+              gl_FragColor = vec4(col, 0.94);
+            }`,
+        });
+      }
     });
   }
 
+  // Wasser: animierte Flussbänder (Rhein) — prozeduraler Shader statt statischer Platte.
+  let waterUniforms = null;
   // GLB laden, zentrieren, Kamera passend setzen.
   let resolved = false;
   new GLTFLoader().load(url, (gltf) => {
@@ -246,7 +281,9 @@ export function createLevelScene(el, {
   });
   ro.observe(el);
 
+  const t0 = performance.now();
   renderer.setAnimationLoop(() => {
+    if (waterUniforms) waterUniforms.uTime.value = (performance.now() - t0) / 1000;
     controls.update();
     renderer.render(scene, camera);
   });

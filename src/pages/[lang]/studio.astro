@@ -185,8 +185,8 @@ const landmarks = [
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
             activeScene = { kind, api };
           } else if (kind === 'level') {
-            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level.glb', name: 'Dornbirn', scatter: {
-              gridUrl: '/levels/level-dornbirn/dornbirn-fine.json',
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level.glb?v=20261213b', name: 'Dornbirn', scatter: {
+              gridUrl: '/levels/level-dornbirn/dornbirn-fine.json?v=20261213b',
               scale: 0.005, waterM: 400, waterExportM: 400, seed: 20261213,
               items: [
                 { asset: '/levels/assets/trees.glb', count: 140, target: 1.6, mode: 'forest' },
