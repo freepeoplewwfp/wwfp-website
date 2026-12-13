@@ -1,0 +1,42 @@
+[
+  {
+    "name": "wiese",
+    "desc": "Wiese — sanft gewelltes Grasfeld",
+    "glb": "/globe/assets/wiese.glb"
+  },
+  {
+    "name": "busch",
+    "desc": "Busch — geclumperte Low-Poly-Hecke",
+    "glb": "/globe/assets/busch.glb"
+  },
+  {
+    "name": "wald",
+    "desc": "Wald — drei Low-Poly-Tannen",
+    "glb": "/globe/assets/wald.glb"
+  },
+  {
+    "name": "pfad",
+    "desc": "Pfad — gewundener Trampelpfad aus Platten",
+    "glb": "/globe/assets/pfad.glb"
+  },
+  {
+    "name": "strasse",
+    "desc": "Strasse — Asphaltband mit Markierung",
+    "glb": "/globe/assets/strasse.glb"
+  },
+  {
+    "name": "schloss",
+    "desc": "Schloss — pastellig, 5 Tuerme, Torbogen",
+    "glb": "/globe/assets/schloss.glb"
+  },
+  {
+    "name": "haus",
+    "desc": "Haus — Satteldach, Tuere und Fenster",
+    "glb": "/globe/assets/haus.glb"
+  },
+  {
+    "name": "figur-hase",
+    "desc": "Figur Hase — weiss, Alice-Staffage",
+    "glb": "/globe/assets/figur-hase.glb"
+  }
+]
