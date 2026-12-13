@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ALICE_LAYER, CASTLE_MIRRORS, CAPITAL_SEEDS } from '../data/landmarks.js';
+import { paintGlb } from './glb-colors.js';
 
 // --- deterministischer PRNG (mulberry32) ------------------------------------
 function mulberry32(seed) {
@@ -85,6 +86,11 @@ const HERO_COUNTS = {
 };
 
 export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDornbirn = { lat: 47.417, lng: 9.626 } }) {
+  // MAßSTAB-FIX (Chris, 2026-12-12): Die Kugel hat Radius 100. Früher waren die
+  // Strukturen so groß wie Kontinente (Schloss 6.5 Einheiten ≈ 400 km). Jetzt sind
+  // sie im Real-Maßstab klein: bei Fokus-Zoom lesen sie als Gebäude/Schlösser auf
+  // einer Landschaft, nicht als Staaten. Ein einziger Faktor macht alles steuerbar.
+  const WORLD = 0.35;
   const group = new THREE.Group();
   scene.add(group);
   const rng = mulberry32(20261212);
@@ -113,7 +119,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     const type = pickProp(rng);
     (byType[type] = byType[type] || []).push({ lat, lng, s: 0.75 + rng() * 0.8, rot: rng() * Math.PI * 2 });
   }
-  const baseAlt = 0.006; // leicht über der Oberfläche
+  const baseAlt = 0.0008; // nah an der Oberfläche (kleine Props dürfen nicht schweben)
   for (const [type, items] of Object.entries(byType)) {
     const spec = PROP_PROXY[type];
     if (!spec || !items.length) continue;
@@ -134,7 +140,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
       pos.copy(latLngToV3(it.lat, it.lng, RADIUS * (1 + baseAlt)));
       q.copy(upToNormal(up));
       q.premultiply(new THREE.Quaternion().setFromAxisAngle(_y, it.rot));
-      scl.set(it.s, it.s, it.s);
+      scl.set(it.s * WORLD, it.s * WORLD, it.s * WORLD);
       m4.compose(pos, q, scl);
       inst.setMatrixAt(idx, m4);
     });
@@ -170,7 +176,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     const key = 'alice_' + glbName;
     if (!glbCache[key]) {
       glbCache[key] = new Promise((resolve) => {
-        gltf.load(BASE + 'city/' + glbName + '.glb', (g) => resolve(g.scene), undefined, () => resolve(null));
+        gltf.load(BASE + 'city/' + glbName + '.glb', (g) => { paintGlb(g.scene, glbName); resolve(g.scene); }, undefined, () => resolve(null));
       });
     }
     glbCache[key].then((root) => {
@@ -184,7 +190,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
         holder.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(_y, heroRng() * Math.PI * 2));
         const box = new THREE.Box3().setFromObject(clone);
         const size = box.getSize(new THREE.Vector3());
-        const sc = (5.5 * sp.s) / Math.max(size.y, 0.001);
+        const sc = (1.8 * WORLD * sp.s) / Math.max(size.y, 0.001);
         clone.scale.setScalar(sc);
         const center = box.getCenter(new THREE.Vector3());
         clone.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
@@ -209,7 +215,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     if (!url) return;
     if (!glbCache[url]) {
       glbCache[url] = new Promise((resolve) => {
-        gltf.load(BASE + 'city/' + url + '.glb', (g) => resolve(g.scene), undefined, () => resolve(null));
+        gltf.load(BASE + 'city/' + url + '.glb', (g) => { paintGlb(g.scene, url); resolve(g.scene); }, undefined, () => resolve(null));
       });
     }
     glbCache[url].then((root) => {
@@ -226,13 +232,24 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     });
   }
   for (const c of CASTLE_MIRRORS) {
-    placeGlb(c.ourGlb, c.lat, c.lng, 6.5, () => {
-      const m = new THREE.Mesh(
-        new THREE.ConeGeometry(1.6, 5, 6),
-        new THREE.MeshStandardMaterial({ color: 0xcfd3d8, roughness: 0.7 }),
-      );
-      m.position.y = 2.5;
-      return m;
+    placeGlb(c.ourGlb, c.lat, c.lng, 2.4 * WORLD, () => {
+      // Mini-Fantasie-Schloss (Chris 2026-12-13: keine Real-Kopie — eigene Form,
+      // farbig statt grauer Zapfen).
+      const g = new THREE.Group();
+      const stone = new THREE.MeshStandardMaterial({ color: 0xefe6d4, roughness: 0.8 });
+      const roofA = new THREE.MeshStandardMaterial({ color: 0x7a9a5a, roughness: 0.8 });
+      const roofB = new THREE.MeshStandardMaterial({ color: 0xc47a8a, roughness: 0.8 });
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.5), stone);
+      keep.position.y = 0.45; g.add(keep);
+      const kroof = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.5, 4), roofA);
+      kroof.position.y = 1.12; kroof.rotation.y = Math.PI / 4; g.add(kroof);
+      for (const [dx, dz, i] of [[-0.36, -0.36, 0], [0.36, -0.36, 1], [-0.36, 0.36, 2], [0.36, 0.36, 3]]) {
+        const t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.15, 6), stone);
+        t.position.set(dx, 0.575, dz); g.add(t);
+        const r1 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 6), i % 2 ? roofB : roofA);
+        r1.position.set(dx, 1.32, dz); g.add(r1);
+      }
+      return g;
     });
   }
 
@@ -276,9 +293,11 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
   for (const v of CAPITAL_SEEDS) {
     const pos = latLngToV3(v.lat, v.lng, RADIUS).normalize();
     const holder = new THREE.Group();
-    holder.position.copy(latLngToV3(v.lat, v.lng, RADIUS * (1 + 0.004)));
+    holder.position.copy(latLngToV3(v.lat, v.lng, RADIUS * (1 + 0.002)));
     holder.quaternion.copy(upToNormal(pos));
-    holder.add(buildVillage(v));
+    const village = buildVillage(v);
+    village.scale.setScalar(WORLD); // Dorf im Real-Maßstab (nicht kontinental)
+    holder.add(village);
     group.add(holder);
     villageMarker.push({ lat: v.lat, lng: v.lng, name: v.ourName });
   }

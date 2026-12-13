@@ -39,13 +39,13 @@ export const ALICE_LAYER = {
 // --- Spiegel-Schlösser: echtes Schloss → unser Schloss --------------------
 // coords = echte Position (lat/lng). ourGlb = unser Modell in public/city.
 export const CASTLE_MIRRORS = [
-  { id: 'neuschwanstein',   real: 'Schloss Neuschwanstein', lat: 47.5577, lng: 10.7498, ourGlb: 'castle_neuschw_1', ourName: 'Schloss Neuschwan (unser Spiegel)' },
-  { id: 'hohensalzburg',    real: 'Festung Hohensalzburg',  lat: 47.7867, lng: 13.0425, ourGlb: 'castle_generic',   ourName: 'Festung Hohensalz (unser Spiegel)' },
-  { id: 'windsor',          real: 'Windsor Castle',         lat: 51.4839, lng: -0.5699, ourGlb: 'castle_neuschw_2',  ourName: 'Windsor (unser Spiegel)' },
-  { id: 'edinburgh',        real: 'Edinburgh Castle',       lat: 55.9486, lng: -3.1999, ourGlb: 'castle_neuschw_3',  ourName: 'Edinburgh (unser Spiegel)' },
-  { id: 'prague',           real: 'Prager Burg',            lat: 50.0900, lng: 14.4010, ourGlb: 'castle_neuschw_4',  ourName: 'Praga (unser Spiegel)' },
-  { id: 'budapest',         real: 'Vajdahunyad Castle',     lat: 47.4967, lng: 19.0560, ourGlb: 'castle_neuschw_5',  ourName: 'Vajdahunyad (unser Spiegel)' },
-  { id: 'malbork',          real: 'Marienburg (Malbork)',   lat: 54.0376, lng: 19.0271, ourGlb: 'castle_generic',   ourName: 'Marienburg (unser Spiegel)' },
+  { id: 'neuschwanstein',   real: 'Schloss Neuschwanstein', lat: 47.5577, lng: 10.7498, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'hohensalzburg',    real: 'Festung Hohensalzburg',  lat: 47.7867, lng: 13.0425, ourGlb: 'castle_generic',   ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'windsor',          real: 'Windsor Castle',         lat: 51.4839, lng: -0.5699, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'edinburgh',        real: 'Edinburgh Castle',       lat: 55.9486, lng: -3.1999, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'prague',           real: 'Prager Burg',            lat: 50.0900, lng: 14.4010, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'budapest',         real: 'Vajdahunyad Castle',     lat: 47.4967, lng: 19.0560, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'malbork',          real: 'Marienburg (Malbork)',   lat: 54.0376, lng: 19.0271, ourGlb: 'castle_generic',   ourName: 'Unser Schloss (Spiegel)' },
   { id: 'bran',             real: 'Bran Castle (Dracula)',  lat: 45.6998, lng: 25.6331, ourGlb: 'castle_generic',   ourName: 'Bran (unser Spiegel)' },
   { id: 'ljubljana',        real: 'Triburg Ljubljana',      lat: 46.0475, lng: 14.5197, ourGlb: 'tower_1',          ourName: 'Triburg (unser Spiegel)' },
   { id: 'bratislava',       real: 'Bratislava Castle',      lat: 48.1438, lng: 17.1057, ourGlb: 'tower_2',          ourName: 'Bratislava (unser Spiegel)' },

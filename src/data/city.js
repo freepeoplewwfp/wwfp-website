@@ -129,58 +129,59 @@ const MANORS = [
   { id: 'manor-2', name: 'Herrenhaus Lindenau', x: -48, z: -58, rot: 0.6, price: 'ab 5.000 €' },
 ];
 
-// --- Schloss & Wachtürme (Studio-GLB, nordwestliche Hochebene) --------------
+// --- Schloss & Wachtürme (Fantasie-GLB, nordwestliche Hochebene) -----------
 // glb = Dateiname in public/city, glbH = Zielhöhe, clearTrees = Baumfreiradius.
+// Chris 2026-12-13: keine Real-Kopien (Neuschwanstein) — unser eigenes Schloss.
 const CASTLES = [
-  { kind: 'castle', id: 'schloss-auefeld', name: 'Schloss Auefeld', glb: 'castle_neuschw_1', glbH: 26, x: -72, z: -78, clearTrees: 22, color: '#cfd3d8',
+  { kind: 'castle', id: 'schloss-auefeld', name: 'Schloss Auefeld', x: -72, z: -78, clearTrees: 22, color: '#cfd3d8',
     description: 'Das Herz der Auefeld-Legende — von der Gemeinschaft Stein für Stein restauriert.' },
-  { kind: 'castle', id: 'wachturm-nord', name: 'Wachturm Nord', glb: 'tower_1', glbH: 11, x: -56, z: -62, clearTrees: 10, color: '#c9b18a' },
-  { kind: 'castle', id: 'wachturm-west', name: 'Wachturm West', glb: 'tower_2', glbH: 11, x: -88, z: -62, clearTrees: 10, color: '#c9b18a' },
+  { kind: 'castle', id: 'wachturm-nord', name: 'Wachturm Nord', x: -56, z: -62, clearTrees: 10, color: '#c9b18a' },
+  { kind: 'castle', id: 'wachturm-west', name: 'Wachturm West', x: -88, z: -62, clearTrees: 10, color: '#c9b18a' },
 ];
 
 // --- Schloss-Grundstücke (Premium-Plots mit Studio-Modell) ------------------
 const CASTLE_PLOTS = [
-  { x: 66, z: -58, tier: 3, glb: 'castle_neuschw_2', glbH: 20, clearTrees: 18 },
-  { x: 76, z: 34, tier: 3, glb: 'castle_generic', glbH: 20, clearTrees: 18 },
-  { x: -72, z: 48, tier: 3, glb: 'castle_neuschw_3', glbH: 20, clearTrees: 18 },
-  { x: 86, z: -20, tier: 2, glb: 'castle_neuschw_4', glbH: 18, clearTrees: 16 },
-  { x: 44, z: -64, tier: 2, glb: 'castle_neuschw_5', glbH: 18, clearTrees: 16 },
+  { x: 66, z: -58, tier: 3, clearTrees: 18 },
+  { x: 76, z: 34, tier: 3, clearTrees: 18 },
+  { x: -72, z: 48, tier: 3, clearTrees: 18 },
+  { x: 86, z: -20, tier: 2, clearTrees: 16 },
+  { x: 44, z: -64, tier: 2, clearTrees: 16 },
 ];
 
 // --- Hobbiten-Hügel (mitgliedereigene Höhlensiedlung, östlicher Rand) -------
 const HOBBIT_SPOTS = [
-  { id: 'house-9', name: 'Familie T.', tier: 2, x: 48, z: 44, glb: 'hobbit_1', glbH: 5, clearTrees: 10 },
-  { id: 'house-10', name: 'Familie R.', tier: 2, x: 58, z: 50, glb: 'hobbit_2', glbH: 5, clearTrees: 10 },
-  { id: 'house-11', name: 'Familie N.', tier: 2, x: 68, z: 44, glb: 'hobbit_3', glbH: 5, clearTrees: 12 },
-  { id: 'house-12', name: 'Familie V.', tier: 2, x: 56, z: 38, glb: 'hobbit_4', glbH: 6, clearTrees: 10 },
-  { id: 'house-13', name: 'Familie C.', tier: 2, x: 78, z: 48, glb: 'cave_1', glbH: 6, clearTrees: 10 },
-  { id: 'house-14', name: 'Familie O.', tier: 2, x: 42, z: 52, glb: 'cave_2', glbH: 6, clearTrees: 8 },
+  { id: 'house-9', name: 'Familie T.', tier: 2, x: 48, z: 44, clearTrees: 10 },
+  { id: 'house-10', name: 'Familie R.', tier: 2, x: 58, z: 50, clearTrees: 10 },
+  { id: 'house-11', name: 'Familie N.', tier: 2, x: 68, z: 44, clearTrees: 12 },
+  { id: 'house-12', name: 'Familie V.', tier: 2, x: 56, z: 38, clearTrees: 10 },
+  { id: 'house-13', name: 'Familie C.', tier: 2, x: 78, z: 48, clearTrees: 10 },
+  { id: 'house-14', name: 'Familie O.', tier: 2, x: 42, z: 52, clearTrees: 8 },
 ];
 
 // --- Öko-Architektur & Alice-Häuser (Studio-GLB, Mitgliederwohnräume) -------
 const ECO_SPOTS = [
-  { id: 'house-15', name: 'Familie P.', tier: 2, x: -30, z: 8, glb: 'organic_house_1', glbH: 5 },
-  { id: 'house-16', name: 'Familie Q.', tier: 2, x: -14, z: 6, glb: 'organic_house_2', glbH: 5 },
-  { id: 'house-17', name: 'Familie F.', tier: 2, x: 6, z: -52, glb: 'curvy_organic', glbH: 6, clearTrees: 8 },
-  { id: 'house-18', name: 'Familie E.', tier: 3, x: -46, z: -40, glb: 'organic_arch', glbH: 6 },
-  { id: 'house-19', name: 'Familie J.', tier: 2, x: -24, z: -44, glb: 'organic_arch_1', glbH: 5 },
-  { id: 'house-20', name: 'Familie Z.', tier: 2, x: -60, z: 22, glb: 'house_earthbag', glbH: 5 },
-  { id: 'house-21', name: 'Familie U.', tier: 2, x: -48, z: 24, glb: 'house_grassroof', glbH: 5 },
-  { id: 'house-22', name: 'Familie Y.', tier: 2, x: -20, z: 52, glb: 'house_shell', glbH: 5 },
-  { id: 'house-23', name: 'Familie X.', tier: 2, x: 24, z: 52, glb: 'house_white', glbH: 5 },
-  { id: 'house-24', name: 'Familie A.', tier: 3, x: 72, z: 20, glb: 'villa_eco', glbH: 8, clearTrees: 12 },
-  { id: 'haus-pilz', name: 'Pilzhaus', tier: 2, x: -52, z: 36, glb: 'house_colorful_1', glbH: 5 },
-  { id: 'haus-tee', name: 'Teehaus', tier: 2, x: 32, z: 50, glb: 'house_colorful_2', glbH: 5 },
-  { id: 'haus-spiegel', name: 'Spiegelhaus', tier: 2, x: -32, z: 52, glb: 'house_colorful_3', glbH: 5, clearTrees: 10 },
+  { id: 'house-15', name: 'Familie P.', tier: 2, x: -30, z: 8 },
+  { id: 'house-16', name: 'Familie Q.', tier: 2, x: -14, z: 6 },
+  { id: 'house-17', name: 'Familie F.', tier: 2, x: 6, z: -52, clearTrees: 8 },
+  { id: 'house-18', name: 'Familie E.', tier: 3, x: -46, z: -40 },
+  { id: 'house-19', name: 'Familie J.', tier: 2, x: -24, z: -44 },
+  { id: 'house-20', name: 'Familie Z.', tier: 2, x: -60, z: 22 },
+  { id: 'house-21', name: 'Familie U.', tier: 2, x: -48, z: 24 },
+  { id: 'house-22', name: 'Familie Y.', tier: 2, x: -20, z: 52 },
+  { id: 'house-23', name: 'Familie X.', tier: 2, x: 24, z: 52 },
+  { id: 'house-24', name: 'Familie A.', tier: 3, x: 72, z: 20, clearTrees: 12 },
+  { id: 'haus-pilz', name: 'Pilzhaus', tier: 2, x: -52, z: 36 },
+  { id: 'haus-tee', name: 'Teehaus', tier: 2, x: 32, z: 50 },
+  { id: 'haus-spiegel', name: 'Spiegelhaus', tier: 2, x: -32, z: 52, clearTrees: 10 },
 ];
 
 // --- Gemeinschaftszelt (Festwiese) & Gewächshaus -----------------------------
 const TENTS = [
-  { kind: 'tent', id: 'festwiese-zelt', name: 'Festwiese', glb: 'tent_white', glbH: 6, x: 48, z: 18, clearTrees: 10, color: '#f2e9d8',
+  { kind: 'tent', id: 'festwiese-zelt', name: 'Festwiese', x: 48, z: 18, clearTrees: 10, color: '#f2e9d8',
     description: 'Hier treffen sich alle bei Festen, Märkten und Gemeinschaftsabenden.' },
 ];
 const GREENHOUSES = [
-  { kind: 'garden', id: 'wwfp-gewachshaus', name: 'WWFP Gewächshaus', glb: 'greenhouse_1', glbH: 6, x: -50, z: 12 },
+  { kind: 'garden', id: 'wwfp-gewachshaus', name: 'WWFP Gewächshaus', x: -50, z: 12 },
 ];
 
 // --- Wohnhäuser für Mitglieder (verteilt, Abstand, Preisstufen) ------------

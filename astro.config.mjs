@@ -7,8 +7,12 @@ export default defineConfig({
   base: undefined,
   vite: {
     server: {
-      // Dev-Server auch über den Cloudflare-Tunnel erreichbar (city.wwfp.global)
-      allowedHosts: ['city.wwfp.global', 'wwfp.global'],
+      // Dev-Server auch über den Cloudflare-Tunnel erreichbar (city.wwfp.global + trycloudflare)
+      allowedHosts: true,
+    },
+    preview: {
+      // Preview (Port 4173) über beliebige trycloudflare-/VNC-Hosts erreichbar
+      allowedHosts: true,
     },
   },
 });

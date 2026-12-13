@@ -15,6 +15,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import ThreeGlobe from 'three-globe';
 import { feature } from 'topojson-client';
 import { buildParallels } from './globe-parallels.js';
+import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
+import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
 
 // Die Freie Gemeinde (WWFP) — Zentrum des Lichtfensters.
 const DORNBIRN = { lat: 47.417, lng: 9.626 };
@@ -47,6 +49,11 @@ const STR = {
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ Neue Erde',
     btnCity: '→ In die freie Stadt',
+    btnWalk: '🚶 Wandern',
+    btnTour: '▶️ Tour',
+    walkHint: 'WASD/Pfeile: laufen · Maus ziehen: umsehen · Shift: schnell · Esc: aussteigen',
+    tourHint: 'Tour läuft — Klick oder Esc stoppt dich, dann gehst du frei weiter.',
+    trailLabel: 'Wanderweg',
     loading: 'Neue Erde wird geladen …',
     dornbirnLabel: 'Free People',
     dornbirnSub: 'WWFP · Die Freie Stadt',
@@ -67,6 +74,11 @@ const STR = {
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ New Earth',
     btnCity: '→ Enter the free town',
+    btnWalk: '🚶 Walk',
+    btnTour: '▶️ Tour',
+    walkHint: 'WASD/arrows: walk · drag mouse: look · Shift: fast · Esc: exit',
+    tourHint: 'Tour running — click or Esc to stop, then keep walking.',
+    trailLabel: 'Trail',
     loading: 'Loading the New Earth …',
     dornbirnLabel: 'Free People',
     dornbirnSub: 'WWFP · The Free Town',
@@ -165,7 +177,7 @@ const FOG_FRAG = /* glsl */ `
 const clamp01 = (x) => THREE.MathUtils.clamp(x, 0, 1);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createGlobeScene(container, { lang = 'de' } = {}) {
+export function createGlobeScene(container, { lang = 'de', studio = false } = {}) {
   const t = (k) => STR[lang] ? STR[lang][k] : STR.de[k];
 
   let W = container.clientWidth || 800;
@@ -176,19 +188,22 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   // Start: mittlere Ferne, so dass Dornbirn + Nebelfenster frontal zu sehen sind.
   camera.position.copy(dornbirnDir).multiplyScalar(300);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: !studio, alpha: false });
+  // Studio-Modus: günstige Pixel-Dichte + ohne AA (Entwickler-Viewport, kein Marketing-Render).
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, studio ? 1.25 : 2));
   renderer.setSize(W, H);
   renderer.setClearColor(0x05070f, 1);
   renderer.domElement.style.display = 'block';
   container.appendChild(renderer.domElement);
 
   // Licht: so ausgerichtet, dass die Dornbirn-Seite hell ist (Berge/Täler als Relief).
-  const sun = new THREE.DirectionalLight(0xfff4e0, 1.25);
+  // Hell, warmes Tageslicht (Alice-Stil: "besser als Realität") — neutral-heller
+  // Ambient, damit die hellen Talwiesen leuchten statt bläulich-grau zu werden.
+  const sun = new THREE.DirectionalLight(0xfff2dc, 2.0);
   sun.position.copy(dornbirnDir); // von Dornbirn her, Richtung Zentrum
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0x42507a, 0.5));
-  const fill = new THREE.DirectionalLight(0x24324d, 0.3);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+  const fill = new THREE.DirectionalLight(0xffe8c8, 0.55);
   fill.position.set(-dornbirnDir.x, -dornbirnDir.y * 0.6, -dornbirnDir.z);
   scene.add(fill);
 
@@ -207,13 +222,76 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     .globeCurvatureResolution(2)
     .polygonCapCurvatureResolution(3);
   const globeMat = globe.globeMaterial();
-  globeMat.bumpScale = 1.5; // Berge & Täler deutlich als Relief
-  globeMat.shininess = 8;
+  globeMat.bumpScale = 3.4; // Berge & Täler deutlich als Relief (Chris: "keine Hügel, nur Farbe")
+  globeMat.shininess = 6;
   scene.add(globe);
+  // Layer-Trennung: three-globe legt ALLE Layer-Gruppen bei der Initialisierung
+  // an (leer) und lädt Texturen asynchron — also per Geometrie erkennen: die
+  // Basis ist das Kind mit SphereGeometry(RADIUS). Im Terrain-Nahbereich blendet
+  // der Render-Loop alle anderen Kinder aus (Polygone, Flüsse, Ringe, Labels).
+  let globeBaseChild = null;
+  const findGlobeBase = () => {
+    for (const c of globe.children) {
+      let hasBase = false;
+      c.traverse((o) => {
+        if (o.isMesh && o.geometry && o.geometry.type === 'SphereGeometry' && o.geometry.parameters && Math.abs(o.geometry.parameters.radius - RADIUS) < 0.5) hasBase = true;
+      });
+      if (hasBase) return c;
+    }
+    return null;
+  };
 
   // --- Paralleluniversum: Alice-Landschaft + Schloss-Spiegel + Dorf-Samen ---
   // Dauerhaft über der ganzen Erde, auch hinter dem Nebel (Chris, 2026-12-12).
   const parallels = buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDornbirn: DORNBIRN });
+
+  // --- Dornbirn-Tal: ECHTES Terrain (Höhenraster) + Grundausstattung (Nacht-Bau 2026-12-12) ---
+  // Berge stehen, Tal fällt, Lech fließt, Brücke + Weg + Häuser — farbig, Alice-Stil.
+  let dbWorld = null;
+  buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE })
+    .then((w) => { dbWorld = w; if (window.__globeView) window.__globeView.dbWorld = w; })
+    .catch((e) => console.warn('Dornbirn-Terrain nicht verfügbar:', e));
+  // Terrain-Höhe (Units) an einer Richtung — 0 außerhalb des Dornbirn-Rasters.
+  const terrainH = (dir) => (dbWorld ? dbWorld.heightAtDir(dir) : 0);
+
+  // --- Wanderwege: leuchtende Pfade über die Oberfläche (Street-View-Grundlage) ---
+  // Großkreis-Interpolation (slerp) zwischen den lat/lng-Punkten → Kurve → schmale Röhre.
+  function latLngVec(lat, lng, r) {
+    const p = latLngToV3(lat, lng, 1).normalize();
+    return p.multiplyScalar(r);
+  }
+  function slerpPath(points, r, samplesPerSeg = 24) {
+    const out = [];
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = latLngToV3(points[i].lat, points[i].lng, 1).normalize();
+      const b = latLngToV3(points[i + 1].lat, points[i + 1].lng, 1).normalize();
+      let omega = Math.acos(THREE.MathUtils.clamp(a.dot(b), -1, 1));
+      if (omega < 1e-6) omega = 1e-6;
+      const s = Math.max(2, Math.round(samplesPerSeg * (omega / (Math.PI / 4))));
+      for (let k = (i > 0 ? 0 : 1); k <= s; k++) {
+        const t = k / s;
+        const v = a.clone().multiplyScalar(Math.sin((1 - t) * omega)).add(b.clone().multiplyScalar(Math.sin(t * omega))).multiplyScalar(1 / Math.sin(omega));
+        out.push(v.normalize().multiplyScalar(r));
+      }
+    }
+    return out;
+  }
+  const trails = [];
+  const trailMat = new THREE.MeshStandardMaterial({ color: 0x8fd8a0, emissive: 0x2f7a4a, emissiveIntensity: 0.9, roughness: 0.6 });
+  const trailMat2 = new THREE.MeshStandardMaterial({ color: 0x6fb8ff, emissive: 0x2a5a8a, emissiveIntensity: 0.7, roughness: 0.6 });
+  const disposablesTrails = [trailMat, trailMat2];
+  FREE_TRAILS.forEach((tr, i) => {
+    const pts = slerpPath(tr.points, RADIUS * 1.004, 24);
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+    const geo = new THREE.TubeGeometry(curve, Math.max(32, pts.length * 2), 0.045, 5, false);
+    const mesh = new THREE.Mesh(geo, i % 2 === 0 ? trailMat : trailMat2);
+    mesh.renderOrder = 3;
+    scene.add(mesh);
+    disposablesTrails.push(geo, mesh);
+    // Dichte Wegpunkte für den Wandermodus (freie Bewegung + automatische Tour).
+    const dense = curve.getPoints(256);
+    trails.push({ id: tr.id, name: tr.name, sub: tr.sub, curve, dense, points: tr.points, mesh });
+  });
 
   // --- Nebel-Hülle ---
   const fogMat = new THREE.ShaderMaterial({
@@ -237,7 +315,10 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   scene.add(fogShell);
 
   // --- Flagge: Mast + weiße Flagge mit Logo (Free People), flattert über der freien Zone ---
+  // Im Dornbirn-Nahbereich wird sie ausgeblendet (9-Einheiten-Mast würde alles verdecken).
   let flagFlutter = null;
+  let flagMast = null;
+  let flagOuter = null;
   function buildFreeFlag() {
     const base = latLngToV3(DORNBIRN.lat, DORNBIRN.lng, RADIUS + 0.4);
     const up = dornbirnDir;
@@ -250,6 +331,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     mast.position.copy(base).addScaledVector(up, mastH / 2);
     mast.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up);
     globe.add(mast);
+    flagMast = mast;
 
     // Flaggen-Tex: weiß, Logo in der Mitte.
     const cvs = document.createElement('canvas');
@@ -274,6 +356,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     outer.add(flutter);
     globe.add(outer);
     flagFlutter = flutter;
+    flagOuter = outer;
   }
   buildFreeFlag();
 
@@ -286,7 +369,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   controls.panSpeed = 0.5;
   controls.minDistance = RADIUS + 1;
   controls.maxDistance = 900;
-  controls.autoRotate = true;
+  controls.autoRotate = !studio;
   controls.autoRotateSpeed = 0.18;
   controls.addEventListener('start', () => {
     controls.autoRotate = false;
@@ -302,7 +385,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   // --- Kamera-Flug (mit Ziel-Punkt: Fokus-Modus kreist um einen Ort) ---
   let fly = null;
   let focusMode = false;
-  function flyTo(pos, ms = 1700, targetPos = null) {
+  function flyTo(pos, ms = 1700, targetPos = null, limits = null) {
     fly = {
       from: camera.position.clone(),
       to: pos.clone(),
@@ -310,7 +393,12 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
       toT: (targetPos || controls.target).clone(),
       start: performance.now(),
       dur: ms,
+      limits,
     };
+    // Während des Flugs keine Radius-Clamps, sonst zerrt OrbitControls die Kamera
+    // (min/maxDistance sind für die Ziel-Ansicht, nicht für den Flugweg).
+    controls.minDistance = 0.1;
+    controls.maxDistance = 900;
     controls.autoRotate = false;
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => { controls.autoRotate = true; }, ms + 2500);
@@ -319,30 +407,33 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
 
   // Auf einen Punkt der Oberfläche zu und um ihn kreisen (Rundgang-Modus).
   // Der Kamera-Ziel wird zum Oberfläche-Punkt → Drehen/Zoomen arbeitet AUF dem Ort.
-  function focusOn(lat, lng, dist = 26, ms = 1600) {
+  function focusOn(lat, lng, dist = 1.15, ms = 1600) {
     const dir = latLngToV3(lat, lng, 1).normalize();
     // Tangente für eine schräge 3/4-Ansicht (sonst Blick exakt senkrecht = unstabil).
     const ref = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
     const tan = new THREE.Vector3().crossVectors(dir, ref).normalize();
-    const camDir = dir.clone().addScaledVector(tan, 0.5).normalize();
-    const target = dir.clone().multiplyScalar(RADIUS);
-    const camPos = camDir.multiplyScalar(RADIUS + dist);
-    controls.minDistance = 6;   // nah heran an Pflanzen/Schlösser
-    controls.maxDistance = 400;
+    // Target knapp über der Oberfläche, Kamera dist*0.8 darüber + dist*0.5 seitlich
+    // (3/4-Blick). Orbit-Distanzen bleiben damit im Min/Max-Rahmen.
+    const target = dir.clone().multiplyScalar(RADIUS + 0.06);
+    const camPos = target.clone().addScaledVector(dir, dist * 0.8).addScaledVector(tan, dist * 0.5);
     focusMode = true;           // Nebel hebt sich sanft
-    flyTo(camPos, ms, target);
+    // Close-Up-Limits erst beim Landen (sonst clamped der OrbitControls den Flugweg).
+    flyTo(camPos, ms, target, {
+      min: Math.min(0.3, dist * 0.25),   // nah an Bauten/Bäume
+      max: Math.max(3, dist * 3),
+    });
   }
   function resetView(ms = 1500) {
-    controls.minDistance = RADIUS + 1;
-    controls.maxDistance = 900;
     focusMode = false;
-    flyTo(earthPos, ms, new THREE.Vector3(0, 0, 0));
+    flyTo(earthPos, ms, new THREE.Vector3(0, 0, 0), { min: RADIUS + 1, max: 900 });
   }
 
   // --- UI-Overlay (HUD) ---
   const overlay = document.createElement('div');
   overlay.className = 'globe-overlay';
   container.appendChild(overlay);
+
+  let walkHintEl = null; // wird nach dem HUD-Build gesetzt (vor der ersten Nutzung deklarieren, sonst TDZ)
 
   const hud = document.createElement('div');
   hud.className = 'globe-hud';
@@ -361,6 +452,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     legend.appendChild(li);
   });
   overlay.appendChild(hud);
+  walkHintEl = hud.querySelector('.globe-hint');
 
   const actions = document.createElement('div');
   actions.className = 'globe-actions';
@@ -374,9 +466,24 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   const btnDornbirn = mkBtn(t('btnDornbirn'), 'globe-btn on');
   const btnReset = mkBtn(t('btnReset'), 'globe-btn');
   const btnCity = mkBtn(t('btnCity'), 'globe-btn globe-btn-city');
+  // Wanderweg-Auswahl + Wandern/Tour (Street-View-Modus).
+  const trailSelect = document.createElement('select');
+  trailSelect.className = 'globe-trail-select';
+  trailSelect.setAttribute('aria-label', t('trailLabel'));
+  trails.forEach((tr) => {
+    const o = document.createElement('option');
+    o.value = tr.id;
+    o.textContent = tr.name + ' — ' + tr.sub;
+    trailSelect.appendChild(o);
+  });
+  const btnWalk = mkBtn(t('btnWalk'), 'globe-btn');
+  const btnTour = mkBtn(t('btnTour'), 'globe-btn');
   actions.appendChild(btnDornbirn);
   actions.appendChild(btnReset);
   actions.appendChild(btnCity);
+  actions.appendChild(trailSelect);
+  actions.appendChild(btnWalk);
+  actions.appendChild(btnTour);
   overlay.appendChild(actions);
 
   const loading = document.createElement('div');
@@ -385,7 +492,7 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   overlay.appendChild(loading);
 
   btnDornbirn.addEventListener('click', () => {
-    focusOn(DORNBIRN.lat, DORNBIRN.lng, 30);
+    focusOn(DORNBIRN.lat, DORNBIRN.lng, 1.15);
     btnDornbirn.classList.add('on');
     btnReset.classList.remove('on');
   });
@@ -398,6 +505,158 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     // In die konkrete 3D-Stadt eintauchen (bestehende Seite).
     window.location.href = '/' + lang + '/city';
   });
+
+  // --- Wandermodus (Street-View): auf der Oberfläche laufen, frei oder als Tour ---
+  const WALK = {
+    active: false, tour: null, trailId: null, pos: null, fwd: null, pitch: 0,
+    speed: 0.055, tourSpeed: 0.05,
+  };
+  const walkKeys = new Set();
+  const walkEye = 0.02;  // Augenhöhe eines Menschen (S=0.012/m → 1.7m ≈ 0.02); + Terrain-Höhe
+  const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _up = new THREE.Vector3();
+
+  function walkDir(lat, lng) {
+    return latLngToV3(lat, lng, 1).normalize();
+  }
+  function enterWalk(fromLat, fromLng) {
+    WALK.active = true;
+    WALK.tour = null;
+    WALK.pos = latLngToV3(fromLat, fromLng, RADIUS + walkEye);
+    // Blickrichtung: tangential, leicht nach vorn (nicht senkrecht).
+    const d = latLngToV3(fromLat, fromLng, 1).normalize();
+    const ref = Math.abs(d.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const tan = new THREE.Vector3().crossVectors(d, ref).normalize();
+    WALK.fwd = tan.clone();
+    WALK.pitch = -0.08;
+    WALK.pos.copy(d).multiplyScalar(RADIUS + terrainH(d) + walkEye);
+    controls.enabled = false;
+    controls.autoRotate = false;
+    if (idleTimer) clearTimeout(idleTimer);
+    camera.fov = 62; camera.updateProjectionMatrix();
+    btnWalk.classList.add('on');
+    setWalkHint(true);
+  }
+  function exitWalk() {
+    if (!WALK.active) return;
+    WALK.active = false;
+    WALK.tour = null;
+    controls.enabled = true;
+    camera.fov = 42; camera.updateProjectionMatrix();
+    // Kamera sanft über die Oberfläche heben, damit Orbit wieder sauber greift.
+    const d = WALK.pos.clone().normalize();
+    controls.target.copy(d).multiplyScalar(RADIUS);
+    flyTo(d.clone().multiplyScalar(RADIUS + 60), 900, controls.target);
+    btnWalk.classList.remove('on');
+    btnTour.classList.remove('on');
+    setWalkHint(false);
+  }
+  function setWalkHint(on) {
+    if (walkHintEl) walkHintEl.textContent = on ? (WALK.tour ? t('tourHint') : t('walkHint')) : t('hint');
+  }
+
+  function startTour() {
+    if (!WALK.active) enterWalk(TRAIL_HOME.lat, TRAIL_HOME.lng);
+    const tr = trails.find((x) => x.id === trailSelect.value) || trails[0];
+    WALK.tour = { tr, i: 0, dist: 0 };
+    WALK.pos.copy(tr.dense[0]);
+    const d = tr.dense[0].clone().normalize();
+    // Startblick: entlang des Weges.
+    const ahead = tr.dense[Math.min(8, tr.dense.length - 1)].clone();
+    WALK.fwd = _v1.copy(ahead).sub(tr.dense[0]).normalize();
+    WALK.fwd.sub(_up.copy(d).multiplyScalar(WALK.fwd.dot(d))).normalize();
+    btnTour.classList.add('on');
+    setWalkHint(true);
+  }
+  function stopTour() {
+    WALK.tour = null;
+    btnTour.classList.remove('on');
+    if (WALK.active) setWalkHint(false);
+  }
+
+  btnWalk.addEventListener('click', () => {
+    if (WALK.active) exitWalk();
+    else enterWalk(TRAIL_HOME.lat, TRAIL_HOME.lng);
+  });
+  btnTour.addEventListener('click', () => {
+    if (WALK.tour) stopTour();
+    else startTour();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!WALK.active) return;
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+      walkKeys.add(k); e.preventDefault();
+    }
+    if (k === 'escape') exitWalk();
+  });
+  window.addEventListener('keyup', (e) => walkKeys.delete(e.key.toLowerCase()));
+  // Maus ziehen = umsehen (nur im Wandermodus).
+  let lookDrag = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (WALK.active) lookDrag = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!WALK.active || !lookDrag) return;
+    const dx = (e.clientX - lookDrag.x) * 0.0022;
+    const dy = (e.clientY - lookDrag.y) * 0.0022;
+    lookDrag = { x: e.clientX, y: e.clientY };
+    lookAround(dx, dy);
+  });
+  window.addEventListener('pointerup', () => { lookDrag = null; });
+
+  function lookAround(dx, dy) {
+    if (WALK.tour) return; // Tour bestimmt den Blick
+    const d = WALK.pos.clone().normalize();
+    // Yaw um die Oberflächen-Normale.
+    _v2.copy(d);
+    WALK.fwd.applyAxisAngle(_v2, dx).normalize();
+    // Pitch um die Rechte (fwd × up).
+    _v2.crossVectors(WALK.fwd, d).normalize();
+    WALK.pitch = THREE.MathUtils.clamp(WALK.pitch + dy, -1.1, 1.1);
+    WALK.fwd.applyAxisAngle(_v2, WALK.pitch).normalize();
+    // Tangent halten (kein Durch-die-Erde-Blicken).
+    WALK.fwd.sub(d.clone().multiplyScalar(WALK.fwd.dot(d))).normalize();
+  }
+
+  function updateWalk(dt) {
+    if (!WALK.active) return;
+    const d = WALK.pos.clone().normalize();
+    const spd = (WALK.keys ? 0 : 0) + WALK.speed;
+    const fast = walkKeys.has('shift') ? 3 : 1;
+    if (WALK.tour) {
+      // Automatische Tour: dicht an der Wegkurve entlang.
+      const tr = WALK.tour.tr;
+      WALK.tour.dist += WALK.tourSpeed * fast * dt;
+      // Distanz → Index auf der dichten Kurve (Punkte gleichmäßig abgeteilt).
+      const per = 1; // 256 Punkte ≈ gleichmäßig
+      WALK.tour.i += (WALK.tourSpeed * fast * dt) / per * 256;
+      if (WALK.tour.i >= tr.dense.length - 1) { stopTour(); return; }
+      const idx = Math.floor(WALK.tour.i);
+      const a = tr.dense[idx], b = tr.dense[idx + 1];
+      WALK.pos.lerpVectors(a, b, WALK.tour.i - idx).normalize().multiplyScalar(RADIUS + terrainH(d) + walkEye);
+      const lookAhead = tr.dense[Math.min(idx + 6, tr.dense.length - 1)];
+      WALK.fwd = _v1.copy(lookAhead).sub(WALK.pos).normalize();
+      WALK.fwd.sub(d.clone().multiplyScalar(WALK.fwd.dot(d))).normalize();
+    } else {
+      // Freies Laufen: WASD relativ zum Blick.
+      _v1.copy(WALK.fwd);
+      _v2.crossVectors(WALK.fwd, d).normalize(); // Rechts
+      const mv = new THREE.Vector3();
+      if (walkKeys.has('w') || walkKeys.has('arrowup')) mv.add(_v1);
+      if (walkKeys.has('s') || walkKeys.has('arrowdown')) mv.sub(_v1);
+      if (walkKeys.has('a') || walkKeys.has('arrowleft')) mv.sub(_v2);
+      if (walkKeys.has('d') || walkKeys.has('arrowright')) mv.add(_v2);
+      if (mv.lengthSq() > 0) {
+        mv.normalize().multiplyScalar(spd * fast * dt);
+        WALK.pos.add(mv);
+      }
+    }
+    WALK.pos.normalize().multiplyScalar(RADIUS + terrainH(WALK.pos) + walkEye);
+    camera.position.copy(WALK.pos);
+    camera.up.copy(d);
+    const look = WALK.pos.clone().add(WALK.fwd);
+    camera.lookAt(look);
+  }
 
   // --- Daten laden & Layer aufbauen ---
   const fetchJson = (url) => fetch(url).then((r) => {
@@ -527,6 +786,10 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
   // --- Render-Loop ---
   let raf = 0;
   let disposed = false;
+  let frames = 0, fpsClock = performance.now(), fpsNow = 0;
+  let lastT = performance.now();
+  let fogEnabled = true;
+  let wireframeOn = false;
   const camNorm = new THREE.Vector3();
   // Nebel: senkt sich, je näher man Dornbirn ist und je frontal man blickt.
   // (Auch manuell aufrufbar für Screenshots — deterministisch aus der Kamera.)
@@ -536,7 +799,8 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     const closeness = clamp01((340 - dist) / (340 - (RADIUS + 52)));
     const facing = clamp01(camNorm.dot(dornbirnDir));
     // Im Fokus-Modus hebt sich der Nebel sanft, damit man die Landschaft sehen kann.
-    const target = focusMode ? 0.22 : 1.0 - 0.28 * closeness * facing;
+    // Nahe am Tal (dist <= R+52) klärt der Himmel auf 0.1 — Alice-Stil, kein Nebelmeer.
+    const target = !fogEnabled ? 0 : (focusMode ? 0.22 : 1.0 - 0.9 * closeness * facing);
     fogMat.uniforms.uFog.value += (target - fogMat.uniforms.uFog.value) * 0.12;
   }
   function animate() {
@@ -548,18 +812,56 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
       const e = easeInOut(k);
       camera.position.lerpVectors(fly.from, fly.to, e);
       controls.target.lerpVectors(fly.fromT, fly.toT, e);
-      if (k >= 1) fly = null;
+      if (k >= 1) {
+        const lim = fly.limits;
+        fly = null;
+        if (lim) { controls.minDistance = lim.min; controls.maxDistance = lim.max; }
+      }
     }
     controls.update();
+
+    // Terrain-Nahbereich: Globe-Overlays (Regionspolygone, Flüsse, Ringe, Labels),
+    // Flagge und das Paralleluniversum ausblenden — die echte Landschaft soll wirken.
+    // Kriterium: Blick-Winkel auf Dornbirn + Distanz (nicht nur Roht-Distanz).
+    const closeUp = camera.position.length() < RADIUS + 2.5;
+    const nearDb = camNorm.dot(dornbirnDir) > 0.978 && camera.position.length() < RADIUS + 40;
+    if (!globeBaseChild) globeBaseChild = findGlobeBase(); // Basis-Sphäre kommt asynchron
+    for (const c of globe.children) {
+      const isFlag = c === flagMast || c === flagOuter;
+      c.visible = (!closeUp || c === globeBaseChild) && !(nearDb && isFlag);
+    }
+    parallels.group.visible = !closeUp && !nearDb;
+    // Freie Pfade: im Dornbirn-Nahbereich ausblenden — die 0.045-Tubes würden
+    // sonst wie Riesenrohre über dem Diorama liegen (Chris-Screenshot).
+    for (const tr of trails) tr.mesh.visible = !nearDb;
 
     updateReveal();
     // Flagge: sanftes Flattern um den Mast.
     if (flagFlutter) flagFlutter.rotation.y = Math.sin(performance.now() * 0.0016) * 0.22;
     fogMat.uniforms.uTime.value = performance.now() * 0.001;
+    // Wandermodus: Bewegung auf der Oberfläche (Street-View).
+    const nowA = performance.now();
+    const dt = Math.min(0.05, (nowA - lastT) / 1000);
+    lastT = nowA;
+    updateWalk(dt);
 
     renderer.render(scene, camera);
+    frames++;
+    const nowMs = performance.now();
+    if (nowMs - fpsClock >= 1000) {
+      fpsNow = Math.round((frames * 1000) / (nowMs - fpsClock));
+      frames = 0; fpsClock = nowMs;
+    }
   }
   animate();
+
+  // --- Auto-Flight: Seite öffnen → kurzer Überblick → kinematischer Flug nach Dornbirn ---
+  // Damit man sofort die 3D-Welt sieht, nicht nur den Globus (Chris, 2026-12-13).
+  if (!studio) {
+    setTimeout(() => {
+      if (!disposed) focusOn(DORNBIRN.lat, DORNBIRN.lng, 1.3, 2800);
+    }, 1600);
+  }
 
   // --- Cleanup ---
   function dispose() {
@@ -585,12 +887,41 @@ export function createGlobeScene(container, { lang = 'de' } = {}) {
     view: {
       camera, controls, renderer, scene,
       parallels,
-      flyToDornbirn: () => focusOn(DORNBIRN.lat, DORNBIRN.lng, 30),
+      flyToDornbirn: () => focusOn(DORNBIRN.lat, DORNBIRN.lng, 1.15),
       reset: () => resetView(),
       focusOn: (lat, lng, dist) => focusOn(lat, lng, dist),
+      // --- Wandermodus-API (Test + "Einziehen"-Feature) ---
+      enterWalk: (lat, lng) => enterWalk(lat, lng),
+      exitWalk: () => exitWalk(),
+      startTour: () => startTour(),
+      stopTour: () => stopTour(),
+      heightAt: (lat, lng) => (dbWorld ? dbWorld.heightAt(lat, lng) : 0),
+      latLngToV3: (lat, lng, r) => latLngToV3(lat, lng, r),
+      radius: RADIUS,
       isFocused: () => focusMode,
       fog: () => fogMat.uniforms.uFog.value,
       setFog: (v) => { fogMat.uniforms.uFog.value = clamp01(v); },
+      // --- Studio-API (Entwickler-Viewport) ---
+      stats: () => ({
+        fps: fpsNow,
+        drawCalls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        objects: scene.children.length,
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+      }),
+      setWireframe: (on) => {
+        wireframeOn = !!on;
+        scene.traverse((o) => {
+          if (!o.isMesh) return;
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+            if ('wireframe' in m) m.wireframe = wireframeOn;
+          });
+        });
+      },
+      setPixelRatio: (r) => { renderer.setPixelRatio(r); },
+      setFogEnabled: (b) => { fogEnabled = !!b; },
+      setAutoRotate: (b) => { controls.autoRotate = !!b; },
       updateReveal,
       facingDornbirn: () => camera.position.clone().normalize().dot(dornbirnDir),
     },

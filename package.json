@@ -13,7 +13,15 @@
     "prebuild": "python3 /home/chris/rechnungswesen/projects_gen.py || echo 'projects.json: lokal nicht verfügbar, nutze Repo-Version'"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "astro": "^7.5.1",
+    "meshoptimizer": "^1.3.0",
     "three": "^0.187.0"
+  },
+  "dependencies": {
+    "three-globe": "^2.45.7",
+    "topojson-client": "^3.1.0"
   }
 }

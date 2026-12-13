@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ROADS, RIVER } from '../data/city.js';
+import { paintGlb } from './glb-colors.js';
 
 const COLORS = {
   sky: 0xf0b98a,
@@ -86,29 +87,20 @@ function loadGlb(name, targetH) {
       root.traverse((o) => {
         if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
       });
+      paintGlb(root, name); // leere ComfyUI-Materials → Alice-Farbe
       return root;
     }).catch(() => null));
   }
   return glbCache.get(key);
 }
 
-// Gebäude-Typ -> [GLB-Datei, Zielhöhe]. Nicht gelistete Typs bleiben prozedural.
-// b.glb (Daten-Override) hat Vorrang — so können Einzelgebäude in city.js ein
-// bestimmtes Studio-Modell bekommen.
+// Gebäude-Typ -> [GLB-Datei, Zielhöhe]. Die realistischen Weiß-Kopien
+// (home, house_*, farm, brewery, cottage, shop) sind gelöscht — Chris:
+// keine Kopien von der Wirklichkeit, sondern neue Formen. Diese Typs
+// bleiben farbig prozedural. Nur Fantasie-Modelle per Daten-Override (b.glb).
 function glbFor(b) {
   if (b.glb) return [b.glb, b.glbH || 5];
-  switch (b.kind) {
-    case 'home': return ['home', 5];
-    case 'house': return [b.tier >= 3 ? 'house_big' : 'house_small', b.tier >= 3 ? 6 : 4.5];
-    case 'farm': return ['farm', 8];
-    case 'manor': return ['house_big', 6.5];
-    case 'brennerei': return ['brewery', 6];
-    case 'annex': return ['cottage', 5];
-    case 'connect':
-    case 'fanartikel':
-    case 'kargdesign': return ['shop', 5];
-    default: return null;
-  }
+  return null;
 }
 
 function swapInGlb(g, name, targetH) {
@@ -213,6 +205,55 @@ function makeManor(b) {
   porch.position.set(0, 0.1, d / 2 + 0.9); g.add(porch);
   g.position.set(b.x, 0, b.z); g.rotation.y = b.rot || 0;
   g.userData.pick = { type: 'manor', name: b.name, price: b.price };
+  return g;
+}
+
+// Schloss (Fantasie, Chris 2026-12-13: keine Real-Kopie — eigene Low-Poly-Form).
+// Wachtürme (id wachturm-*) bekommen einen einzelnen Turm statt des Komplexes.
+function makeCastle(b) {
+  const g = new THREE.Group();
+  const stone = flatMat('#efe6d4');
+  const stoneD = flatMat('#ddd0b8');
+  const roofA = flatMat('#7a9a5a'); // pastelgrün
+  const roofB = flatMat('#c47a8a'); // pastellpink
+  const doorC = flatMat('#8a5a3a');
+
+  function tower(x, z, r, h, roofCol) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, h, 8), stone);
+    t.position.set(x, h / 2, z); t.castShadow = true; t.receiveShadow = true; g.add(t);
+    const r1 = new THREE.Mesh(new THREE.ConeGeometry(r * 1.18, h * 0.42, 8), roofCol);
+    r1.position.set(x, h + h * 0.21, z); r1.castShadow = true; g.add(r1);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.1), flatMat('#35454f'));
+    win.position.set(x, h * 0.62, z + r * 0.8); g.add(win);
+  }
+
+  if (b.id && b.id.startsWith('wachturm')) {
+    tower(0, 0, 1.9, 9, roofB);
+  } else {
+    // Zentralbau
+    const keep = new THREE.Mesh(new THREE.BoxGeometry(9, 10, 9), stone);
+    keep.position.y = 5; keep.castShadow = true; keep.receiveShadow = true; g.add(keep);
+    const kroof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 5, 4), roofA);
+    kroof.position.y = 12.4; kroof.rotation.y = Math.PI / 4; kroof.castShadow = true; g.add(kroof);
+    // vier Ecktürme
+    for (const [dx, dz, i] of [[-6.2, -6.2, 0], [6.2, -6.2, 1], [-6.2, 6.2, 2], [6.2, 6.2, 3]]) {
+      tower(dx, dz, 2.1, 12 + (i % 2) * 1.5, i % 2 ? roofB : roofA);
+    }
+    // Tor
+    const gate = new THREE.Mesh(new THREE.BoxGeometry(3, 4.4, 0.8), doorC);
+    gate.position.set(0, 2.2, 4.6); gate.castShadow = true; g.add(gate);
+    const arch = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.6, 4), stoneD);
+    arch.position.set(0, 5.2, 4.6); arch.rotation.y = Math.PI / 4; g.add(arch);
+    // Fenster
+    for (const y of [5.5, 8]) {
+      for (const x of [-2.5, 0, 2.5]) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.1), flatMat('#35454f'));
+        win.position.set(x, y, 4.55); g.add(win);
+      }
+    }
+  }
+  g.position.set(b.x, 0, b.z); g.rotation.y = b.rot || 0;
+  g.userData.pick = { type: 'castle', name: b.name, slug: b.slug, description: b.description };
   return g;
 }
 
@@ -721,6 +762,7 @@ export function createCityScene(container, { data, lang, ui }) {
     else if (b.kind === 'for-sale') g = makeForSale(b, ui);
     else if (b.kind === 'farm') g = makeFarm(b);
     else if (b.kind === 'manor') g = makeManor(b);
+    else if (b.kind === 'castle') g = makeCastle(b);
     else g = makeBuilding(b);
     // blinkende Lichter an Masten sammeln
     if (b.kind === 'pole') {
@@ -856,7 +898,7 @@ export function createCityScene(container, { data, lang, ui }) {
   }
 
   // Debug: Szene für CDP-Prüfung exponieren (nur Entwicklung nützlich, klein).
-  window.__cityDebug = { scene, glbCache };
+  window.__cityDebug = { scene, glbCache, camera, controls };
 
   function showPanel(pick) {
     panelActions.innerHTML = '';

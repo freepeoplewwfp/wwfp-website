@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free People Terrain — reale Erde Dornbirn</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1410; }
+  #hud {
+    position: fixed; top: 16px; left: 16px; z-index: 2; max-width: 340px;
+    padding: 14px 16px; border-radius: 14px;
+    background: rgba(14, 22, 19, 0.78); color: #f2efe6; backdrop-filter: blur(6px);
+    font: 14px/1.5 Inter, system-ui, sans-serif; pointer-events: none;
+  }
+  #hud h1 { margin: 0 0 6px; font-size: 1.1rem; }
+  #hud p { margin: 0; font-size: 0.82rem; opacity: 0.9; }
+  #status { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #f2efe6; font: 15px Inter, system-ui, sans-serif; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">
+  <h1>Free People Globe — Terrain Dornbirn</h1>
+  <p>Reale Geländedaten (SRTM), 13,2 × 13,2 km, 26 m Auflösung.<br>
+  Höchster Punkt 1.097 m, Talboden ~390 m. Rhein + Free-People-Zone eingezeichnet.<br>
+  Ziehen: drehen · Scrollen: zoomen · Rechte Maustaste: verschieben.</p>
+</div>
+<div id="status">Lade Terrain …</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { META, HEIGHTS_B64 } from '/terrain/dornbirn-heights.js';
+
+const statusEl = document.getElementById('status');
+
+// --- Höhe aus Base64 (Float32, row-major: row 0 = Nord, col 0 = West) ---
+const bin = atob(HEIGHTS_B64);
+const buf = new ArrayBuffer(bin.length);
+const u8 = new Uint8Array(buf);
+for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+const heights = new Float32Array(buf);
+statusEl.textContent = 'Baut Mesh (512×512) …';
+
+// --- Weltkoordinaten: 1 Einheit = 20 m, Dornbirn im Ursprung ---
+const SCALE = 20;                 // Meter pro Welt-Einheit
+const EXAG = 7;                   // Vertikale Übertreibung (damit Berge lesbar sind)
+const H_MIN = META.heightMin;     // ~389 m (Talboden)
+const CELL = (META.cellM / SCALE);  // ~1.29 Einheiten pro Zelle
+const N = META.size;
+
+function terrainY(r, c) {
+  const h = heights[r * N + c];
+  return (h - H_MIN) * EXAG / SCALE;
+}
+
+// --- Terrain-Mesh ---
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(N * N * 3);
+const col = new Float32Array(N * N * 3);
+const idx = [];
+
+// Höhen-Farbe: Wiese -> Wald -> Fels -> Schnee (unsere Fantasie auf echter Form)
+function ramp(h) {
+  const stops = [
+    [389, 0x6f9a4e], // Talwiese (warm, saftig)
+    [430, 0x74a350], // H\xfcgelweiden
+    [500, 0x4f8340], // Laubwald
+    [580, 0x3f6e38], // Nadelwald
+    [680, 0x5d7a4a], // Bergwald / Alm
+    [780, 0x7d8a6a], // Alm / Felsgr\xfcn
+    [880, 0x8a8172], // Fels (warmgrau)
+    [1000, 0xa49a8c], // heller Fels
+    [1097, 0xe4e6e0] // Schnee
+  ];
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (h >= stops[i][0] && h <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+  }
+  const t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
+  const ca = new THREE.Color(a[1]), cb = new THREE.Color(b[1]);
+  return ca.lerp(cb, t);
+}
+
+let vi = 0;
+for (let r = 0; r < N; r++) {
+  for (let c = 0; c < N; c++) {
+    const h = heights[r * N + c];
+    pos[vi * 3] = (c - META.dbCol) * CELL;
+    pos[vi * 3 + 1] = terrainY(r, c);
+    pos[vi * 3 + 2] = (r - META.dbRow) * CELL;
+    const cc = ramp(h);
+    // leichte Rausch-Varianz gegen Banding
+    const s = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+    const n = 0.94 + 0.06 * (s - Math.floor(s));
+    col[vi * 3] = cc.r * n; col[vi * 3 + 1] = cc.g * n; col[vi * 3 + 2] = cc.b * n;
+    vi++;
+  }
+}
+for (let r = 0; r < N - 1; r++) {
+  for (let c = 0; c < N - 1; c++) {
+    const a = r * N + c, b = a + 1, d = a + N, e = d + 1;
+    idx.push(a, d, b, b, d, e);
+  }
+}
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+geo.setIndex(idx);
+geo.computeVertexNormals();
+const terrain = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+terrain.userData.isTerrain = true;
+
+// --- Szene, Licht, Nebel (wie Globus: die freie Zone ist klar) ---
+const scene = new THREE.Scene();
+const SKY = 0xcfe0ea; // weicher Bergnebel (kalt, nicht W\xfcste)
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 220, 820);
+scene.add(terrain);
+
+const hemi = new THREE.HemisphereLight(0xfff0dd, 0x5a6a52, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffd9a0, 1.5);
+sun.position.set(-180, 320, -140);
+scene.add(sun);
+
+// --- Rhein: reeller Verlaufs-Pfad (Sueden->Norden), blau als Band ---
+const RIVER = [
+  [47.3686, 9.575], [47.383, 9.598], [47.40, 9.612], [47.417, 9.618],
+  [47.435, 9.626], [47.455, 9.632], [47.472, 9.640], [47.4875, 9.648],
+];
+const M_PER_DEG_LON = 111320 * Math.cos(47.43 * Math.PI / 180);
+const M_PER_DEG_LAT = 110574;
+function riverPoint(lat, lon) {
+  // in Grid-Zellen, dann Terrain-Höhe
+  const c = ((lon - META.lon[0]) / (META.lon[1] - META.lon[0])) * (N - 1);
+  const r = ((META.lat[1] - lat) / (META.lat[1] - META.lat[0])) * (N - 1);
+  const ci = Math.max(0, Math.min(N - 1, Math.round(c)));
+  const ri = Math.max(0, Math.min(N - 1, Math.round(r)));
+  const x = (ci - META.dbCol) * CELL;
+  const z = (ri - META.dbRow) * CELL;
+  const y = terrainY(ri, ci);
+  return new THREE.Vector3(x, y, z);
+}
+{
+  const pts = RIVER.map(([lat, lon]) => riverPoint(lat, lon));
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const samples = 200;
+  const rp = [], rn = [], ridx = [];
+  for (let i = 0; i <= samples; i++) {
+    const p = curve.getPoint(i / samples);
+    const t = curve.getTangent(i / samples);
+    const side = new THREE.Vector3(-t.z, 0, t.x).normalize().multiplyScalar(0.9);
+    rp.push(p.x + side.x, p.y + 0.35, p.z + side.z, p.x - side.x, p.y + 0.35, p.z - side.z);
+  }
+  for (let i = 0; i < samples; i++) {
+    const a = i * 2, b = a + 1, d = a + 2, e = a + 3;
+    ridx.push(a, d, b, b, d, e);
+  }
+  const rgeo = new THREE.BufferGeometry();
+  rgeo.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+  rgeo.setIndex(ridx);
+  rgeo.computeVertexNormals();
+  const river = new THREE.Mesh(rgeo, new THREE.MeshLambertMaterial({ color: 0x4d8dc4, transparent: true, opacity: 0.95 }));
+  scene.add(river);
+}
+
+// --- Dornbirn: Freie-Zone-Markierung (Grün-Puls + Mast + Schild) ---
+const db = new THREE.Group();
+{
+  const glow = new THREE.Mesh(
+    new THREE.CircleGeometry(14, 48),
+    new THREE.MeshBasicMaterial({ color: 0x6ab04c, transparent: true, opacity: 0.28, side: THREE.DoubleSide }),
+  );
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.y = terrainY(META.dbRow, META.dbCol) + 0.2;
+  db.add(glow);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(13.4, 14, 48),
+    new THREE.MeshBasicMaterial({ color: 0x8fd06a, transparent: true, opacity: 0.8, side: THREE.DoubleSide }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = glow.position.y + 0.02;
+  db.add(ring);
+
+  const y0 = terrainY(META.dbRow, META.dbCol);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 16, 8),
+    new THREE.MeshLambertMaterial({ color: 0xf5f2ea }));
+  mast.position.set(0, y0 + 8, 0);
+  db.add(mast);
+  // Schild "Dornbirn / Free People"
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 160;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#3a2c20'; ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = '#f7f1e3'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 492, 140);
+  ctx.fillStyle = '#f7f1e3'; ctx.textAlign = 'center';
+  ctx.font = '600 56px Inter, system-ui, sans-serif';
+  ctx.fillText('⌖ Dornbirn — Free People', 256, 102);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(18, 5.6, 0.4),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) }));
+  board.position.set(0, y0 + 17.5, 0);
+  db.add(board);
+}
+scene.add(db);
+
+// --- Kamera + Steuerung ---
+const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2500);
+camera.position.set(60, 320, -340);   // aus dem Sueden, hoch ueberm Tal, Blick ins Zentrum
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 20, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 40;
+controls.maxDistance = 560;
+controls.maxPolarAngle = 1.45;
+controls.update();
+
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+let frame = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+  if (frame === 3) statusEl.remove();
+  frame++;
+}
+loop();
+window.__terrainReady = true;
+window.__cam = { camera, controls, scene };
+</script>
+</body>
+</html>
