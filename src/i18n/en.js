@@ -61,6 +61,7 @@ export const en = {
     getInvolved: 'Become a Member',
     login: 'Log in',
     city: '🏘️ Our Village',
+    playground: '🌸 New Earth',
   },
   city: {
     title: 'Our village by the floodplain',

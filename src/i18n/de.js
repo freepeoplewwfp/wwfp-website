@@ -61,6 +61,7 @@ export const de = {
     getInvolved: 'Mitglied werden',
     login: 'Einloggen',
     city: '🏘️ Unser Dorf',
+    playground: '🌸 Neue Erde',
   },
   city: {
     title: 'Unser Dorf an der Aue',
