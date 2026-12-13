@@ -1,0 +1,44 @@
+[
+  {
+    "id": "terrain",
+    "name": "Materialien (Landschaft)",
+    "glb": "terrain.glb",
+    "png": "terrain.png",
+    "use": "Haut-Überlage über dem Globus: Gras/Täler/Stein/Schnee/Holz/Wasser"
+  },
+  {
+    "id": "trees",
+    "name": "Wald / Bäume",
+    "glb": "trees.glb",
+    "png": "trees.png",
+    "use": "Prozedural gestreut, deterministischer Seed; Urwald in Tälern"
+  },
+  {
+    "id": "path",
+    "name": "Weg (schlängelnd)",
+    "glb": "path.glb",
+    "png": "path.png",
+    "use": "Wege + Autobahn-Adern; natürliche Kurven, keine geraden Linien"
+  },
+  {
+    "id": "river",
+    "name": "Fluss",
+    "glb": "river.glb",
+    "png": "river.png",
+    "use": "Echte Fließgewässer im Talbett, sichtbar durch den Nebel"
+  },
+  {
+    "id": "rock",
+    "name": "Felsen / Steine",
+    "glb": "rock.glb",
+    "png": "rock.png",
+    "use": "Gestein, Felsgrate, Brückenfundamente"
+  },
+  {
+    "id": "house",
+    "name": "Haus (freie Stadt)",
+    "glb": "house.glb",
+    "png": "house.png",
+    "use": "Gebäude unserer Städte (Dorf→Markt→Stadt), natürlich, nicht Kasten"
+  }
+]

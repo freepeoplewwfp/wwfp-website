@@ -40,6 +40,9 @@ const landmarks = [
     <div id="globe-view" class="scene-view"></div>
     <div id="city-view" class="scene-view" hidden></div>
     <div id="level-view" class="scene-view" hidden></div>
+    <div id="assets-view" class="scene-view" hidden></div>
+
+    <button id="btn-level-hint" type="button" class="level-hint" hidden>⛰️ Level: Dornbirn öffnen</button>
 
     <div id="city-panel" class="city-panel" hidden>
       <button class="city-panel-close" type="button" aria-label="Schließen">✕</button>
@@ -56,6 +59,7 @@ const landmarks = [
         <button type="button" class="studio-tab on" data-scene="globe">🌍 Neue Erde</button>
         <button type="button" class="studio-tab" data-scene="city">🏘️ 3D-Stadt</button>
         <button type="button" class="studio-tab" data-scene="level">⛰️ Level: Dornbirn</button>
+        <button type="button" class="studio-tab" data-scene="assets">📦 Assets</button>
       </div>
 
       <div class="studio-stats">
@@ -92,6 +96,12 @@ const landmarks = [
           <button type="button" class="studio-btn" id="btn-level">→</button>
         </div>
         <p class="studio-hint" id="lv-info">Jedes Land ist ein Level: Form, Höhen &amp; Tiefen — hier bearbeitbar.</p>
+      </div>
+
+      <div class="studio-group" id="assets-tools" hidden>
+        <h2>Assets (vor der Freigabe)</h2>
+        <p class="studio-hint" id="assets-note">Natur-Formen, keine geraden Linien. Klicke ein Asset an, um es zu prüfen.</p>
+        <div id="assets-list" class="assets-list"></div>
       </div>
 
       <div class="studio-group">
@@ -167,7 +177,7 @@ const landmarks = [
         Object.entries(sceneEls).forEach(([k, e]) => { e.hidden = k !== kind; });
         try {
           if (kind === 'globe') {
-            const api = createGlobeScene(el, { lang, studio: true });
+            const api = createGlobeScene(el, { lang, studio: true, onNearDornbirn: (near) => { $('btn-level-hint').hidden = !near; } });
             activeScene = { kind, api };
             $('btn-dornbirn').disabled = false;
             $('btn-earth').disabled = false;
@@ -175,12 +185,23 @@ const landmarks = [
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
             activeScene = { kind, api };
           } else if (kind === 'level') {
-            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level.glb', name: 'Dornbirn' });
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level.glb', name: 'Dornbirn', scatter: {
+              gridUrl: '/levels/level-dornbirn/dornbirn-fine.json',
+              scale: 0.005, waterM: 400, waterExportM: 400, seed: 20261213,
+              items: [
+                { asset: '/levels/assets/trees.glb', count: 140, target: 1.6, mode: 'forest' },
+                { asset: '/levels/assets/rock.glb', count: 40, target: 1.0, mode: 'rock' },
+                { asset: '/levels/assets/house.glb', count: 6, target: 1.8, mode: 'town', waterMargin: 1, center: { lat: 47.417, lng: 9.626 }, radius: 0.014 },
+                { asset: '/levels/assets/house.glb', count: 4, target: 1.8, mode: 'town', waterMargin: 1, center: { lat: 47.412, lng: 9.76 }, radius: 0.008 },
+              ],
+            } });
             activeScene = { kind, api };
           }
         } catch (err) {
           console.error('WWFP Studio: Szene nicht gestartet', err);
         }
+        // Dev-Hook für Headless-Prüfungen (Kamera setzen, State lesen).
+        if (activeScene) window.__studioScene = activeScene.api.view;
         activeKind = kind;
         if (kind === 'globe') refreshLevels();
         wireframeAll(activeScene.api.view.scene, wireOn);
@@ -222,6 +243,7 @@ const landmarks = [
         $('level-tools').hidden = kind !== 'globe';
         $('chk-fog-wrap').hidden = kind !== 'globe';
         $('chk-rot-wrap').hidden = kind !== 'globe';
+        $('btn-level-hint').hidden = kind !== 'globe';
         $('hint-globe').hidden = kind !== 'globe';
         $('hint-city').hidden = kind !== 'city';
       }
@@ -242,6 +264,7 @@ const landmarks = [
         const l = JSON.parse(lmSelect.value);
         activeScene.api.view.focusOn(l.lat, l.lng, 26);
       });
+      $('btn-level-hint').addEventListener('click', () => { $('btn-level-hint').hidden = true; setScene('level'); });
       $('btn-dornbirn').addEventListener('click', () => {
         if (activeScene && activeScene.kind === 'globe') activeScene.api.view.flyToDornbirn();
       });
@@ -312,6 +335,20 @@ const landmarks = [
       touch-action: none;
       display: block;
     }
+    .level-hint {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 6;
+      background: rgba(16, 24, 38, 0.88);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .level-hint:hover { background: rgba(40, 60, 88, 0.95); }
 
     .studio-panel {
       position: absolute;

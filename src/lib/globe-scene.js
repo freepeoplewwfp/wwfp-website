@@ -177,7 +177,7 @@ const FOG_FRAG = /* glsl */ `
 const clamp01 = (x) => THREE.MathUtils.clamp(x, 0, 1);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createGlobeScene(container, { lang = 'de', studio = false } = {}) {
+export function createGlobeScene(container, { lang = 'de', studio = false, onNearDornbirn = null } = {}) {
   const t = (k) => STR[lang] ? STR[lang][k] : STR.de[k];
 
   let W = container.clientWidth || 800;
@@ -686,6 +686,24 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
     return 340;
   }
 
+  // Haupt-Landmasse-Mittelpunkt: größtes Polygon-Ring eines Landes (ignoriert
+  // Übersee-Territorien/Inseln). Sonst landet „Frankreich“ im Atlantik und „Kanada“
+  // in der arktischen Pampa — dort, wo das Feature-Geometrie-Mittel liegt.
+  function mainlandCenter(geom) {
+    if (!geom) return null;
+    const rings = [];
+    if (geom.type === 'Polygon') rings.push(geom.coordinates[0]);
+    else if (geom.type === 'MultiPolygon') geom.coordinates.forEach((p) => p[0] && rings.push(p[0]));
+    let best = null, bestArea = -1;
+    for (const ring of rings) {
+      let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
+      for (const [x, y] of ring) { if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+      const area = (maxx - minx) * (maxy - miny);
+      if (area > bestArea) { bestArea = area; best = [(minx + maxx) / 2, (miny + maxy) / 2]; }
+    }
+    return best; // [lng, lat]
+  }
+
   // Level wählen: hervorheben + hinfliegen. Liefert die Level-Metadaten.
   function selectLevel(id) {
     const lv = levels.find((l) => l.id === id);
@@ -719,7 +737,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
           elevMin: c.properties.elevMin ?? null,
           elevMax: c.properties.elevMax ?? null,
           hasOcean: !!c.properties.hasOcean,
-          centroid: c.properties.centroid || null,
+          centroid: mainlandCenter(c.geometry) || c.properties.centroid || null,
           span: c.properties.span || null,
         });
         return { ...c, _l: 'c', _levelId: id };
@@ -832,6 +850,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
   // --- Render-Loop ---
   let raf = 0;
   let disposed = false;
+  let nearDbPrev = undefined;
   let frames = 0, fpsClock = performance.now(), fpsNow = 0;
   let lastT = performance.now();
   let fogEnabled = true;
@@ -844,9 +863,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
     const dist = camera.position.length();
     const closeness = clamp01((340 - dist) / (340 - (RADIUS + 52)));
     const facing = clamp01(camNorm.dot(dornbirnDir));
-    // Im Fokus-Modus hebt sich der Nebel sanft, damit man die Landschaft sehen kann.
+    // Im Fokus-Modus hebt sich der Nebel SANFT auf, damit man den Ziel-Ort klar sieht
+    // (auf ein Schloss / ein Land zufliegen = dort ANKOMMEN, nicht im Dunst landen).
     // Nahe am Tal (dist <= R+52) klärt der Himmel auf 0.1 — Alice-Stil, kein Nebelmeer.
-    const target = !fogEnabled ? 0 : (focusMode ? 0.22 : 1.0 - 0.9 * closeness * facing);
+    const target = !fogEnabled ? 0 : (focusMode ? 0.04 : 1.0 - 0.9 * closeness * facing);
     fogMat.uniforms.uFog.value += (target - fogMat.uniforms.uFog.value) * 0.12;
   }
   function animate() {
@@ -871,6 +891,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false } = {}
     // Kriterium: Blick-Winkel auf Dornbirn + Distanz (nicht nur Roht-Distanz).
     const closeUp = camera.position.length() < RADIUS + 2.5;
     const nearDb = camNorm.dot(dornbirnDir) > 0.978 && camera.position.length() < RADIUS + 40;
+    if (onNearDornbirn && nearDb !== nearDbPrev) { nearDbPrev = nearDb; onNearDornbirn(nearDb); }
     if (!globeBaseChild) globeBaseChild = findGlobeBase(); // Basis-Sphäre kommt asynchron
     for (const c of globe.children) {
       const isFlag = c === flagMast || c === flagOuter;
