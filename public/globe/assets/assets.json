@@ -63,5 +63,15 @@
     "name": "farm",
     "desc": "Hof — Scheune, Heu, Obstgarten, Brunnen, Alice x Herr-der-Ringe, Tripo KI.",
     "glb": "/globe/assets/farm.glb"
+  },
+  {
+    "name": "bruecke",
+    "desc": "Steinbrücke — Moos, Lichter, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/bruecke.glb"
+  },
+  {
+    "name": "brunnen",
+    "desc": "Brunnen — Steinbecken, Ranken, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/brunnen.glb"
   }
 ]
