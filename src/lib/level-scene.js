@@ -125,6 +125,23 @@ export function createLevelScene(el, {
 
     for (const item of scatter.items) {
       const proto = await makePrototype(loader, item.asset, item.target ?? 1.5);
+      // --- Exakte, feste Plätze (z.B. Häfen): lat/lng + feste Rotation + optional Scale ---
+      if (item.fixed) {
+        for (const f of item.fixed) {
+          if (f.lat < G.lat0 || f.lat > G.lat1 || f.lng < G.lng0 || f.lng > G.lng1) continue;
+          const elev = elevAt(f.lat, f.lng);
+          const p = toLocal(f.lat, f.lng, elev);
+          const o = proto.clone();
+          o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
+          o.position.set(p.x, p.y, p.z);
+          o.rotation.y = (f.rotY ?? 0) * Math.PI / 180;
+          const s = f.scale ?? 1;
+          o.scale.setScalar(s);
+          root.add(o);
+          placed++;
+        }
+        continue;
+      }
       let tries = item.count * 40;
       let k = 0;
       while (k < item.count && tries-- > 0) {

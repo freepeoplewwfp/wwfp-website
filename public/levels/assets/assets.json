@@ -40,5 +40,12 @@
     "glb": "house.glb",
     "png": "house.png",
     "use": "Gebäude unserer Städte (Dorf→Markt→Stadt), natürlich, nicht Kasten"
+  },
+  {
+    "id": "hafen",
+    "name": "Hafen (Steg + Boot)",
+    "glb": "hafen.glb",
+    "png": "hafen.png",
+    "use": "Große Häfen an Rhein / Bregenzersee (Bregenz, Hard, Kloster, Rheintal) — Steg, Boot, Fässer, Leuchtturm"
   }
 ]
