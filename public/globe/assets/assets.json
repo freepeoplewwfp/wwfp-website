@@ -73,5 +73,30 @@
     "name": "brunnen",
     "desc": "Brunnen — Steinbecken, Ranken, Alice x Herr-der-Ringe, Tripo KI.",
     "glb": "/globe/assets/brunnen.glb"
+  },
+  {
+    "name": "hase",
+    "desc": "Hase — aufrecht, Taschenuhr, Alice-Charakter, Tripo KI.",
+    "glb": "/globe/assets/hase.glb"
+  },
+  {
+    "name": "jenny",
+    "desc": "Jenny — Baumeisterin, Freund-Charakter, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/jenny.glb"
+  },
+  {
+    "name": "lade",
+    "desc": "Laden — Streifenvordach, Schaufenster, Alice x Herr-der-Ringe, Tripo KI.",
+    "glb": "/globe/assets/lade.glb"
+  },
+  {
+    "name": "phantasia",
+    "desc": "phantasia — Tripo KI-Asset.",
+    "glb": "/globe/assets/phantasia.glb"
+  },
+  {
+    "name": "schlaraffen",
+    "desc": "schlaraffen — Tripo KI-Asset.",
+    "glb": "/globe/assets/schlaraffen.glb"
   }
 ]
