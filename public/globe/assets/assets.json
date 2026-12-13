@@ -1,5 +1,10 @@
 [
   {
+    "name": "schloss-alice",
+    "desc": "Schloss — Alice-Pastell, Tripo KI-generiert (Neuschwanstein-Stil, ueberwuchert). Drehbar, Tripo-kompatibel.",
+    "glb": "/globe/assets/schloss-alice.glb"
+  },
+  {
     "name": "wiese",
     "desc": "Wiese — sanft gewelltes Grasfeld",
     "glb": "/globe/assets/wiese.glb"
