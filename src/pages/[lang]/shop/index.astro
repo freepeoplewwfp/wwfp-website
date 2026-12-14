@@ -500,8 +500,13 @@ const exampleShop = getShopBySlug('woascht-wohl');
   .hero-cta--ghost:hover { background: rgba(168, 212, 30, 0.12); }
 
   /* 6 Schritte auf dem Banner — breit verteilt, Titel bleibt in einer Zeile */
-  .shop-hero .page-hero-inner--center {
+  .shop-hero :global(.page-hero-inner--center) {
     max-width: 1180px;
+  }
+
+  /* Titel zwingend 1 Zeiler — sonst quetscht alles darunter */
+  .shop-hero h1 {
+    white-space: nowrap;
   }
 
   .hero-how {
@@ -547,6 +552,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
   }
 
   @media (max-width: 1100px) {
+    .shop-hero h1 { white-space: normal; }
     .hero-how { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
   }
 
