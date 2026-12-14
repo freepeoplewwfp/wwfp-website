@@ -85,7 +85,7 @@ const HERO_COUNTS = {
   checker_path: 4, glass_dome: 3, giant_clock: 3, teapot_land: 3,
 };
 
-export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDornbirn = { lat: 47.417, lng: 9.626 } }) {
+export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDornbirn = { lat: 47.4137283, lng: 9.7437480 } }) {
   // MAßSTAB-FIX (Chris, 2026-12-12): Die Kugel hat Radius 100. Früher waren die
   // Strukturen so groß wie Kontinente (Schloss 6.5 Einheiten ≈ 400 km). Jetzt sind
   // sie im Real-Maßstab klein: bei Fokus-Zoom lesen sie als Gebäude/Schlösser auf

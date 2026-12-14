@@ -19,7 +19,8 @@ import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
 import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
 
 // Die Freie Gemeinde (WWFP) — Zentrum des Lichtfensters.
-const DORNBIRN = { lat: 47.417, lng: 9.626 };
+// Echte Koordinaten: Marktplatz Dornbirn (Nominatim/OSM, Chris 2026-12-14).
+const DORNBIRN = { lat: 47.4137283, lng: 9.7437480 };
 const RADIUS = 100; // three-globe GLOBE_RADIUS (fest)
 // Freischalt-Logik: nur die Pilotzone ist klar, der Rest liegt im Nebel.
 // 10 km um Dornbirn (Chris, 2026-12-12) — die Leute spenden sich weiter durch.
@@ -44,7 +45,7 @@ const dornbirnDir = latLngToV3(DORNBIRN.lat, DORNBIRN.lng, 1).normalize();
 const STR = {
   de: {
     title: 'Free People Globe',
-    sub: 'Die Neue Erde — ein Paralleluniversum. Alice-Landschaft überall, unser Schloss an jedem echten Schloss, unsere Stadt an jeder echten Hauptstadt. Alles liegt im Nebel — nur eine Gemeinde ist frei.',
+    sub: 'Die Neue Erde — ein Paralleluniversum. Alice-Landschaft überall, unser Schloss an jedem echten Schloss, unsere Stadt an jeder echten Hauptstadt. Wahrzeichen, Hauptstädte, Seen, Routen — die ganze Welt ist eingezeichnet. Alles liegt im Nebel — nur eine Gemeinde ist frei.',
     hint: 'Klick: dorthin fliegen & umkreisen · Ziehen: drehen · Scrollen: zoomen',
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ Neue Erde',
@@ -61,6 +62,12 @@ const STR = {
       ['dot-terrain', 'Echtes Relief (Berge & Täler)'],
       ['dot-border', 'Grenzen (Staat · Land)'],
       ['dot-river', 'Flüsse'],
+      ['dot-landmark', 'Welt-Wahrzeichen'],
+      ['dot-capital', 'Hauptstädte'],
+      ['dot-city', 'Großstädte'],
+      ['dot-lake', 'Seen'],
+      ['dot-road', 'Autobahnen'],
+      ['dot-airport', 'Flughäfen'],
       ['dot-alice', 'Alice-Landschaft (überall, auch im Nebel)'],
       ['dot-castle', 'Unser Spiegel-Schloss'],
       ['dot-village', 'Unsere freie Stadt (startet als Dorf)'],
@@ -69,7 +76,7 @@ const STR = {
   },
   en: {
     title: 'Free People Globe',
-    sub: 'The New Earth — a parallel universe. Alice landscape everywhere, our castle at every real castle, our town at every real capital. Everything lies in the fog — only one town is free.',
+    sub: 'The New Earth — a parallel universe. Alice landscape everywhere, our castle at every real castle, our town at every real capital. Landmarks, capitals, lakes, routes — the whole world is mapped. Everything lies in the fog — only one town is free.',
     hint: 'Click: fly there & orbit · Drag: rotate · Scroll: zoom',
     btnDornbirn: '⌖ Free People',
     btnReset: '⟳ New Earth',
@@ -86,6 +93,12 @@ const STR = {
       ['dot-terrain', 'Real relief (mountains & valleys)'],
       ['dot-border', 'Borders (state · region)'],
       ['dot-river', 'Rivers'],
+      ['dot-landmark', 'World landmarks'],
+      ['dot-capital', 'Capitals'],
+      ['dot-city', 'Major cities'],
+      ['dot-lake', 'Lakes'],
+      ['dot-road', 'Highways'],
+      ['dot-airport', 'Airports'],
       ['dot-alice', 'Alice landscape (everywhere, even in fog)'],
       ['dot-castle', 'Our mirror castle'],
       ['dot-village', 'Our free town (starts as a village)'],
@@ -659,6 +672,8 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   }
 
   // --- Daten laden & Layer aufbauen ---
+  // Städte/Flughäfen-Massenpunktewolke (wird in loadData gefüllt).
+  let bulkGroup = null;
   const fetchJson = (url) => fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url} -> ${r.status}`);
     return r.json();
@@ -716,10 +731,16 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
 
   async function loadData() {
     // Jeder Layer lädt eigenständig — der Globus läuft auch, wenn eine Datei fehlt.
-    const [countries, austria, rivers] = await Promise.all([
+    const [countries, austria, rivers, landmarks, capitals, cities, lakes, airports, highways] = await Promise.all([
       fetchJson(BASE + 'data/countries.json').catch((e) => { console.warn('countries:', e.message); return null; }),
       fetchJson(BASE + 'data/austria-states.json').catch((e) => { console.warn('austria-states:', e.message); return null; }),
       fetchJson(BASE + 'data/rivers-major.json').catch((e) => { console.warn('rivers-major:', e.message); return null; }),
+      fetchJson(BASE + 'data/landmarks.json').catch((e) => { console.warn('landmarks:', e.message); return null; }),
+      fetchJson(BASE + 'data/capitals.json').catch((e) => { console.warn('capitals:', e.message); return null; }),
+      fetchJson(BASE + 'data/cities.json').catch((e) => { console.warn('cities:', e.message); return null; }),
+      fetchJson(BASE + 'data/lakes.json').catch((e) => { console.warn('lakes:', e.message); return null; }),
+      fetchJson(BASE + 'data/airports.json').catch((e) => { console.warn('airports:', e.message); return null; }),
+      fetchJson(BASE + 'data/highways.json').catch((e) => { console.warn('highways:', e.message); return null; }),
     ]);
 
     const countryFeatures = countries
@@ -727,6 +748,23 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
         ? countries.features
         : feature(countries, countries.objects.countries).features)
       : [];
+
+    // Seen: nur signifikante (> 0,5 °² Bounding-Box) — Kaspisches Meer, Great
+    // Lakes, Victoria & Co. Kleinseen wären auf Globus-Distanz nur Rauschen.
+    const lakeSource = (lakes && lakes.features) || [];
+    const lakeFeatures = lakeSource.filter((f) => {
+      const g = f.geometry;
+      if (!g) return false;
+      const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      for (const poly of polys) {
+        const ring = poly[0];
+        if (!ring || ring.length < 4) continue;
+        let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+        for (const [x, y] of ring) { if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+        if ((maxx - minx) * (maxy - miny) >= 0.5) return true;
+      }
+      return false;
+    }).map((c) => ({ ...c, _l: 'lake' }));
 
     polysData = [
       ...countryFeatures.map((c) => {
@@ -743,35 +781,89 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
         return { ...c, _l: 'c', _levelId: id };
       }),
       ...((austria && austria.features) || []).map((c) => ({ ...c, _l: 'a' })),
+      ...lakeFeatures,
     ];
 
     globe
       .polygonsData(polysData)
-      .polygonAltitude((d) => (d._l === 'a' ? 0.0032 : d._levelId === selectedLevelId ? 0.0035 : 0.0016))
-      .polygonSideColor((d) => (d._l === 'a' ? '#8fd8ff' : d._levelId === selectedLevelId ? '#ffd35c' : '#e6b24a'))
-      .polygonCapColor((d) => (d._l === 'a' ? 'rgba(150,214,255,0.07)' : d._levelId === selectedLevelId ? 'rgba(255,211,92,0.30)' : 'rgba(255,244,214,0.035)'))
+      .polygonAltitude((d) => (d._l === 'a' ? 0.0032 : d._l === 'lake' ? 0.0012 : d._levelId === selectedLevelId ? 0.0035 : 0.0016))
+      .polygonSideColor((d) => (d._l === 'a' ? '#8fd8ff' : d._l === 'lake' ? 'rgba(90,155,225,0.55)' : d._levelId === selectedLevelId ? '#ffd35c' : '#e6b24a'))
+      .polygonCapColor((d) => (d._l === 'a' ? 'rgba(150,214,255,0.07)' : d._l === 'lake' ? 'rgba(70,135,210,0.18)' : d._levelId === selectedLevelId ? 'rgba(255,211,92,0.30)' : 'rgba(255,244,214,0.035)'))
       .polygonsTransitionDuration(1100);
 
-    // Flüsse (optional): MultiLineString auf einzelne Wege aufklappen → pathsLayer.
+    // Flüsse + Autobahnen: ein pathsLayer, pro Feature _k markiert.
+    const riverPaths = [];
     if (rivers) {
-      const riverPaths = [];
       rivers.features.forEach((f) => {
         const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
         lines.forEach((line) => {
-          riverPaths.push({ _line: line.map(([lng, lat]) => ({ lat, lng })) });
+          riverPaths.push({ _k: 'river', _line: line.map(([lng, lat]) => ({ lat, lng })) });
         });
       });
-      globe
-        .pathsData(riverPaths)
-        .pathPoints((d) => d._line)
-        .pathPointLat((p) => p.lat)
-        .pathPointLng((p) => p.lng)
-        .pathPointAlt(0.0045)
-        .pathColor(() => '#4fb0ff')
-        .pathResolution(2);
     }
+    const roadPaths = [];
+    ((highways && highways.features) || []).forEach((f) => {
+      const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      lines.forEach((line) => {
+        roadPaths.push({ _k: 'road', _line: line.map(([lng, lat]) => ({ lat, lng })) });
+      });
+    });
+    globe
+      .pathsData([...riverPaths, ...roadPaths])
+      .pathPoints((d) => d._line)
+      .pathPointLat((p) => p.lat)
+      .pathPointLng((p) => p.lng)
+      .pathPointAlt(0.004)
+      .pathColor((d) => (d && d._k === 'road' ? '#8fa5bd' : '#4fb0ff'))
+      .pathResolution(2);
 
-    // Dornbirn: pulsierender Ring + Label.
+    // Markierungen: Wahrzeichen/Schlösser/Höhlen/Häfen + Hauptstädte + Top-Städte.
+    const markerItems = [];
+    ((landmarks) || []).forEach((l) => markerItems.push({ ...l, _k: 'lm:' + l.k }));
+    ((capitals) || []).forEach((c) => markerItems.push({ ...c, _k: 'capital' }));
+    const topCities = (cities ? [...cities] : []).sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 53);
+    topCities.forEach((c) => markerItems.push({ ...c, _k: 'city' }));
+    const POINT_STYLE = {
+      'lm:landmark': { c: '#ffd75e', r: 0.10 },
+      'lm:castle':   { c: '#dfe4ea', r: 0.08 },
+      'lm:cave':     { c: '#b8c4d4', r: 0.07 },
+      'lm:port':     { c: '#ffc07a', r: 0.08 },
+      'capital':     { c: '#ffffff', r: 0.09 },
+      'city':        { c: '#cfe0f2', r: 0.06 },
+    };
+    globe
+      .pointsData(markerItems)
+      .pointLat((d) => d.lat)
+      .pointLng((d) => d.lng)
+      .pointAltitude(0.005)
+      .pointRadius((d) => (POINT_STYLE[d._k] ? POINT_STYLE[d._k].r : 0.06))
+      .pointColor((d) => (POINT_STYLE[d._k] ? POINT_STYLE[d._k].c : '#cfe0f2'))
+      .pointsTransitionDuration(900);
+
+    // Rest der Welt (alle kleineren Städte + Flughäfen): als eine einzige
+    // THREE.Points-Cloud pro Größe — 7.000+ Cylinder-Meshes wären zu viele
+    // Draw Calls. Größe in Bildschirm-Pixeln (sizeAttenuation=false).
+    const bulkGroupInner = new THREE.Group();
+    function makeCloud(list, sizePx, colorHex, liftUnits) {
+      if (!list.length) return;
+      const pos = new Float32Array(list.length * 3);
+      list.forEach((p, i) => {
+        const v = latLngToV3(p.lat, p.lng, RADIUS + liftUnits);
+        pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const m = new THREE.PointsMaterial({ color: colorHex, size: sizePx, sizeAttenuation: false, transparent: true, opacity: 0.85, depthWrite: false });
+      bulkGroupInner.add(new THREE.Points(g, m));
+    }
+    makeCloud(cities ? cities.filter((c) => (c.p || 0) >= 500000 && (c.p || 0) < 5000000) : [], 1.7, 0x9fb4cc, 0.5);
+    makeCloud(cities ? cities.filter((c) => (c.p || 0) < 500000) : [], 1.1, 0x6f819c, 0.45);
+    makeCloud(airports ? airports.filter((a) => a.i) : [], 1.8, 0xcfe0f2, 0.55);
+    makeCloud(airports ? airports.filter((a) => !a.i) : [], 1.1, 0x7f93ad, 0.45);
+    bulkGroup = bulkGroupInner;
+    scene.add(bulkGroup);
+
+    // Dornbirn: pulsierender Ring.
     globe
       .ringsData([{ lat: DORNBIRN.lat, lng: DORNBIRN.lng }])
       .ringLat((d) => d.lat)
@@ -780,14 +872,30 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       .ringMaxRadius(6)
       .ringPropagationSpeed(1.4)
       .ringRepeatPeriod(2200);
+
+    // Labels: alle 120 Wahrzeichen + 200 Hauptstädte + Top-40-Städte + Free People.
+    const LABEL_STYLE = {
+      'lm:landmark': { c: '#ffd75e', s: 1.5 },
+      'lm:castle':   { c: '#dfe4ea', s: 1.15 },
+      'lm:cave':     { c: '#b8c4d4', s: 1.05 },
+      'lm:port':     { c: '#ffc07a', s: 1.15 },
+      'capital':     { c: '#f2f6fc', s: 1.0 },
+      'city':        { c: '#cfe0f2', s: 0.9 },
+    };
+    const labelItems = [
+      ...markerItems.filter((m) => m._k.startsWith('lm:')),
+      ...markerItems.filter((m) => m._k === 'capital'),
+      ...topCities.slice(0, 40),
+      { lat: DORNBIRN.lat, lng: DORNBIRN.lng, _k: 'free', name: t('dornbirnLabel') },
+    ];
     globe
-      .labelsData([{ lat: DORNBIRN.lat, lng: DORNBIRN.lng }])
+      .labelsData(labelItems)
       .labelLat((d) => d.lat)
       .labelLng((d) => d.lng)
-      .labelText(() => t('dornbirnLabel'))
-      .labelColor(() => '#eaf6ff')
-      .labelSize(1.7)
-      .labelAltitude(0.01)
+      .labelText((d) => d.name)
+      .labelColor((d) => (d._k === 'free' ? '#eaf6ff' : LABEL_STYLE[d._k] ? LABEL_STYLE[d._k].c : '#cfe0f2'))
+      .labelSize((d) => (d._k === 'free' ? 1.9 : LABEL_STYLE[d._k] ? LABEL_STYLE[d._k].s : 1.0))
+      .labelAltitude(0.008)
       .labelIncludeDot(false);
 
     loading.classList.add('globe-loading-done');
@@ -898,6 +1006,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       c.visible = (!closeUp || c === globeBaseChild) && !(nearDb && isFlag);
     }
     parallels.group.visible = !closeUp && !nearDb;
+    if (bulkGroup) bulkGroup.visible = !closeUp && !nearDb;
     // Freie Pfade: im Dornbirn-Nahbereich ausblenden — die 0.045-Tubes würden
     // sonst wie Riesenrohre über dem Diorama liegen (Chris-Screenshot).
     for (const tr of trails) tr.mesh.visible = !nearDb;

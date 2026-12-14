@@ -1,10 +1,10 @@
 // Dornbirn-Welt — die echte Landschaft "vor der Türe" (Chris, 2026-12-12 Nacht).
 //
 // Echtes Höhenraster (Open-Meteo, public/globe/terrain-dornbirn.json) wird zu
-// echter 3D-Geometrie über dem Dornbirn-Tal: Berge stehen, Tal fällt, der Lech
-// fließt im Bett, die Brücke steht an der echten Flussstelle. Dazu die erste
+// echter 3D-Geometrie über dem Dornbirn-Tal: Berge stehen, Tal fällt, die
+// Dornbirner Ache fließt im Bett, die Brücke steht an der echten Flussstelle. Dazu die erste
 // Grundausstattung — alles farbig, low-poly, Alice-Stil ("besser als Realität"):
-//   • Weg ins Tal (Landwirtschaft → Lech-Brücke → Dorfkern/Bahnhof)
+//   • Weg ins Tal (Landwirtschaft → Marktplatz)
 //   • Haus/Hauptsitz (Watzenegg 10), Landwirtschaft mit Feldern
 //   • Brennerei, Ladengeschäft, Baumeister Jenny, Karg.design — leicht verteilt
 //   • Bäume, Wiesen, Wege-Spuren zu jedem Gebäude (automatisch)
@@ -27,20 +27,22 @@ function mulberry32(a) {
   };
 }
 
-// --- Reale Anker (Chris, Google Earth) ---
+// --- Reale Anker (Chris, Google Earth / OSM, verifiziert 2026-12-14) ---
 const HAUS = { lat: 47.411872, lng: 9.766006, label: 'Hauptsitz' };
 const FARM = { lat: 47.407761, lng: 9.756769, label: 'Landwirtschaft' };
-const KERN = { lat: 47.416500, lng: 9.623000, label: 'Dorfkern' };
-// Lech-Lauf durchs Tal (vereinfachter realer Verlauf, NE→SW).
-const LECH = [
-  [47.448, 9.705], [47.438, 9.682], [47.428, 9.662], [47.420, 9.648],
-  [47.4135, 9.637], [47.407, 9.622], [47.400, 9.606], [47.390, 9.588], [47.378, 9.568],
+const KERN = { lat: 47.4137283, lng: 9.7437480, label: 'Marktplatz' }; // Marktplatz Dornbirn (Nominatim/OSM)
+// Dornbirner Ache durch die Stadt (echte OSM-Geometrie, level-dornbirn/rivers.json):
+// Nord-West-Ende Richtung Lech-Konfluenz → durch die Stadt → Süden (Ache-Dock Süd).
+const ACHE = [
+  [47.4633, 9.6817], [47.4494, 9.6978], [47.4496, 9.7118], [47.4474, 9.7162],
+  [47.4445, 9.7145], [47.4420, 9.7182], [47.4395, 9.7192], [47.4385, 9.7239],
+  [47.4325, 9.7228], [47.4258, 9.7220], [47.4204, 9.7232],
 ];
-const BRIDGE = [47.4165, 9.6405];   // Brücke: Weg kreuzt Lech (reale Stelle)
-// Weg ins Tal: Landwirtschaft → Abstieg → Lech-Brücke → Dorfkern.
+const BRIDGE = ACHE[5];   // Ache-Brücke nördlich der Altstadt (Tangente aus Index 3 & 7)
+// Weg ins Tal: Landwirtschaft → Abstieg → Marktplatz.
 const TALE_WEG = [
-  [47.407761, 9.756769], [47.4095, 9.720], [47.4120, 9.690],
-  [47.4140, 9.660], [47.4165, 9.6405], [47.4165, 9.6230],
+  [47.407761, 9.756769], [47.4105, 9.7510], [47.4125, 9.7470],
+  [47.4137283, 9.7437480],
 ];
 
 export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
@@ -195,23 +197,23 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   }
 
-  // --- Lech (Fluss im Talboden, folgt der Terrain-Höhe) ---
-  const lechPts = LECH.map(([lat, lng]) => {
+  // --- Dornbirner Ache (Fluss in der Stadt, folgt der Terrain-Höhe) ---
+  const acchePts = ACHE.map(([lat, lng]) => {
     const dir = latLngToV3(lat, lng, 1).normalize();
     return dir.multiplyScalar(RADIUS + heightAt(lat, lng) + 0.002);
   });
-  const lechCurve = new THREE.CatmullRomCurve3(lechPts, false, 'centripetal', 0.5);
-  const lech = new THREE.Mesh(track(new THREE.TubeGeometry(lechCurve, 64, 0.014, 6, false)),
+  const accheCurve = new THREE.CatmullRomCurve3(acchePts, false, 'centripetal', 0.5);
+  const acche = new THREE.Mesh(track(new THREE.TubeGeometry(accheCurve, 96, 0.014, 6, false)),
     track(new THREE.MeshStandardMaterial({ color: 0x4f8fd4, transparent: true, opacity: 0.85, roughness: 0.3 })));
-  lech.renderOrder = 4;
-  group.add(lech);
+  acche.renderOrder = 4;
+  group.add(acche);
 
-  // --- Brücke an der Lech-Stelle (längs zur Brücke = quer zum Fluss) ---
+  // --- Brücke an der Ache-Brücke (längs zur Brücke = quer zum Fluss) ---
   {
     const dir = latLngToV3(BRIDGE[0], BRIDGE[1], 1).normalize();
-    // Fluss-Tangente aus den Lech-Kontrollpunkten links/rechts der Brücke.
-    const pa = latLngToV3(LECH[3][0], LECH[3][1], 1).normalize();
-    const pb = latLngToV3(LECH[5][0], LECH[5][1], 1).normalize();
+    // Fluss-Tangente: zwei Punkte links/rechts der Brücke auf der Ache.
+    const pa = latLngToV3(ACHE[3][0], ACHE[3][1], 1).normalize();
+    const pb = latLngToV3(ACHE[7][0], ACHE[7][1], 1).normalize();
     const tang = pb.clone().sub(pa).sub(dir.clone().multiplyScalar(pb.clone().sub(pa).dot(dir))).normalize();
     const across = new THREE.Vector3().crossVectors(dir, tang).normalize(); // quer zum Fluss
     const side = new THREE.Vector3().crossVectors(across, dir).normalize();
@@ -279,11 +281,11 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     group.add(f);
   }
 
-  // 3) Dorfzentrum: Brennerei, Ladengeschäft, Baumeister Jenny, Karg.design (leicht verteilt).
-  addBuilding(() => house(1.4 * S, 1.1 * S, 2.2 * S, 1.1 * S, 0xe8dcc8, 0x8a5a3a, { chimney: true }), 47.4172, 9.6255, { scale: 1.0 });   // Brennerei (Kamin!)
-  addBuilding(() => house(1.0 * S, 0.8 * S, 1.8 * S, 0.8 * S, 0xf4f0e6, 0x4f8fd4), 47.4158, 9.6208, { scale: 0.95 });                    // Ladengeschäft
-  addBuilding(() => house(1.1 * S, 0.9 * S, 2.0 * S, 1.0 * S, 0xe6e0d2, 0xd4a44a, { flag: true }), 47.4180, 9.6210, { scale: 0.9 });     // Baumeister Jenny
-  addBuilding(() => house(0.9 * S, 0.8 * S, 1.7 * S, 0.9 * S, 0xd8e4f4, 0xd46a7e), 47.4160, 9.6278, { scale: 0.85 });                     // Karg.design
+  // 3) Stadtzentrum (Marktplatz/Oberdorf, echte Positionen): Brennerei, Ladengeschäft, Baumeister Jenny, Karg.design.
+  addBuilding(() => house(1.4 * S, 1.1 * S, 2.2 * S, 1.1 * S, 0xe8dcc8, 0x8a5a3a, { chimney: true }), 47.4150, 9.7470, { scale: 1.0 });   // Brennerei (Kamin!)
+  addBuilding(() => house(1.0 * S, 0.8 * S, 1.8 * S, 0.8 * S, 0xf4f0e6, 0x4f8fd4), 47.4128, 9.7468, { scale: 0.95 });                    // Ladengeschäft
+  addBuilding(() => house(1.1 * S, 0.9 * S, 2.0 * S, 1.0 * S, 0xe6e0d2, 0xd4a44a, { flag: true }), 47.4162, 9.7448, { scale: 0.9 });     // Baumeister Jenny
+  addBuilding(() => house(0.9 * S, 0.8 * S, 1.7 * S, 0.9 * S, 0xd8e4f4, 0xd46a7e), 47.4138, 9.7492, { scale: 0.85 });                    // Karg.design
 
   // --- Wege-Spuren: automatisch von jedem Gebäude zum nächstgelegenen Hauptweg ---
   function spurTo(lat, lng) {
@@ -302,7 +304,7 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     group.add(sp);
   }
   spurTo(HAUS.lat, HAUS.lng);
-  spurTo(47.4172, 9.6255); spurTo(47.4158, 9.6208); spurTo(47.4180, 9.6210); spurTo(47.4160, 9.6278);
+  spurTo(47.4150, 9.7470); spurTo(47.4128, 9.7468); spurTo(47.4162, 9.7448); spurTo(47.4138, 9.7492);
 
   // --- Bäume (Instanced: Stamm + Krone) ---
   const TREE_COUNT = 140;
@@ -316,7 +318,7 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
   let placed = 0, guard = 0;
-  const clearZones = [HAUS, FARM, KERN, { lat: 47.4172, lng: 9.6255 }, { lat: 47.4158, lng: 9.6208 }, { lat: 47.4180, lng: 9.6210 }, { lat: 47.4160, lng: 9.6278 }];
+  const clearZones = [HAUS, FARM, KERN, { lat: 47.4150, lng: 9.7470 }, { lat: 47.4128, lng: 9.7468 }, { lat: 47.4162, lng: 9.7448 }, { lat: 47.4138, lng: 9.7492 }];
   while (placed < TREE_COUNT && guard++ < 4000) {
     const lat = latA + rand() * (latB - latA);
     const lng = lngA + rand() * (lngB - lngA);
