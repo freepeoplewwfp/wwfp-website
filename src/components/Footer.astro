@@ -6,35 +6,32 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <!-- Ultra-kompakt (2026-12-14, Chris): ein fließender Block, ~1/8 Bildschirmhöhe, kein Stapeln -->
+  <!-- Ultra-kompakt (2026-12-14, Chris): ein flacher Stream, 2 schmale Zeilen max. -->
   <div class="fwrap">
-    <span class="fbrand">
-      <img src="/images/wwfp-logo-footer.png" alt="WWFP Logo" class="flogo" />
-      <strong>WWFP</strong>
-      <span class="ftag">Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.</span>
+    <span class="flogo-wrap"><img src="/images/wwfp-logo-footer.png" alt="WWFP Logo" class="flogo" /></span>
+    <strong class="fbrand">WWFP</strong>
+    <span class="ftag">Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.</span>
+    <a href={`/${lang}/get-involved`}>{t.getInvolved.passiveTitle.replace('Become a ', '')}</a>
+    <a href={`/${lang}/get-involved`}>{t.getInvolved.activeTitle.replace('Become an ', '')}</a>
+    <a href={`/${lang}/what-we-do`}>{t.nav.whatWeDo || 'Was wir tun'}</a>
+    <a href={`/${lang}/support`}>{t.nav.support}</a>
+    <a href={`/${lang}/services`}>{t.nav.services || 'Leistungen'}</a>
+    <a href={`/${lang}/code-of-conduct`}>{t.codeOfConduct.title}</a>
+    <a href={`/${lang}/values`}>{t.values && t.values.title ? t.values.title : 'Werte'}</a>
+    <a href={`/${lang}/privacy`}>{t.nav.privacy || 'Privatsphäre'}</a>
+    <span class="faddr">{t.contact.address}</span>
+    <a href="mailto:info@wwfp.global">info@wwfp.global</a>
+    <a href="https://wa.me/436505972706" target="_blank">WhatsApp</a>
+    <a href="https://t.me/wwfp_people_org" target="_blank">Telegram</a>
+    <a href="https://www.youtube.com/@wwfp_people_org" target="_blank">YouTube</a>
+    <span class="fcopy">© {year} {t.footer.rights}</span>
+    <span class="flangs">
+      {Object.values(languages).map(l => (
+        <a href={`/${l.code}`} class={l.code === lang ? 'flang active' : 'flang'}>
+          {l.flag}
+        </a>
+      ))}
     </span>
-    <nav class="fflow" aria-label="Footer">
-      <a href={`/${lang}/get-involved`}>{t.getInvolved.passiveTitle.replace('Become a ', '')}</a>
-      <a href={`/${lang}/get-involved`}>{t.getInvolved.activeTitle.replace('Become an ', '')}</a>
-      <a href={`/${lang}/what-we-do`}>{t.nav.whatWeDo || 'Was wir tun'}</a>
-      <a href={`/${lang}/support`}>{t.nav.support}</a>
-      <a href={`/${lang}/services`}>{t.nav.services || 'Leistungen'}</a>
-      <a href={`/${lang}/code-of-conduct`}>{t.codeOfConduct.title}</a>
-      <a href={`/${lang}/values`}>{t.values && t.values.title ? t.values.title : 'Werte'}</a>
-      <a href={`/${lang}/privacy`}>{t.nav.privacy || 'Privatsphäre'}</a>
-      <span class="faddr">{t.contact.address}</span>
-      <a href="https://wa.me/436505972706" target="_blank">WhatsApp</a>
-      <a href="https://t.me/wwfp_people_org" target="_blank">Telegram</a>
-      <a href="https://www.youtube.com/@wwfp_people_org" target="_blank">YouTube</a>
-      <span class="fcopy">© {year} {t.footer.rights}</span>
-      <span class="flangs">
-        {Object.values(languages).map(l => (
-          <a href={`/${l.code}`} class={l.code === lang ? 'flang active' : 'flang'}>
-            {l.flag}
-          </a>
-        ))}
-      </span>
-    </nav>
   </div>
 </footer>
 
@@ -42,7 +39,7 @@ const year = new Date().getFullYear();
 .site-footer {
   background: var(--pine);
   color: #9db8a5;
-  padding: 0.25rem 0;
+  padding: 0.3rem 0;
   margin-top: 0;
 }
 
@@ -53,16 +50,14 @@ const year = new Date().getFullYear();
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.05rem 0.7rem;
+  gap: 0.15rem 0.8rem;
   font-size: 0.65rem;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
-.fbrand {
+.flogo-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
 }
 
 .flogo {
@@ -70,7 +65,7 @@ const year = new Date().getFullYear();
   width: auto;
 }
 
-.fbrand strong {
+.fbrand {
   font-family: var(--font-head);
   font-size: 0.85rem;
   font-weight: 700;
@@ -79,19 +74,10 @@ const year = new Date().getFullYear();
 }
 
 .ftag {
-  font-size: 0.65rem;
   color: #cfe3d4;
 }
 
-.fflow {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.05rem 0.6rem;
-  margin-left: auto;
-}
-
-.fflow a {
+.fwrap a {
   color: #9db8a5;
   text-decoration: none;
   font-size: 0.65rem;
@@ -99,7 +85,7 @@ const year = new Date().getFullYear();
   white-space: nowrap;
 }
 
-.fflow a:hover {
+.fwrap a:hover {
   color: var(--lime);
 }
 
@@ -108,13 +94,13 @@ const year = new Date().getFullYear();
 }
 
 .faddr {
-  color: #9db8a5;
   white-space: nowrap;
 }
 
 .flangs {
   display: inline-flex;
-  gap: 0.35rem;
+  gap: 0.3rem;
+  margin-left: 0.3rem;
 }
 
 .flang {
@@ -122,36 +108,11 @@ const year = new Date().getFullYear();
   opacity: 0.5;
   text-decoration: none;
   transition: opacity var(--transition);
+  white-space: normal;
 }
 
 .flang.active,
 .flang:hover {
   opacity: 1;
-}
-
-@media (max-width: 768px) {
-  .fwrap {
-    padding: 0 0.9rem;
-    gap: 0.15rem 0.5rem;
-  }
-
-  .fflow {
-    gap: 0.1rem 0.5rem;
-  }
-
-  .fflow a,
-  .ftag,
-  .faddr,
-  .fcopy {
-    font-size: 0.68rem;
-  }
-
-  .ftag {
-    display: none;
-  }
-
-  .flang {
-    font-size: 0.85rem;
-  }
 }
 </style>
