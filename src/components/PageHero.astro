@@ -13,12 +13,14 @@ interface Props {
   align?: 'left' | 'right';
   /** Textblock zentriert (horizontal & vertikal mittig) statt oben links */
   center?: boolean;
+  /** Zusätzliche Klassen für den Header-Container */
+  class?: string;
 }
-const { img, alt = '', kicker, title, text, pos, align = 'left', center = false } = Astro.props;
+const { img, alt = '', kicker, title, text, pos, align = 'left', center = false, class: extraClass = '' } = Astro.props;
 const right = align === 'right';
 ---
 
-<section class={`page-hero ${right ? 'page-hero--right' : ''} ${center ? 'page-hero--center' : ''}`}>
+<section class:list={['page-hero', right ? 'page-hero--right' : '', center ? 'page-hero--center' : '', extraClass].join(' ')}> 
   <img class="page-hero-bg" src={img} alt={alt} style={pos ? `object-position: ${pos}` : undefined} />
   <div class="page-hero-overlay"></div>
   <div class={`wrap page-hero-inner ${right ? 'page-hero-inner--right' : ''} ${center ? 'page-hero-inner--center' : ''}`}>
