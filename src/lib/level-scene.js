@@ -268,25 +268,47 @@ export function createLevelScene(el, {
 
     // Straßen: Hauptachsen als natürliche Trassen (Weg/Bahn, kein Asphalt) —
     // flache, erdfarbene Röhre knapp über dem Gelände, nur über Land.
+    // OSM-Wege bestehen aus getrennten Segmenten → an Lücken > 150 m splitten,
+    // sonst verbindet die Kurve Punkte, die kilometerweit auseinander liegen.
     if (roadsUrl) {
       try {
         const res = await fetch(roadsUrl);
         const roads = await res.json();
+        const midLat = 47.44;
+        // pts-Einträge sind [lng, lat]; O(nm): lng*111320·cos(lat) = Ost-West, lat*110574 = Nord-Süd.
+        const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(midLat * Math.PI / 180), (a[1] - b[1]) * 110574);
         for (const name of Object.keys(roads)) {
           const r = roads[name];
-          const pts3 = [];
+          const raw = [];
           for (const [lng, lat] of r.pts) {
             if (!inBox(lat, lng)) continue;
             const elev = elevAt(lat, lng);
             if (elev < water + 1.5) continue; // Brücken später — erst Landstücke
-            const p = toLocal(lat, lng, elev);
-            pts3.push(new THREE.Vector3(p.x, p.y + 0.8, p.z));
+            raw.push([lng, lat, elev]);
           }
-          if (pts3.length < 4) continue;
-          const curve = new THREE.CatmullRomCurve3(pts3);
-          const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 600), 1.8, 4, false);
-          const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a7355, roughness: 1.0 }));
-          root.add(road);
+          // In Segmente aufteilen (Lücke > 150 m = neues Segment).
+          const segs = [];
+          let cur = [];
+          for (let i = 0; i < raw.length; i++) {
+            if (cur.length && distM(cur[cur.length - 1], raw[i]) > 150) {
+              if (cur.length >= 2) segs.push(cur);
+              cur = [raw[i - 1], raw[i]]; // Überlappung, damit sich Trassen nicht trennen
+            } else {
+              cur.push(raw[i]);
+            }
+          }
+          if (cur.length >= 2) segs.push(cur);
+          for (const seg of segs) {
+            const pts3 = seg.map(([lng, lat, elev]) => {
+              const p = toLocal(lat, lng, elev);
+              return new THREE.Vector3(p.x, p.y + 0.8, p.z);
+            });
+            if (pts3.length < 3) continue;
+            const curve = new THREE.CatmullRomCurve3(pts3);
+            const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 400), 1.8, 4, false);
+            const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a7355, roughness: 1.0 }));
+            root.add(road);
+          }
         }
       } catch (e) {
         console.warn('Level-Szene: Straßen nicht geladen', e);
