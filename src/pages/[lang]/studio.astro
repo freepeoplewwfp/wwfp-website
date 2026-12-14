@@ -187,18 +187,18 @@ const landmarks = [
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
             activeScene = { kind, api };
           } else if (kind === 'level') {
-            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-7km-v2.glb?v=20261214c', name: 'Dornbirn', scatter: {
-              gridUrl: '/levels/level-dornbirn/dornbirn-fine-7km-v2.json?v=20261214c',
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-haus.glb?v=20261214d', name: 'Dornbirn', scatter: {
+              gridUrl: '/levels/level-dornbirn/dornbirn-fine-haus.json?v=20261214d',
               scale: 1, waterM: 400, waterExportM: 400, seed: 20261214,
               items: [
                 { asset: '/levels/assets/trees.glb', count: 160, target: 12, mode: 'forest' },
                 { asset: '/levels/assets/rock.glb', count: 40, target: 4, mode: 'rock' },
               ],
             }, pois: LEVEL_POIS, hafens: LEVEL_HAFENS, plots: LEVEL_PLOTS,
-            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214c',
-            riversUrl: '/levels/level-dornbirn/rivers.json?v=20261214c',
-            buildingsUrl: '/levels/level-dornbirn/buildings-7km-v2.glb?v=20261214c',
-            center: { lat: 47.4246, lng: 9.6610 }, // Stadtmitte — Eingangs-Flight
+            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214d',
+            riversUrl: '/levels/level-dornbirn/rivers.json?v=20261214d',
+            buildingsUrl: '/levels/level-dornbirn/buildings-haus.glb?v=20261214d',
+            center: { lat: 47.4118248, lng: 9.7659734 }, // UNSER HAUS (Watzenegg 10) — Anker, Eingangs-Flight
             plotPrices: PLOT_PRICES });
             activeScene = { kind, api };
           }

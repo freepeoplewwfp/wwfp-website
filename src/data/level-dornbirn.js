@@ -17,7 +17,7 @@ export const LEVEL_POIS = [
     id: 'stadtmitte-marktplatz',
     name: 'Stadtmitte Dornbirn — Marktplatz',
     kind: 'plaza',
-    lat: 47.4246, lng: 9.6610,
+    lat: 47.4137283, lng: 9.7437480, // Nominatim: Marktplatz, Markt
     labelH: 45, flyDist: 110,
     description: 'Herz der Stadt. Hier beginnt jede Tour durch Dornbirn — rundum echte Bebauung (OSM).',
   },
@@ -35,23 +35,15 @@ export const LEVEL_POIS = [
     id: 'bahnhof-dornbirn',
     name: 'Bahnhof Dornbirn',
     asset: '/levels/assets/bahnhof.glb',
-    lat: 47.4243, lng: 9.6606,
+    lat: 47.4171541, lng: 9.7386475, // Nominatim: Dornbirn Bahnhof, Markt
     rotY: -90, scale: 1,
     description: 'Unser zentraler Knotenpunkt — Ankunft für alle, die WWFP beitreten wollen.',
   },
   {
-    id: 'montforthalle',
-    name: 'Halle Montfort',
-    asset: '/levels/assets/halle.glb',
-    lat: 47.4287, lng: 9.6522,
-    rotY: -90, scale: 1,
-    description: 'Event-Halle für Gemeinschaftsfeste, Märkte und Generalversammlungen.',
-  },
-  {
     id: 'schloss-feldkirch',
-    name: 'Schloss am Rhein',
+    name: 'Schloss Montfort',
     asset: '/levels/assets/hafen.glb', // Platzhalter-Asset bis echtes Schloss-GLB da ist
-    lat: 47.4194, lng: 9.6042,
+    lat: 47.4190, lng: 9.7470, // ~Stadtmitte — exakte Pin von Chris ausstehend
     rotY: 20, scale: 1.6,
     description: 'Regionales Wahrzeichen — von WWFP übernommen und für die Gemeinschaft geöffnet.',
   },
@@ -59,7 +51,7 @@ export const LEVEL_POIS = [
     id: 'bergfried-hochwart',
     name: 'Bergfried am Hang',
     asset: '/levels/assets/rock.glb',
-    lat: 47.4330, lng: 9.6120,
+    lat: 47.4280, lng: 9.7350, // Hügel östl. Zentrum
     rotY: 0, scale: 2.2,
     description: 'Alter Bergfried auf dem Hügel — Blick über das ganze Tal bis zum See.',
   },
