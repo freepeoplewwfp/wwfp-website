@@ -39,18 +39,43 @@ export const ALICE_LAYER = {
 // --- Spiegel-Schlösser: echtes Schloss → unser Schloss --------------------
 // coords = echte Position (lat/lng). ourGlb = unser Modell in public/city.
 export const CASTLE_MIRRORS = [
-  { id: 'neuschwanstein',   real: 'Schloss Neuschwanstein', lat: 47.5577, lng: 10.7498, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'hohensalzburg',    real: 'Festung Hohensalzburg',  lat: 47.7867, lng: 13.0425, ourGlb: 'castle_generic',   ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'windsor',          real: 'Windsor Castle',         lat: 51.4839, lng: -0.5699, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'edinburgh',        real: 'Edinburgh Castle',       lat: 55.9486, lng: -3.1999, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'prague',           real: 'Prager Burg',            lat: 50.0900, lng: 14.4010, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'budapest',         real: 'Vajdahunyad Castle',     lat: 47.4967, lng: 19.0560, ourGlb: 'castle_generic', ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'malbork',          real: 'Marienburg (Malbork)',   lat: 54.0376, lng: 19.0271, ourGlb: 'castle_generic',   ourName: 'Unser Schloss (Spiegel)' },
-  { id: 'bran',             real: 'Bran Castle (Dracula)',  lat: 45.6998, lng: 25.6331, ourGlb: 'castle_generic',   ourName: 'Bran (unser Spiegel)' },
-  { id: 'ljubljana',        real: 'Triburg Ljubljana',      lat: 46.0475, lng: 14.5197, ourGlb: 'tower_1',          ourName: 'Triburg (unser Spiegel)' },
-  { id: 'bratislava',       real: 'Bratislava Castle',      lat: 48.1438, lng: 17.1057, ourGlb: 'tower_2',          ourName: 'Bratislava (unser Spiegel)' },
-  { id: 'chillon',          real: 'Chillon (Montreux)',     lat: 46.3653, lng: 6.8558,  ourGlb: 'castle_generic',   ourName: 'Chillon (unser Spiegel)' },
-  { id: 'hohenzollern',     real: 'Hohenzollern',           lat: 48.3144, lng: 8.9647,  ourGlb: 'castle_neuschw_2',  ourName: 'Hohenzollern (unser Spiegel)' },
+  { id: 'neuschwanstein',   real: 'Schloss Neuschwanstein', lat: 47.5577, lng: 10.7498, ourGlb: 'schloss-alice', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'hohensalzburg',    real: 'Festung Hohensalzburg',  lat: 47.7867, lng: 13.0425, ourGlb: 'schloss-alice',   ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'windsor',          real: 'Windsor Castle',         lat: 51.4839, lng: -0.5699, ourGlb: 'schloss-alice', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'edinburgh',        real: 'Edinburgh Castle',       lat: 55.9486, lng: -3.1999, ourGlb: 'schloss-alice', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'prague',           real: 'Prager Burg',            lat: 50.0900, lng: 14.4010, ourGlb: 'schloss-alice', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'budapest',         real: 'Vajdahunyad Castle',     lat: 47.4967, lng: 19.0560, ourGlb: 'schloss-alice', ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'malbork',          real: 'Marienburg (Malbork)',   lat: 54.0376, lng: 19.0271, ourGlb: 'schloss-alice',   ourName: 'Unser Schloss (Spiegel)' },
+  { id: 'bran',             real: 'Bran Castle (Dracula)',  lat: 45.6998, lng: 25.6331, ourGlb: 'schloss-alice',   ourName: 'Bran (unser Spiegel)' },
+  { id: 'ljubljana',        real: 'Triburg Ljubljana',      lat: 46.0475, lng: 14.5197, ourGlb: 'schloss-alice',          ourName: 'Triburg (unser Spiegel)' },
+  { id: 'bratislava',       real: 'Bratislava Castle',      lat: 48.1438, lng: 17.1057, ourGlb: 'schloss-alice',          ourName: 'Bratislava (unser Spiegel)' },
+  { id: 'chillon',          real: 'Chillon (Montreux)',     lat: 46.3653, lng: 6.8558,  ourGlb: 'schloss-alice',   ourName: 'Chillon (unser Spiegel)' },
+  { id: 'hohenzollern',     real: 'Hohenzollern',           lat: 48.3144, lng: 8.9647,  ourGlb: 'schloss-alice',  ourName: 'Hohenzollern (unser Spiegel)' },
+];
+
+// --- Spiegel-Häfen: echter Containerhafen → unser Hafen (Chris, 2026-12-14) --
+// Die Kategorie fehlte komplett — Genua & Co. waren leer. Prozedurales
+// Low-Poly-Modell (Kai + Kräne + Container), eigene Form, keine Real-Kopie.
+export const PORT_MIRRORS = [
+  { id: 'genoa',       real: 'Hafen Genua',             lat: 44.4056, lng: 8.9463,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'rotterdam',   real: 'Hafen Rotterdam',         lat: 51.9244, lng: 4.4777,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'shanghai',    real: 'Hafen Shanghai',          lat: 31.2248, lng: 121.4970,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'hamburg',     real: 'Hafen Hamburg',           lat: 53.5370, lng: 9.9723,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'antwerp',     real: 'Hafen Antwerpen',         lat: 51.2633, lng: 4.4035,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'singapore',   real: 'Hafen Singapur',          lat: 1.2644,  lng: 103.8461,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'barcelona',   real: 'Hafen Barcelona',         lat: 41.3614, lng: 2.1809,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'marseille',   real: 'Hafen Marseille',         lat: 43.2859, lng: 5.4274,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'piraeus',     real: 'Hafen Piräus',            lat: 37.9426, lng: 23.6136,   ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'istanbul',    real: 'Hafen Istanbul',          lat: 41.0082, lng: 28.9784,   ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'dubai',       real: 'Hafen Dubai (Jebel Ali)', lat: 25.0000, lng: 55.0640,   ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'la',          real: 'Hafen Los Angeles',       lat: 33.7257, lng: -118.2734, ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'longbeach',   real: 'Hafen Long Beach',        lat: 33.7565, lng: -118.1996, ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'busan',       real: 'Hafen Busan',             lat: 35.1000, lng: 129.0600,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'tianjin',     real: 'Hafen Tianjin',           lat: 38.9830, lng: 117.7750,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'ningbo',      real: 'Hafen Ningbo',            lat: 29.8683, lng: 122.0236,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'shenzhen',    real: 'Hafen Shenzhen',          lat: 22.5480, lng: 114.2490,  ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'felixstowe',  real: 'Hafen Felixstowe',        lat: 51.9507, lng: 1.3604,    ourName: 'Unser Hafen (Spiegel)' },
+  { id: 'valparaiso',  real: 'Hafen Valparaíso',        lat: -33.0272, lng: -71.6017, ourName: 'Unser Hafen (Spiegel)' },
 ];
 
 // --- Hauptstadt-Samen: echte Hauptstadt → unsere Stadt (startet als Dorf) --

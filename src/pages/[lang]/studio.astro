@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 import { buildCityData, GARDEN_PROGRESS } from '../../data/city.js';
-import { CASTLE_MIRRORS, CAPITAL_SEEDS } from '../../data/landmarks.js';
+import { CASTLE_MIRRORS, CAPITAL_SEEDS, PORT_MIRRORS } from '../../data/landmarks.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map((code) => ({
@@ -26,6 +26,7 @@ const cityUi = {
 const landmarks = [
   ...CASTLE_MIRRORS.map((l) => ({ id: l.id, real: l.real, lat: l.lat, lng: l.lng, kind: 'schloss' })),
   ...CAPITAL_SEEDS.map((l) => ({ id: l.id, real: l.real, lat: l.lat, lng: l.lng, kind: 'stadt' })),
+  ...PORT_MIRRORS.map((l) => ({ id: l.id, real: l.real, lat: l.lat, lng: l.lng, kind: 'hafen' })),
 ];
 ---
 
@@ -210,7 +211,7 @@ const landmarks = [
         if (activeScene) window.__studioScene = activeScene.api.view;
         activeKind = kind;
         if (kind === 'globe') refreshLevels();
-        wireframeAll(activeScene.api.view.scene, wireOn);
+        if (activeScene) wireframeAll(activeScene.api.view.scene, wireOn);
       }
 
       // --- Level (Länder) ---
@@ -262,7 +263,7 @@ const landmarks = [
       landmarks.forEach((l) => {
         const opt = document.createElement('option');
         opt.value = JSON.stringify(l);
-        opt.textContent = (l.kind === 'schloss' ? '🏰 ' : '🏘️ ') + l.real;
+        opt.textContent = (l.kind === 'schloss' ? '🏰 ' : l.kind === 'hafen' ? '⚓ ' : '🏘️ ') + l.real;
         lmSelect.appendChild(opt);
       });
       $('btn-fly').addEventListener('click', () => {

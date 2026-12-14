@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ALICE_LAYER, CASTLE_MIRRORS, CAPITAL_SEEDS } from '../data/landmarks.js';
+import { ALICE_LAYER, CASTLE_MIRRORS, CAPITAL_SEEDS, PORT_MIRRORS } from '../data/landmarks.js';
 import { paintGlb } from './glb-colors.js';
 
 // --- deterministischer PRNG (mulberry32) ------------------------------------
@@ -152,7 +152,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
 
   // --- 2) ALICE HERO: echte Studio-GLB-Modelle (Swap-in, geteilte Geometrie/Materialien) ---
   // Deterministisch; Aussparungen: freie Dornbirn-Zone + alle Landmark-Standorte.
-  const LANDMARK_DIST = [...CASTLE_MIRRORS, ...CAPITAL_SEEDS].map((lm) => ({ lat: lm.lat, lng: lm.lng }));
+  const LANDMARK_DIST = [...CASTLE_MIRRORS, ...CAPITAL_SEEDS, ...PORT_MIRRORS].map((lm) => ({ lat: lm.lat, lng: lm.lng }));
   const heroRng = mulberry32(4711);
   let heroesLoaded = 0;
   function heroSpots(n, minDistDeg) {
@@ -253,6 +253,46 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     });
   }
 
+  // --- 3.5) PORT_MIRRORS: unser Hafen an jeder echten Hafen-Position --------
+  // (Chris, 2026-12-14: Kategorie fehlte komplett — Genua & Co. waren leer.)
+  // Prozedurales Low-Poly-Hafenmodell: Kai + 2 Kräne + Container-Stacks.
+  function makePort() {
+    const g = new THREE.Group();
+    const deck = new THREE.MeshStandardMaterial({ color: 0x8a97a8, roughness: 0.9 });
+    const craneMat = new THREE.MeshStandardMaterial({ color: 0xd88a3a, roughness: 0.8 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x6a7a8a, roughness: 0.8 });
+    const contMats = [0xc45a4a, 0x4a7fb5, 0x5a9a5a, 0xd8b24a].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 1.1), deck);
+    pier.position.y = 0.08; g.add(pier);
+    for (const cx of [-0.4, 0.4]) {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.14), steel);
+      base.position.set(cx, 0.41, -0.3); g.add(base);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.07), craneMat);
+      arm.position.set(cx, 0.62, -0.1); arm.rotation.y = 0.5; g.add(arm);
+    }
+    [[-0.5, 0.15, 1], [-0.1, 0.2, 2], [0.35, 0.12, 1]].forEach(([px, pz, n], pi) => {
+      for (let i = 0; i < n; i++) {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.13, 0.4), contMats[(pi + i) % 4]);
+        c.position.set(px, 0.16 + i * 0.13, pz);
+        c.rotation.y = (i % 2) * 0.12;
+        g.add(c);
+      }
+    });
+    return g;
+  }
+  for (const p of PORT_MIRRORS) {
+    const pos = latLngToV3(p.lat, p.lng, RADIUS).normalize();
+    const holder = new THREE.Group();
+    holder.position.copy(latLngToV3(p.lat, p.lng, RADIUS * (1 + 0.002)));
+    holder.quaternion.copy(upToNormal(pos));
+    holder.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(_y, rng() * Math.PI * 2));
+    const port = makePort();
+    port.scale.setScalar(2.2 * WORLD);
+    holder.add(port);
+    group.add(holder);
+    disposables.push(holder);
+  }
+
   // --- 4) CAPITAL_SEEDS: unser Dorf an jeder echten Hauptstadt ----------------
   // Kleines prozedurales Dorf (einige Häuser + Free People Home) + Marker.
   const villageGroup = new THREE.Group();
@@ -299,7 +339,11 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     village.scale.setScalar(WORLD); // Dorf im Real-Maßstab (nicht kontinental)
     holder.add(village);
     group.add(holder);
-    villageMarker.push({ lat: v.lat, lng: v.lng, name: v.ourName });
+    villageMarker.push({ lat: v.lat, lng: v.lng, name: v.ourName, color: '#bfe0ff' });
+  }
+  // Hafen-Labels (eigene Farbe, damit Häfen im Studio auffindbar bleiben).
+  for (const p of PORT_MIRRORS) {
+    villageMarker.push({ lat: p.lat, lng: p.lng, name: p.ourName, color: '#ffd9a0' });
   }
 
   // --- Rückgabe: Handle mit Handle für Marker-Labels + Dispose ----------------
@@ -310,7 +354,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
       .labelLat((d) => d.lat)
       .labelLng((d) => d.lng)
       .labelText((d) => d.name)
-      .labelColor(() => '#bfe0ff')
+      .labelColor((d) => d.color || '#bfe0ff')
       .labelSize(1.05)
       .labelAltitude(0.012)
       .labelIncludeDot(true);
@@ -322,6 +366,7 @@ export function buildParallels({ globe, scene, RADIUS, latLngToV3, BASE, skipDor
     aliceCount: ALICE_LAYER.total,
     heroes: () => heroesLoaded,
     castles: CASTLE_MIRRORS.length,
+    ports: PORT_MIRRORS.length,
     villages: CAPITAL_SEEDS.length,
     dispose() {
       scene.remove(group);

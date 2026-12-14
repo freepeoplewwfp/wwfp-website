@@ -366,6 +366,7 @@ export async function createBaseGlobe(el, opts = {}) {
     grp.add(makePoints(landmarks.filter((l) => l.k === 'landmark'), 3.0, 0xffffff, 0.0035));
     grp.add(makePoints(landmarks.filter((l) => l.k === 'castle'), 2.4, 0xe6e9ef, 0.0032));
     grp.add(makePoints(landmarks.filter((l) => l.k === 'cave'), 2.2, 0xaeb9c9, 0.0032));
+    grp.add(makePoints(landmarks.filter((l) => l.k === 'port'), 2.6, 0xffc07a, 0.0034));
     scene.add(grp);
     groups.landmarks = grp;
   }
