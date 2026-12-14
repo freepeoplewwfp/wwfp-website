@@ -44,10 +44,10 @@ const isDe = lang === 'de';
   <PageHero
     img="/images/headers/header-free-people-app.jpg"
     kicker={isDe ? 'Unsere App' : 'Our app'}
-    title="Free People App"
+    title={isDe ? 'Kommunikation' : 'Communication'}
     text={isDe
-      ? 'Die EU-Chatkontrolle liest deine Nachrichten. Bei uns nicht — dein Chat läuft als freies Mesh-Netzwerk über unsere eigene Hardware in Dornbirn.'
-      : 'The EU Chat Control reads your messages. Not here — your chat runs as a free mesh network on our own hardware in Dornbirn.'}
+      ? 'Die EU-Chatkontrolle liest deine Nachrichten. Bei uns nicht — dein Chat läuft als freies Mesh-Netzwerk über unsere eigene Hardware in Dornbirn. Die EU-Digitalökosystem-Verordnung (DECR) trifft Apps, die über große Stores vertrieben werden: Solche Apps können verpflichtet werden, bestimmte Nachweise zu erbringen, und langfristig könnten Prüfpflichten entstehen. Genau deshalb verteilen wir unsere App nicht über Google Play oder den App Store, sondern direkt von unserem eigenen Server.'
+      : 'The EU Chat Control reads your messages. Not here — your chat runs as a free mesh network on our own hardware in Dornbirn. The EU Digital Ecosystems Regulation (DECR) — often called “chat control” — affects apps distributed through major stores: such apps may be required to provide certain evidence, and long-term audit obligations may arise. That is exactly why we do not distribute our app through Google Play or the App Store, but directly from our own server.'}
   >
     <div class="app-badges">
       <span class="app-badge">🛡️ {isDe ? 'Umgeht die Chatkontrolle' : 'Bypasses Chat Control'}</span>
@@ -58,6 +58,88 @@ const isDe = lang === 'de';
 
   <section class="chat-page">
     <div class="wrap">
+
+      <h2 class="standards-title">{isDe ? 'Unsere Sicherheitsstandards' : 'Our security standards'}</h2>
+
+      <article class="fp-article">
+        <div class="fp-article-media">
+          <img src="/images/headers/header-privacy.jpg" alt="Schild über einem Laptop — Ende-zu-Ende-Verschlüsselung" loading="eager" />
+        </div>
+        <div class="fp-article-body">
+          <div class="fp-article-icon">🔐</div>
+          <h3>{isDe ? 'Ende-zu-Ende-Verschlüsselung' : 'End-to-end encryption'}</h3>
+          <p>
+            {isDe
+              ? 'Die App nutzt Matrix mit Megolm-Verschlüsselung. Der Server sieht nur verschlüsselte Pakete — nicht den Inhalt deiner Nachrichten.'
+              : 'The app uses Matrix with Megolm encryption. The server only sees encrypted packets — not the content of your messages.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Was „Ende-zu-Ende“ in der Praxis heißt: Die Schlüssel liegen nur auf deinem Gerät und dem des Gegenübers. Weder der Serverbetreiber, noch Dritte, noch Werbenetzwerke können das Gespräch lesen — nur du und die Person, mit der du schreibst.'
+              : 'What “end to end” means in practice: the keys exist only on your device and the recipient’s device. Neither the server operator, nor third parties, nor ad networks can read the conversation — only you and the person you are writing to.'}
+          </p>
+        </div>
+      </article>
+
+      <article class="fp-article fp-article--flip">
+        <div class="fp-article-media">
+          <img src="/images/Firewall.jpg" alt="Serverraum mit Verschlüsselungsschild — unser eigener Server" loading="lazy" />
+        </div>
+        <div class="fp-article-body">
+          <div class="fp-article-icon">🖥️</div>
+          <h3>{isDe ? 'Eigener Server' : 'Our own server'}</h3>
+          <p>
+            {isDe
+              ? 'matrix.wwfp.global läuft auf unserer Hardware in Dornbirn. Kein Tracking, keine Werbenetzwerke, keine Abhängigkeit von Tech-Konzernen.'
+              : 'matrix.wwfp.global runs on our hardware in Dornbirn. No tracking, no ad networks, no dependence on tech giants.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Hardware, Strom, Internet, Pflege — das ist Arbeit, die wir mit Spenden und Vereinsmitteln tragen. Jede Nachricht, die über unseren Server läuft, hält die unabhängige Infrastruktur am Leben — und Kommunikation, die von niemandem abhängt, ist genau das, wofür WWFP steht.'
+              : 'Hardware, power, internet, maintenance — that is work we carry with donations and association funds. Every message that flows through our server keeps the independent infrastructure alive — and communication that depends on no one is exactly what WWFP stands for.'}
+          </p>
+        </div>
+      </article>
+
+      <article class="fp-article">
+        <div class="fp-article-media">
+          <img src="/images/headers/header-services.jpg" alt="Laptop mit Quellcode — Open Source" loading="lazy" />
+        </div>
+        <div class="fp-article-body">
+          <div class="fp-article-icon">📖</div>
+          <h3>{isDe ? 'Open Source' : 'Open source'}</h3>
+          <p>
+            {isDe
+              ? 'Die App basiert auf FluffyChat (AGPL-3.0). Der vollständige Quellcode ist auf app.wwfp.global verfügbar — jeder kann prüfen, was die App macht.'
+              : 'The app is based on FluffyChat (AGPL-3.0). The full source code is available on app.wwfp.global — anyone can inspect what the app does.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Kein Black Box: Jede Zeile Code ist prüfbar, auditierbar und nachvollziehbar. So baut man Vertrauen — nicht mit Versprechen, sondern mit Transparenz. Wenn etwas nicht stimmt, erfährst du es zuerst.'
+              : 'No black boxes: every line of code can be checked, audited and verified. That is how trust is built — not through promises, but through transparency. If something is wrong, you will hear about it first.'}
+          </p>
+        </div>
+      </article>
+
+      <article class="fp-article fp-article--flip">
+        <div class="fp-article-media">
+          <img src="/images/grapheneos-screen1.jpg" alt="Zwei Smartphones — eines gesperrt, eines im freien Netz" loading="lazy" />
+        </div>
+        <div class="fp-article-body">
+          <div class="fp-article-icon">📦</div>
+          <h3>{isDe ? 'Kein App Store' : 'No app store'}</h3>
+          <p>
+            {isDe
+              ? 'Die APK wird direkt von app.wwfp.global verteilt. Damit umgehen wir die Vertriebspflichten der DECR — zumindest für jetzt.'
+              : 'The APK is distributed directly from app.wwfp.global. This bypasses the DECR distribution obligations — at least for now.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Keine Store-Gebühren, keine Freigabeprozesse, kein Tormann: Du lädst die App direkt von unserem Server, prüfst die Signatur und installierst sie. Auf dem iPhone übernimmt Sideloaden den App Store — genau dazu steht die Anleitung weiter unten.'
+              : 'No store fees, no release reviews, no gatekeeper: you download the app straight from our server, check the signature and install it. On the iPhone, sideloading takes care of the App Store — the guide for that is further down this page.'}
+          </p>
+        </div>
+      </article>
 
       <div class="download-card">
         <div class="download-info">
@@ -122,57 +204,6 @@ const isDe = lang === 'de';
             ? 'Mit einer kostenlosen Apple-ID ist die Signierung 7 Tage gültig — AltStore/SideStore erneuert sie automatisch, solange das iPhone in deinem WLAN ist. Mit einem Apple-Developer-Konto (99 €/Jahr) läuft sie 90 Tage, TestFlight und Enterprise-Zugang inklusive.'
             : 'With a free Apple ID the signature is valid for 7 days — AltStore/SideStore renews it automatically as long as the iPhone is on your Wi-Fi. With an Apple Developer account (99 €/year) it runs for 90 days, including TestFlight and enterprise access.'}
         </p>
-      </div>
-
-      <div class="card">
-        <h2>{isDe ? 'Warum wir diese App gebaut haben' : 'Why we built this app'}</h2>
-        <p>
-          {isDe
-            ? 'Die EU-Digitalökosystem-Verordnung (DECR) — oft „Chatkontrolle" genannt — trifft Apps, die über große Stores vertrieben werden. Solche Apps können verpflichtet werden, bestimmte Nachweise zu erbringen und langfristig könnten Prüfpflichten entstehen. Genau deshalb verteilen wir unsere App nicht über Google Play oder den App Store, sondern direkt von unserem eigenen Server.'
-            : 'The EU Digital Ecosystems Regulation (DECR) — often called "chat control" — affects apps distributed through major stores. Such apps may be required to provide certain evidence, and long-term audit obligations may arise. That is exactly why we do not distribute our app through Google Play or the App Store, but directly from our own server.'}
-        </p>
-      </div>
-
-      <div class="card">
-        <h2>{isDe ? 'Unsere Sicherheitsstandards' : 'Our security standards'}</h2>
-        <div class="standards-grid">
-          <div class="standard">
-            <span class="icon">🔐</span>
-            <h3>{isDe ? 'Ende-zu-Ende-Verschlüsselung' : 'End-to-end encryption'}</h3>
-            <p>
-              {isDe
-                ? 'Die App nutzt Matrix mit Megolm-Verschlüsselung. Der Server sieht nur verschlüsselte Pakete — nicht den Inhalt deiner Nachrichten.'
-                : 'The app uses Matrix with Megolm encryption. The server only sees encrypted packets — not the content of your messages.'}
-            </p>
-          </div>
-          <div class="standard">
-            <span class="icon">🖥️</span>
-            <h3>{isDe ? 'Eigener Server' : 'Our own server'}</h3>
-            <p>
-              {isDe
-                ? 'matrix.wwfp.global läuft auf unserer Hardware in Dornbirn. Kein Tracking, keine Werbenetzwerke, keine Abhängigkeit von Tech-Konzernen.'
-                : 'matrix.wwfp.global runs on our hardware in Dornbirn. No tracking, no ad networks, no dependence on tech giants.'}
-            </p>
-          </div>
-          <div class="standard">
-            <span class="icon">📖</span>
-            <h3>{isDe ? 'Open Source' : 'Open source'}</h3>
-            <p>
-              {isDe
-                ? 'Die App basiert auf FluffyChat (AGPL-3.0). Der vollständige Quellcode ist auf app.wwfp.global verfügbar — jeder kann prüfen, was die App macht.'
-                : 'The app is based on FluffyChat (AGPL-3.0). The full source code is available on app.wwfp.global — anyone can inspect what the app does.'}
-            </p>
-          </div>
-          <div class="standard">
-            <span class="icon">📦</span>
-            <h3>{isDe ? 'Kein App Store' : 'No app store'}</h3>
-            <p>
-              {isDe
-                ? 'Die APK wird direkt von app.wwfp.global verteilt. Damit umgehen wir die Vertriebspflichten der DECR — zumindest für jetzt.'
-                : 'The APK is distributed directly from app.wwfp.global. This bypasses the DECR distribution obligations — at least for now.'}
-            </p>
-          </div>
-        </div>
       </div>
 
       <div class="card">
@@ -633,35 +664,46 @@ const isDe = lang === 'de';
     margin-bottom: 0.6rem;
   }
 
-  .standards-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
-    margin-top: 1rem;
-  }
-
-  .standard {
-    background: var(--paper-alt);
-    border-radius: var(--radius-md);
-    padding: 1.4rem;
-  }
-
-  .standard .icon {
+  .standards-title {
     font-size: 1.6rem;
-    display: block;
-    margin-bottom: 0.7rem;
-  }
-
-  .standard h3 {
-    font-size: 1.1rem;
     color: var(--ink);
-    margin-bottom: 0.5rem;
+    margin: 0.5rem 0 0.5rem;
   }
 
-  .standard p {
-    font-size: 0.92rem;
-    line-height: 1.6;
-    margin-bottom: 0;
+  .fp-article {
+    display: grid;
+    grid-template-columns: 11fr 13fr;
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 2.4rem;
+  }
+
+  .fp-article--flip .fp-article-media { order: 2; }
+  .fp-article--flip .fp-article-body { order: 1; }
+
+  .fp-article-media img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .fp-article-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .fp-article-body h3 {
+    font-size: 1.45rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .fp-article-body p {
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 1rem;
   }
 
   .conclusion {
@@ -706,8 +748,19 @@ const isDe = lang === 'de';
   }
 
   @media (max-width: 720px) {
-    .standards-grid {
+    .fp-article {
       grid-template-columns: 1fr;
+      gap: 1.2rem;
+      margin-top: 1.8rem;
+    }
+
+    .fp-article--flip .fp-article-media,
+    .fp-article--flip .fp-article-body {
+      order: 0;
+    }
+
+    .fp-article-media img {
+      height: 200px;
     }
 
     .download-card {

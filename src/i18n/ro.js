@@ -116,6 +116,7 @@ export const ro = {
   },
 
   nav: {
+    freePeopleChat: 'Comunicare',
 
     projects: 'Proiecte',    home: 'Acasă',
     support: 'Sprijină',

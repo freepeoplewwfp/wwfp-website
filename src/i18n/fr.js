@@ -116,6 +116,7 @@ export const fr = {
   },
 
   nav: {
+    freePeopleChat: 'Communication',
 
     projects: 'Projets',    home: "Accueil",
     support: "Soutien",
