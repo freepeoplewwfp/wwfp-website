@@ -499,13 +499,14 @@ const exampleShop = getShopBySlug('woascht-wohl');
   }
   .hero-cta--ghost:hover { background: rgba(168, 212, 30, 0.12); }
 
-  /* 6 Schritte auf dem Banner — breit verteilt, Titel bleibt in einer Zeile */
-  .shop-hero :global(.page-hero-inner--center) {
+  /* 6 Schritte auf dem Banner — breit verteilt, Titel bleibt in einer Zeile.
+     :global nötig: <section> und <h1> tragen PageHeros Scope-ID, nicht die der Shop-Seite */
+  :global(.shop-hero .page-hero-inner--center) {
     max-width: min(1680px, 94vw);
   }
 
   /* Titel zwingend 1 Zeiler — sonst quetscht alles darunter */
-  .shop-hero h1 {
+  :global(.shop-hero h1) {
     white-space: nowrap;
   }
 
@@ -552,12 +553,12 @@ const exampleShop = getShopBySlug('woascht-wohl');
   }
 
   @media (max-width: 1100px) {
-    .shop-hero h1 { white-space: normal; }
+    :global(.shop-hero h1) { white-space: normal; }
     .hero-how { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
   }
 
   @media (max-width: 700px) {
-    .shop-hero { aspect-ratio: auto; }
+    :global(.shop-hero) { aspect-ratio: auto; }
     .hero-how { grid-template-columns: 1fr; gap: 0.6rem; }
     .hero-how-step h3 { font-size: 0.9rem; }
     .hero-how-step p { font-size: 0.72rem; line-height: 1.4; }
