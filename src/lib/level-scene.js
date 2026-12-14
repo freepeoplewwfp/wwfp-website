@@ -31,15 +31,76 @@ function loadGLB(loader, url) {
   return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
 }
 
-// Asset-Prototyp: GLB laden, auf Zielhöhe skalieren, Bodentop-Offset,
-// damit ein clone bei position=(x, terrainY, z) exakt auf dem Boden steht.
+// --- Text-Sprites (Labels + Schilder) -------------------------------------
+function makeTextSprite(text, { fontSize = 42, bg = 'rgba(14,22,19,0.82)', color = '#f2efe6', pad = 18, accent = null } = {}) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = `600 ${fontSize}px system-ui, sans-serif`;
+  const w = Math.ceil(ctx.measureText(text).width) + pad * 2;
+  const h = fontSize + pad * 1.6;
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.font = `600 ${fontSize}px system-ui, sans-serif`;
+  if (bg) {
+    g.fillStyle = bg;
+    const r = 14;
+    g.beginPath();
+    g.roundRect(0, 0, w, h, r);
+    g.fill();
+  }
+  if (accent) {
+    g.fillStyle = accent;
+    g.fillRect(0, h - 10, w, 10);
+  }
+  g.fillStyle = color;
+  g.textBaseline = 'middle';
+  g.fillText(text, pad, h / 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(w / 14, h / 14, 1);
+  return sp;
+}
+
+// --- Verkaufsschild (Stange + Tafel mit Text) ------------------------------
+function makePlotSign(text, { price = '' } = {}) {
+  const grp = new THREE.Group();
+  const poleH = 5;
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.25, 0.25, poleH, 6),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.9 }),
+  );
+  pole.position.y = poleH / 2;
+  grp.add(pole);
+  // Tafel
+  const boardW = 16, boardH = 5;
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(boardW, boardH, 0.6),
+    new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.7 }),
+  );
+  board.position.y = poleH + boardH / 2 - 0.5;
+  grp.add(board);
+  const label = makeTextSprite(price ? `${text} — ${price}` : text, {
+    fontSize: 40, bg: 'rgba(24,32,28,0.9)', accent: '#c9f13a',
+  });
+  label.scale.multiplyScalar(1.15);
+  label.position.y = poleH + boardH / 2 - 0.5;
+  label.position.z = 0.5;
+  grp.add(label);
+  grp.traverse((o) => { o.userData.signText = text; });
+  return grp;
+}
+
+// Asset-Prototyp: GLB laden, auf Zielhöhe skalieren (targetH=null → 1:1 Originalgröße),
+// Bodentop-Offset, damit ein clone bei position=(x, terrainY, z) exakt auf dem Boden steht.
 async function makePrototype(loader, url, targetH) {
   const gltf = await loadGLB(loader, url);
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  const s = targetH / Math.max(size.y, 1e-6);
+  const s = targetH ? targetH / Math.max(size.y, 1e-6) : 1; // 0/null = Originalgröße (1:1)
   const holder = new THREE.Group();
   model.scale.setScalar(s);
   model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
@@ -52,6 +113,12 @@ export function createLevelScene(el, {
   name = 'Dornbirn',
   autoRotate = false,
   scatter = null,
+  pois = [],
+  hafens = [],
+  plots = [],
+  roadsUrl = null,
+  plotPrices = {},
+  onSelect = null,
 } = {}) {
   const w = el.clientWidth || 800;
   const h = el.clientHeight || 600;
@@ -86,16 +153,16 @@ export function createLevelScene(el, {
   scene.add(root);
   const loader = new GLTFLoader();
 
-  // --- Asset-Scattering (echtes Höhenraster, deterministisch) ---
-  async function scatterAssets() {
-    if (!scatter) return 0;
+  // --- Gemeinsames Höhenraster (Scatter + Infrastruktur teilen sich) ------
+  let gridCache = null;
+  async function loadGrid() {
+    if (gridCache) return gridCache;
     const res = await fetch(scatter.gridUrl);
     if (!res.ok) throw new Error('Höhenraster -> ' + res.status);
     const G = await res.json();
 
     let eMin = Infinity, eMax = -Infinity;
     for (const row of G.rows) for (const v of row) { if (v < eMin) eMin = v; if (v > eMax) eMax = v; }
-    const span = eMax - eMin;
     const n = G.n;
     // Bilinear, exakt wie das Blender-Skript (rows[v][u], v=Lat-Index, u=Lng-Index).
     function elevAt(lat, lng) {
@@ -109,18 +176,29 @@ export function createLevelScene(el, {
       return (r0[u0] * (1 - a) + r0[u1] * a) * (1 - b) + (r1[u0] * (1 - a) + r1[u1] * a) * b;
     }
     const midLat = (G.lat0 + G.lat1) / 2;
-    const SIZE_X = (G.lng1 - G.lng0) * 111 * Math.cos((midLat * Math.PI) / 180);
-    const SIZE_Y = (G.lat1 - G.lat0) * 111;
-    const SC = scatter.scale ?? 0.005;
-    // Lat/Lng → lokale Level-Koordinaten (Blender-Zup → glTF-Yup).
+    // 1:1-Maßstab: 1 Unit = 1 Meter (muss exakt zum Terrain-GLB-Build passen).
+    const SIZE_X = (G.lng1 - G.lng0) * 111320 * Math.cos((midLat * Math.PI) / 180);
+    const SIZE_Y = (G.lat1 - G.lat0) * 110574;
+    const SC = scatter.scale ?? 1;
+    // Lat/Lng → lokale Level-Koordinaten (Blender-Zup → glTF-Yup, metermaßstäbig).
+    // Root wird bereits um -center verschoben → keine weitere Offset-Subtraktion.
     const toLocal = (lat, lng, elev) => ({
       x: -SIZE_X / 2 + ((lng - G.lng0) / (G.lng1 - G.lng0)) * SIZE_X,
       z: SIZE_Y / 2 - ((lat - G.lat0) / (G.lat1 - G.lat0)) * SIZE_Y,
       y: (elev - eMin) * SC,
     });
+    gridCache = { G, eMin, eMax, span: eMax - eMin, n, elevAt, toLocal, water: scatter.waterM ?? 585 };
+    return gridCache;
+  }
 
-    const rand = mulberry32(scatter.seed ?? 20261213);
-    const water = scatter.waterM ?? 585;
+  // --- Asset-Scattering (echtes Höhenraster, deterministisch) ---
+  async function scatterAssets() {
+    if (!scatter) return 0;
+    const { G, eMin, span, toLocal, elevAt } = await loadGrid();
+    const n = G.n;
+
+    const rand = mulberry32(scatter.seed ?? 20261214);
+    const water = scatter.waterM ?? 400;
     let placed = 0;
 
     for (const item of scatter.items) {
@@ -177,6 +255,119 @@ export function createLevelScene(el, {
     return placed;
   }
 
+  // --- Infrastruktur: Straßen, WWFP-POIs, Verkauf-Grundstücke --------------
+  const selectable = []; // Klick-Ziele für den Raycaster
+  const TIER_COLORS = { beach: 0xc9f13a, street: 0xd98c5f, estate: 0xc9b18a, nature: 0x6ab04c };
+
+  async function buildInfrastructure() {
+    if (!scatter) return;
+    const { G, eMin, toLocal, elevAt, water } = await loadGrid();
+    const SC = scatter.scale ?? 1;
+    const waterY = (water - eMin) * SC;
+    const inBox = (lat, lng) => lat >= G.lat0 && lat <= G.lat1 && lng >= G.lng0 && lng <= G.lng1;
+
+    // Straßen: Hauptachsen als natürliche Trassen (Weg/Bahn, kein Asphalt) —
+    // flache, erdfarbene Röhre knapp über dem Gelände, nur über Land.
+    if (roadsUrl) {
+      try {
+        const res = await fetch(roadsUrl);
+        const roads = await res.json();
+        for (const name of Object.keys(roads)) {
+          const r = roads[name];
+          const pts3 = [];
+          for (const [lng, lat] of r.pts) {
+            if (!inBox(lat, lng)) continue;
+            const elev = elevAt(lat, lng);
+            if (elev < water + 1.5) continue; // Brücken später — erst Landstücke
+            const p = toLocal(lat, lng, elev);
+            pts3.push(new THREE.Vector3(p.x, p.y + 0.8, p.z));
+          }
+          if (pts3.length < 4) continue;
+          const curve = new THREE.CatmullRomCurve3(pts3);
+          const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 600), 1.8, 4, false);
+          const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a7355, roughness: 1.0 }));
+          root.add(road);
+        }
+      } catch (e) {
+        console.warn('Level-Szene: Straßen nicht geladen', e);
+      }
+    }
+
+    // WWFP-POIs: 1:1-Assets + Namens-Sprite + Auswahl.
+    for (const poi of pois) {
+      if (!inBox(poi.lat, poi.lng)) continue;
+      const elev = elevAt(poi.lat, poi.lng);
+      const p = toLocal(poi.lat, poi.lng, elev);
+      try {
+        const proto = await makePrototype(loader, poi.asset, null); // 1:1 Originalgröße
+        const o = proto.clone();
+        o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
+        o.position.set(p.x, p.y, p.z);
+        o.rotation.y = (poi.rotY ?? 0) * Math.PI / 180;
+        o.scale.setScalar(poi.scale ?? 1);
+        o.userData.selectable = { name: poi.name, text: poi.description, kind: 'poi' };
+        root.add(o);
+        selectable.push(o);
+        const label = makeTextSprite(poi.name, { fontSize: 36 });
+        label.scale.multiplyScalar(5); // 1:1: aus der Distanz lesbar
+        label.position.set(p.x, p.y + (poi.labelH ?? 30), p.z);
+        root.add(label);
+      } catch (e) {
+        console.warn(`Level-Szene: POI ${poi.id} nicht geladen`, e);
+      }
+    }
+
+    // Häfen: Anlegesteg-Asset am Ufer (steht auf Terrain oder auf Wasserpegel).
+    if (hafens.length) {
+      const proto = await makePrototype(loader, '/levels/assets/hafen.glb', 12).catch(() => null);
+      if (proto) {
+        for (const h of hafens) {
+          if (!inBox(h.lat, h.lng)) continue;
+          const elev = elevAt(h.lat, h.lng);
+          const p = toLocal(h.lat, h.lng, elev);
+          const o = proto.clone();
+          o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
+          o.position.set(p.x, Math.max(p.y, waterY), p.z);
+          o.rotation.y = (h.rotY ?? 0) * Math.PI / 180;
+          o.userData.selectable = { name: h.name, text: 'WWFP Hafen — Anlegesteg, Handel & Gemeinschaft', kind: 'poi' };
+          root.add(o);
+          selectable.push(o);
+          const label = makeTextSprite(h.name, { fontSize: 36, accent: '#e8b04b' });
+          label.scale.multiplyScalar(4.5);
+          label.position.set(p.x, Math.max(p.y, waterY) + 22, p.z);
+          root.add(label);
+        }
+      }
+    }
+
+    // Verkauf-Grundstücke: Markierungs-Scheibe + Schild + Auswahl.
+    for (const plot of plots) {
+      if (!inBox(plot.lat, plot.lng)) continue;
+      const elev = elevAt(plot.lat, plot.lng);
+      const p = toLocal(plot.lat, plot.lng, elev);
+      const grp = new THREE.Group();
+      grp.position.set(p.x, p.y, p.z);
+      const color = TIER_COLORS[plot.tier] ?? 0xd98c5f;
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(26, 24),
+        new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+      );
+      disc.rotation.x = -Math.PI / 2;
+      disc.position.y = 0.4;
+      grp.add(disc);
+      const sign = makePlotSign(plot.sign, { price: plotPrices[plot.tier] });
+      grp.add(sign);
+      grp.userData.selectable = {
+        name: plot.sign.replace(' for Sale', ''),
+        text: `${plot.sign} — ${plotPrices[plot.tier] || 'Preis auf Anfrage'} · Baugenehmigung: WWFP`,
+        kind: 'plot', tier: plot.tier,
+      };
+      root.add(grp);
+      selectable.push(grp);
+    }
+    console.info(`Level-Szene: Infrastruktur gebaut (${pois.length} POIs, ${hafens.length} Häfen, ${plots.length} Plots, Straßen ${roadsUrl ? 'ja' : 'nein'})`);
+  }
+
   // Terrain bekommt echte Höhen-Farben (der Blender-ValToRGB-Prozeduralramp
   // übersteht den glTF-Export nicht → hier direkt als Vertex-Colors berechnen).
   function paintTerrain(model) {
@@ -210,6 +401,7 @@ export function createLevelScene(el, {
         geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
         geo.computeVertexNormals(); // weiche Schattierung statt Facetten
         o.material.vertexColors = true;
+        o.material.side = THREE.DoubleSide; // trimesh-GLB: Winding kann flippen → Culling abschalten
         o.material.needsUpdate = true; // Shader muss neu kompiliert werden
       }
       // Wasser: auf das konfigurierte Niveau (scatter.waterM) anheben/senken.
@@ -219,9 +411,11 @@ export function createLevelScene(el, {
         o.position.y += targetY;
       }
       // Wasser-Shader: sich fortbewegende Strömung (Farbbänder entlang des Flusslaufs).
+      // uFreq skaliert die Bänder auf die Level-Größe (1:1-Meter, ca. 1 Zyklus/350 m).
       if (o.name && o.name.includes('Wasser')) {
         waterUniforms = {
           uTime: { value: 0 },
+          uFreq: { value: 0.009 },
           uDeep: { value: new THREE.Color(0.09, 0.31, 0.52) },
           uShallow: { value: new THREE.Color(0.38, 0.65, 0.74) },
         };
@@ -236,11 +430,12 @@ export function createLevelScene(el, {
             }`,
           fragmentShader: `
             uniform float uTime;
+            uniform float uFreq;
             uniform vec3 uDeep;
             uniform vec3 uShallow;
             varying vec2 vPos;
             void main() {
-              vec2 p = vPos * 0.9;
+              vec2 p = vPos * uFreq;
               // Strömungsbänder, die in Flussrichtung "laufen".
               float band1 = sin(p.x * 2.2 + p.y * 0.8 - uTime * 2.4);
               float band2 = sin(p.x * 1.1 - p.y * 2.6 + uTime * 1.7);
@@ -271,22 +466,25 @@ export function createLevelScene(el, {
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    root.position.sub(center); // Modell in Koordinatenursprung
+    root.position.sub(center); // Modell + alle in root platzierten Objekte gemeinsam zentrieren
 
     const maxDim = Math.max(size.x, size.y, size.z);
     controls.target.set(0, 0, 0);
     camera.position.set(maxDim * 0.95, maxDim * 0.85, maxDim * 1.15);
-    camera.near = Math.max(0.1, maxDim / 100);
+    camera.near = Math.max(1, maxDim / 1000);
     camera.far = maxDim * 8; // enges Near/Far-Verhältnis → saubere Tiefenauflösung (kein Terrassen-Artefakt)
     camera.updateProjectionMatrix();
-    fog.near = maxDim * 2.5;
-    fog.far = maxDim * 6; // innerhalb camera.far halten
-    controls.minDistance = maxDim * 0.2;
-    controls.maxDistance = maxDim * 4;
+    fog.near = maxDim * 1.5;
+    fog.far = maxDim * 4.5; // innerhalb camera.far halten
+    controls.minDistance = Math.max(15, maxDim * 0.003); // 1:1: nah an Gebäude ranzoomen
+    controls.maxDistance = maxDim * 3.5;
 
-    // Assets streuen (nach Zentrierung, damit root-Transform stimmt).
+    // Assets streuen + Infrastruktur (nach Zentrierung, damit root-Transform stimmt).
     if (scatter) {
-      scatterAssets().then((n) => { view.scatterCount = n; }).catch((e) => console.error('Level-Szene: Scattering fehlgeschlagen', e));
+      Promise.all([
+        scatterAssets(),
+        buildInfrastructure(),
+      ]).then(([n]) => { view.scatterCount = n; }).catch((e) => console.error('Level-Szene: Content fehlgeschlagen', e));
     }
     resolved = true;
   }, undefined, (err) => {
@@ -301,6 +499,46 @@ export function createLevelScene(el, {
     camera.updateProjectionMatrix();
   });
   ro.observe(el);
+
+  // --- Auswahl: Klick auf POI/Grundstück → Info-Label -----------------------
+  const labelEl = document.createElement('div');
+  Object.assign(labelEl.style, {
+    position: 'absolute', left: '12px', bottom: '12px', zIndex: '5',
+    maxWidth: '320px', padding: '12px 14px', borderRadius: '12px',
+    background: 'rgba(14,22,19,0.9)', color: '#f2efe6',
+    font: '0.85rem/1.5 system-ui, sans-serif', display: 'none',
+    backdropFilter: 'blur(6px)', pointerEvents: 'none',
+  });
+  el.style.position = el.style.position || 'relative';
+  el.appendChild(labelEl);
+  function showSelection(info, x, y) {
+    if (!info) { labelEl.style.display = 'none'; return; }
+    labelEl.innerHTML = `<strong style="font-size:0.95rem">${info.name}</strong><br>${info.text || ''}`;
+    labelEl.style.display = 'block';
+    if (onSelect) onSelect(info, { x, y });
+  }
+  const raycaster = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let downAt = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!downAt) return;
+    const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
+    downAt = null;
+    if (moved > 6 || !selectable.length) return; // Orbit, kein Klick
+    const rect = renderer.domElement.getBoundingClientRect();
+    ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ptr, camera);
+    const hits = raycaster.intersectObjects(selectable, true);
+    if (hits.length) {
+      let o = hits[0].object;
+      while (o && !o.userData.selectable) o = o.parent;
+      showSelection(o ? o.userData.selectable : null, e.clientX - rect.left, e.clientY - rect.top);
+    } else {
+      showSelection(null);
+    }
+  });
 
   const t0 = performance.now();
   renderer.setAnimationLoop(() => {
@@ -317,6 +555,8 @@ export function createLevelScene(el, {
     name,
     modelUrl: url,
     scatterCount: 0,
+    selectable,
+    showSelection,
     // true, sobald das GLB geladen und zentriert ist.
     isReady: () => resolved,
     setFogEnabled(on) { scene.fog = on ? fog : null; },
@@ -341,6 +581,7 @@ export function createLevelScene(el, {
       });
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
+      if (labelEl.parentNode === el) el.removeChild(labelEl);
     },
   };
 }

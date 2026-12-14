@@ -1,0 +1,82 @@
+// WWFP Metaverse — Level Dornbirn (7 km, 1:1-Maßstab, 1 Unit = 1 Meter).
+//
+// Konzept (Chris, 2026-12-14): WWFP ist der digitale Immobilienentwickler.
+// Die Geografie ist 1:1 echt (Bodensee, Rhein, Berge) — der Besucher erkennt
+// seine reale Umgebung und hat Orientierung. WWFP übernimmt die großen POIs
+// (Bahnhof, Halle, Schlösser, Häfen, Wahrzeichen), zeigt die
+// Hauptverkehrsachsen, bebaut sie mit Grundausstattung und hält alle
+// Grundstücke über Schilder ("Property for Sale" / "Beach Villa for Sale")
+// im Verkauf. Ohne WWFP und ohne Nebel-Auflösung baut niemand.
+//
+// Koordinaten: echte WGS84 (Lat/Lng) — level-scene.js projiziert sie auf
+// das Terrain. Elevation kommt aus dornbirn-fine-7km.json (Terrarium SRTM).
+
+// --- WWFP-POIs (von uns kuratierte Bauten, 1:1-Assets) ---------------------
+export const LEVEL_POIS = [
+  {
+    id: 'bahnhof-dornbirn',
+    name: 'Bahnhof Dornbirn',
+    asset: '/levels/assets/bahnhof.glb',
+    lat: 47.4243, lng: 9.6606,
+    rotY: -90, scale: 1,
+    description: 'Unser zentraler Knotenpunkt — Ankunft für alle, die WWFP beitreten wollen.',
+  },
+  {
+    id: 'montforthalle',
+    name: 'Halle Montfort',
+    asset: '/levels/assets/halle.glb',
+    lat: 47.4287, lng: 9.6522,
+    rotY: -90, scale: 1,
+    description: 'Event-Halle für Gemeinschaftsfeste, Märkte und Generalversammlungen.',
+  },
+  {
+    id: 'schloss-feldkirch',
+    name: 'Schloss am Rhein',
+    asset: '/levels/assets/hafen.glb', // Platzhalter-Asset bis echtes Schloss-GLB da ist
+    lat: 47.4194, lng: 9.6042,
+    rotY: 20, scale: 1.6,
+    description: 'Regionales Wahrzeichen — von WWFP übernommen und für die Gemeinschaft geöffnet.',
+  },
+  {
+    id: 'bergfried-hochwart',
+    name: 'Bergfried am Hang',
+    asset: '/levels/assets/rock.glb',
+    lat: 47.4330, lng: 9.6120,
+    rotY: 0, scale: 2.2,
+    description: 'Alter Bergfried auf dem Hügel — Blick über das ganze Tal bis zum See.',
+  },
+];
+
+// --- Häfen (1:1, an den echten Uferstellen) --------------------------------
+export const LEVEL_HAFENS = [
+  { id: 'hafen-hard', name: 'Hafen Hard', lat: 47.4995, lng: 9.6910, rotY: -90 },
+  { id: 'rhein-dock-sued', name: 'Rheindock Süd', lat: 47.4100, lng: 9.6720, rotY: -90 },
+  { id: 'rhein-dock-nord', name: 'Rheindock Nord', lat: 47.4400, lng: 9.6680, rotY: -90 },
+];
+
+// --- Verkaufbare Grundstücke (Schilder statt Gebäude) ----------------------
+// sign: Text auf dem Schild · tier: Preisstufe · lat/lng: echte Position.
+export const LEVEL_PLOTS = [
+  // See-Grundstücke (Beach Villas — die begehrtesten Plätze)
+  { id: 'plot-see-1', sign: 'Beach Villa for Sale', lat: 47.4935, lng: 9.7077, tier: 'beach' },
+  { id: 'plot-see-2', sign: 'Beach Villa for Sale', lat: 47.4974, lng: 9.7006, tier: 'beach' },
+  { id: 'plot-see-3', sign: 'Beach Villa for Sale', lat: 47.4990, lng: 9.7346, tier: 'beach' },
+  // Straßen-Grundstücke entlang der Hauptachsen
+  { id: 'plot-achse-1', sign: 'Property for Sale', lat: 47.4280, lng: 9.7000, tier: 'street' },
+  { id: 'plot-achse-2', sign: 'Property for Sale', lat: 47.4470, lng: 9.6520, tier: 'street' },
+  { id: 'plot-achse-3', sign: 'Property for Sale', lat: 47.3950, lng: 9.6400, tier: 'street' },
+  // Schloss-/Hügel-Grundstücke
+  { id: 'plot-huengel-1', sign: 'Estate for Sale', lat: 47.4330, lng: 9.6200, tier: 'estate' },
+  { id: 'plot-huengel-2', sign: 'Estate for Sale', lat: 47.4410, lng: 9.6350, tier: 'estate' },
+  // Wald-/Natur-Grundstücke
+  { id: 'plot-natur-1', sign: 'Nature Plot for Sale', lat: 47.3900, lng: 9.6150, tier: 'nature' },
+  { id: 'plot-natur-2', sign: 'Nature Plot for Sale', lat: 47.3830, lng: 9.6600, tier: 'nature' },
+];
+
+// --- Preisstufen (digitale Immobilien, wie im Metaverse) -------------------
+export const PLOT_PRICES = {
+  beach: 'ab 25.000 €',
+  street: 'ab 8.000 €',
+  estate: 'ab 40.000 €',
+  nature: 'ab 3.500 €',
+};
