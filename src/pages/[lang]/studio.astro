@@ -187,17 +187,18 @@ const landmarks = [
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
             activeScene = { kind, api };
           } else if (kind === 'level') {
-            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-7km.glb?v=20261214a', name: 'Dornbirn', scatter: {
-              gridUrl: '/levels/level-dornbirn/dornbirn-fine-7km.json?v=20261214a',
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-10km.glb?v=20261214b', name: 'Dornbirn', scatter: {
+              gridUrl: '/levels/level-dornbirn/dornbirn-fine-10km.json?v=20261214b',
               scale: 1, waterM: 400, waterExportM: 400, seed: 20261214,
               items: [
                 { asset: '/levels/assets/trees.glb', count: 160, target: 12, mode: 'forest' },
                 { asset: '/levels/assets/rock.glb', count: 40, target: 4, mode: 'rock' },
-                { asset: '/levels/assets/house.glb', count: 10, target: 8, mode: 'town', waterMargin: 3, center: { lat: 47.417, lng: 9.626 }, radius: 0.014 },
-                { asset: '/levels/assets/house.glb', count: 6, target: 8, mode: 'town', waterMargin: 3, center: { lat: 47.412, lng: 9.76 }, radius: 0.008 },
               ],
             }, pois: LEVEL_POIS, hafens: LEVEL_HAFENS, plots: LEVEL_PLOTS,
-            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214a', plotPrices: PLOT_PRICES });
+            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214b',
+            buildingsUrl: '/levels/level-dornbirn/buildings-10km.glb?v=20261214b',
+            center: { lat: 47.4246, lng: 9.6610 }, // Stadtmitte — Eingangs-Flight
+            plotPrices: PLOT_PRICES });
             activeScene = { kind, api };
           }
         } catch (err) {

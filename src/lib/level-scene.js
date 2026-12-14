@@ -117,6 +117,8 @@ export function createLevelScene(el, {
   hafens = [],
   plots = [],
   roadsUrl = null,
+  buildingsUrl = null, // GLB mit vorgebauten OSM-Gebäuden (server-side extrusion)
+  center = null, // { lat, lng } — Fokus-Punkt (Stadtmitte) für Kamera-Start/FlyTo
   plotPrices = {},
   onSelect = null,
 } = {}) {
@@ -149,6 +151,25 @@ export function createLevelScene(el, {
   controls.autoRotate = autoRotate;
   controls.autoRotateSpeed = 0.6;
 
+  // --- Kamera-Flight (weiche Bewegung zu einem Lat/Lng-Punkt) --------------
+  let flight = null;
+  function startFlight(toP, toT, dur = 1400) {
+    flight = { t0: performance.now(), dur, fromP: camera.position.clone(), fromT: controls.target.clone(), toP, toT };
+  }
+  function flyToLatLng(lat, lng, { dist = 80, rise = 0.55, dur = 1400 } = {}) {
+    if (!gridCache) return false; // Grid noch nicht geladen
+    const { toLocal, elevAt } = gridCache;
+    const e = elevAt(lat, lng);
+    const lp = toLocal(lat, lng, e);
+    const world = root.localToWorld(new THREE.Vector3(lp.x, lp.y, lp.z));
+    startFlight(
+      new THREE.Vector3(world.x + dist * 0.55, world.y + dist * rise, world.z + dist * 0.8),
+      new THREE.Vector3(world.x, world.y + 4, world.z),
+      dur,
+    );
+    return true;
+  }
+
   const root = new THREE.Group();
   scene.add(root);
   const loader = new GLTFLoader();
@@ -163,14 +184,15 @@ export function createLevelScene(el, {
 
     let eMin = Infinity, eMax = -Infinity;
     for (const row of G.rows) for (const v of row) { if (v < eMin) eMin = v; if (v > eMax) eMax = v; }
-    const n = G.n;
+    const nU = G.nU ?? G.n; // Lng-Zellen
+    const nV = G.nV ?? G.n; // Lat-Zellen
     // Bilinear, exakt wie das Blender-Skript (rows[v][u], v=Lat-Index, u=Lng-Index).
     function elevAt(lat, lng) {
-      const fu = (lng - G.lng0) / (G.lng1 - G.lng0) * n;
-      const fv = (lat - G.lat0) / (G.lat1 - G.lat0) * n;
-      const u0 = Math.max(0, Math.min(n - 1, Math.floor(fu)));
-      const v0 = Math.max(0, Math.min(n - 1, Math.floor(fv)));
-      const u1 = Math.min(n - 1, u0 + 1), v1 = Math.min(n - 1, v0 + 1);
+      const fu = (lng - G.lng0) / (G.lng1 - G.lng0) * nU;
+      const fv = (lat - G.lat0) / (G.lat1 - G.lat0) * nV;
+      const u0 = Math.max(0, Math.min(nU - 1, Math.floor(fu)));
+      const v0 = Math.max(0, Math.min(nV - 1, Math.floor(fv)));
+      const u1 = Math.min(nU - 1, u0 + 1), v1 = Math.min(nV - 1, v0 + 1);
       const a = fu - u0, b = fv - v0;
       const r0 = G.rows[v0], r1 = G.rows[v1];
       return (r0[u0] * (1 - a) + r0[u1] * a) * (1 - b) + (r1[u0] * (1 - a) + r1[u1] * a) * b;
@@ -187,7 +209,7 @@ export function createLevelScene(el, {
       z: SIZE_Y / 2 - ((lat - G.lat0) / (G.lat1 - G.lat0)) * SIZE_Y,
       y: (elev - eMin) * SC,
     });
-    gridCache = { G, eMin, eMax, span: eMax - eMin, n, elevAt, toLocal, water: scatter.waterM ?? 585 };
+    gridCache = { G, eMin, eMax, span: eMax - eMin, nU, nV, elevAt, toLocal, water: scatter.waterM ?? 585 };
     return gridCache;
   }
 
@@ -195,7 +217,7 @@ export function createLevelScene(el, {
   async function scatterAssets() {
     if (!scatter) return 0;
     const { G, eMin, span, toLocal, elevAt } = await loadGrid();
-    const n = G.n;
+    const nV = G.nV ?? G.n;
 
     const rand = mulberry32(scatter.seed ?? 20261214);
     const water = scatter.waterM ?? 400;
@@ -315,23 +337,37 @@ export function createLevelScene(el, {
       }
     }
 
-    // WWFP-POIs: 1:1-Assets + Namens-Sprite + Auswahl.
+    // WWFP-POIs: 1:1-Assets + Namens-Sprite + Auswahl. Ohne asset = Platz
+    // (goldene Scheibe + großes Label, z.B. Marktplatz).
     for (const poi of pois) {
       if (!inBox(poi.lat, poi.lng)) continue;
       const elev = elevAt(poi.lat, poi.lng);
       const p = toLocal(poi.lat, poi.lng, elev);
+      const sel = { name: poi.name, text: poi.description, kind: poi.kind ?? 'poi', lat: poi.lat, lng: poi.lng, flyDist: poi.flyDist ?? 80 };
       try {
-        const proto = await makePrototype(loader, poi.asset, null); // 1:1 Originalgröße
-        const o = proto.clone();
-        o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
-        o.position.set(p.x, p.y, p.z);
-        o.rotation.y = (poi.rotY ?? 0) * Math.PI / 180;
-        o.scale.setScalar(poi.scale ?? 1);
-        o.userData.selectable = { name: poi.name, text: poi.description, kind: 'poi' };
-        root.add(o);
-        selectable.push(o);
-        const label = makeTextSprite(poi.name, { fontSize: 36 });
-        label.scale.multiplyScalar(5); // 1:1: aus der Distanz lesbar
+        if (poi.asset) {
+          const proto = await makePrototype(loader, poi.asset, null); // 1:1 Originalgröße
+          const o = proto.clone();
+          o.traverse((c) => { if (c.name === 'Ground') c.visible = false; });
+          o.position.set(p.x, p.y, p.z);
+          o.rotation.y = (poi.rotY ?? 0) * Math.PI / 180;
+          o.scale.setScalar(poi.scale ?? 1);
+          o.userData.selectable = sel;
+          root.add(o);
+          selectable.push(o);
+        } else {
+          const disc = new THREE.Mesh(
+            new THREE.CircleGeometry(14, 28),
+            new THREE.MeshStandardMaterial({ color: 0xe8b04b, transparent: true, opacity: 0.5, side: THREE.DoubleSide }),
+          );
+          disc.rotation.x = -Math.PI / 2;
+          disc.position.set(p.x, p.y + 0.5, p.z);
+          disc.userData.selectable = sel;
+          root.add(disc);
+          selectable.push(disc);
+        }
+        const label = makeTextSprite(poi.name, { fontSize: 40, accent: poi.accent ? '#e8b04b' : (poi.kind === 'plaza' ? '#e8b04b' : null) });
+        label.scale.multiplyScalar(poi.kind === 'plaza' ? 8 : 5);
         label.position.set(p.x, p.y + (poi.labelH ?? 30), p.z);
         root.add(label);
       } catch (e) {
@@ -382,12 +418,39 @@ export function createLevelScene(el, {
       grp.userData.selectable = {
         name: plot.sign.replace(' for Sale', ''),
         text: `${plot.sign} — ${plotPrices[plot.tier] || 'Preis auf Anfrage'} · Baugenehmigung: WWFP`,
-        kind: 'plot', tier: plot.tier,
+        kind: 'plot', tier: plot.tier, lat: plot.lat, lng: plot.lng, flyDist: 45,
       };
       root.add(grp);
       selectable.push(grp);
     }
     console.info(`Level-Szene: Infrastruktur gebaut (${pois.length} POIs, ${hafens.length} Häfen, ${plots.length} Plots, Straßen ${roadsUrl ? 'ja' : 'nein'})`);
+  }
+
+  // --- Bebauung (OSM-Footprints) ------------------------------------------
+  // buildings.json: [{ p: [[lng, lat], ...], h: Höhe (m), t: Farbindex }]
+  // Jedes Gebäude wird als Extrusion (Shape → ExtrudeGeometry) gebaut und
+  // in EINEM einzigen Mesh zusammengefasst (Vertex-Colors), damit es auf
+  // schwachen Geräten flüssig bleibt. Höhe kommt aus dem echten Raster.
+  async function buildBuildings() {
+    if (!buildingsUrl) return 0;
+    try {
+      const gltf = await loadGLB(loader, buildingsUrl);
+      const model = gltf.scene;
+      // Vertex-Colors aus dem GLB beibehalten; Material an das Level anpassen.
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.material.roughness = 0.92;
+          o.material.metalness = 0.02;
+        }
+      });
+      model.name = 'Buildings';
+      root.add(model);
+      console.info(`Level-Szene: OSM-Gebäude GLB geladen (${buildingsUrl})`);
+      return 1;
+    } catch (e) {
+      console.warn('Level-Szene: Gebäude GLB nicht geladen', e);
+      return 0;
+    }
   }
 
   // Terrain bekommt echte Höhen-Farben (der Blender-ValToRGB-Prozeduralramp
@@ -493,20 +556,27 @@ export function createLevelScene(el, {
     const maxDim = Math.max(size.x, size.y, size.z);
     controls.target.set(0, 0, 0);
     camera.position.set(maxDim * 0.95, maxDim * 0.85, maxDim * 1.15);
-    camera.near = Math.max(1, maxDim / 1000);
-    camera.far = maxDim * 8; // enges Near/Far-Verhältnis → saubere Tiefenauflösung (kein Terrassen-Artefakt)
+    camera.near = 2; // nah an Gebäude ranzoomen, ohne Clipping
+    camera.far = maxDim * 6; // enges Near/Far-Verhältnis → saubere Tiefenauflösung
     camera.updateProjectionMatrix();
     fog.near = maxDim * 1.5;
     fog.far = maxDim * 4.5; // innerhalb camera.far halten
-    controls.minDistance = Math.max(15, maxDim * 0.003); // 1:1: nah an Gebäude ranzoomen
-    controls.maxDistance = maxDim * 3.5;
+    controls.minDistance = 5; // 1:1: zwischen Gebäuden herumfliegen
+    controls.maxDistance = maxDim * 2;
 
-    // Assets streuen + Infrastruktur (nach Zentrierung, damit root-Transform stimmt).
+    // Assets streuen + Infrastruktur + Bebauung (nach Zentrierung, damit root-Transform stimmt).
     if (scatter) {
       Promise.all([
         scatterAssets(),
         buildInfrastructure(),
-      ]).then(([n]) => { view.scatterCount = n; }).catch((e) => console.error('Level-Szene: Content fehlgeschlagen', e));
+        buildBuildings(),
+      ]).then(([n]) => {
+        view.scatterCount = n;
+        // Eingangs-Flight: von der Übersicht in die Stadtmitte.
+        if (center && flyToLatLng(center.lat, center.lng, { dist: 320, rise: 0.6, dur: 1800 })) {
+          console.info('Level-Szene: Eingangs-Flight zur Stadtmitte');
+        }
+      }).catch((e) => console.error('Level-Szene: Content fehlgeschlagen', e));
     }
     resolved = true;
   }, undefined, (err) => {
@@ -556,7 +626,10 @@ export function createLevelScene(el, {
     if (hits.length) {
       let o = hits[0].object;
       while (o && !o.userData.selectable) o = o.parent;
-      showSelection(o ? o.userData.selectable : null, e.clientX - rect.left, e.clientY - rect.top);
+      const info = o ? o.userData.selectable : null;
+      showSelection(info, e.clientX - rect.left, e.clientY - rect.top);
+      // Auf den Ort zufliegen (Labels werden dadurch lesbar).
+      if (info && typeof info.lat === 'number') flyToLatLng(info.lat, info.lng, { dist: info.flyDist ?? 60 });
     } else {
       showSelection(null);
     }
@@ -565,6 +638,13 @@ export function createLevelScene(el, {
   const t0 = performance.now();
   renderer.setAnimationLoop(() => {
     if (waterUniforms) waterUniforms.uTime.value = (performance.now() - t0) / 1000;
+    if (flight) {
+      const k = Math.min(1, (performance.now() - flight.t0) / flight.dur);
+      const ease = k * k * (3 - 2 * k); // smoothstep
+      camera.position.lerpVectors(flight.fromP, flight.toP, ease);
+      controls.target.lerpVectors(flight.fromT, flight.toT, ease);
+      if (k >= 1) flight = null;
+    }
     controls.update();
     renderer.render(scene, camera);
   });
@@ -581,6 +661,8 @@ export function createLevelScene(el, {
     showSelection,
     // true, sobald das GLB geladen und zentriert ist.
     isReady: () => resolved,
+    // Kamera weich zu einem Lat/Lng-Punkt fliegen (dist = Kameraabstand in m).
+    flyTo: (lat, lng, opts) => flyToLatLng(lat, lng, opts),
     setFogEnabled(on) { scene.fog = on ? fog : null; },
     setAutoRotate(on) { controls.autoRotate = !!on; },
     // Debug/Preview: Kamera direkt positionieren (x,y,z + optional Target).

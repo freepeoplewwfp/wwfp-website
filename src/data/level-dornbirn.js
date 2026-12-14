@@ -14,6 +14,24 @@
 // --- WWFP-POIs (von uns kuratierte Bauten, 1:1-Assets) ---------------------
 export const LEVEL_POIS = [
   {
+    id: 'stadtmitte-marktplatz',
+    name: 'Stadtmitte Dornbirn — Marktplatz',
+    kind: 'plaza',
+    lat: 47.4246, lng: 9.6610,
+    labelH: 45, flyDist: 110,
+    description: 'Herz der Stadt. Hier beginnt jede Tour durch Dornbirn — rundum echte Bebauung (OSM).',
+  },
+  {
+    id: 'free-people-haus',
+    name: 'Free People — Unser Haus',
+    asset: '/levels/assets/house.glb',
+    accent: true,
+    lat: 47.41006, lng: 9.76360,
+    rotY: 90, scale: 1.5,
+    labelH: 22, flyDist: 45,
+    description: 'Unser Zuhause: Watzenegg 10, 6850 Dornbirn. WWFP hat hier sein Herz.',
+  },
+  {
     id: 'bahnhof-dornbirn',
     name: 'Bahnhof Dornbirn',
     asset: '/levels/assets/bahnhof.glb',
