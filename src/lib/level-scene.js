@@ -280,7 +280,7 @@ export function createLevelScene(el, {
 
   // --- Infrastruktur: Straßen, WWFP-POIs, Verkauf-Grundstücke --------------
   const selectable = []; // Klick-Ziele für den Raycaster
-  const TIER_COLORS = { beach: 0xc9f13a, street: 0xd98c5f, estate: 0xc9b18a, nature: 0x6ab04c };
+  const TIER_COLORS = { view: 0xc9f13a, valley: 0xd98c5f, street: 0xd98c5f, forest: 0x6ab04c };
 
   async function buildInfrastructure() {
     if (!scatter) return;

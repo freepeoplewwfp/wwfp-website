@@ -83,35 +83,42 @@ export const LEVEL_POIS = [
 ];
 
 // --- Häfen (1:1, an den echten Uferstellen) --------------------------------
+// (Hafen Hard + Rheindocks liegen außerhalb der 7-km-Kiste um das Haus —
+//  kommen ins Rheintal-Region-Level. Hier: Anlegesteg an der Dornbirner Ache.)
 export const LEVEL_HAFENS = [
-  { id: 'hafen-hard', name: 'Hafen Hard', lat: 47.4995, lng: 9.6910, rotY: -90 },
-  { id: 'rhein-dock-sued', name: 'Rheindock Süd', lat: 47.4100, lng: 9.6720, rotY: -90 },
-  { id: 'rhein-dock-nord', name: 'Rheindock Nord', lat: 47.4400, lng: 9.6680, rotY: -90 },
+  { id: 'ache-dock-nord', name: 'Ache-Dock Nord', lat: 47.4496, lng: 9.7118, rotY: -90 },
+  { id: 'ache-dock-sued', name: 'Ache-Dock Süd', lat: 47.4204, lng: 9.7232, rotY: -90 },
 ];
 
 // --- Verkaufbare Grundstücke (Schilder statt Gebäude) ----------------------
 // sign: Text auf dem Schild · tier: Preisstufe · lat/lng: echte Position.
+// Alle Plots innerhalb der 7-km-Kiste um das Haus (2026-12-14 neu sortiert),
+// Haus als Wertanker (View-Plots = begehrteste Lage, direkt an der Community).
 export const LEVEL_PLOTS = [
-  // See-Grundstücke (Beach Villas — die begehrtesten Plätze)
-  { id: 'plot-see-1', sign: 'Beach Villa for Sale', lat: 47.4935, lng: 9.7077, tier: 'beach' },
-  { id: 'plot-see-2', sign: 'Beach Villa for Sale', lat: 47.4974, lng: 9.7006, tier: 'beach' },
-  { id: 'plot-see-3', sign: 'Beach Villa for Sale', lat: 47.4990, lng: 9.7346, tier: 'beach' },
-  // Straßen-Grundstücke entlang der Hauptachsen
-  { id: 'plot-achse-1', sign: 'Property for Sale', lat: 47.4280, lng: 9.7000, tier: 'street' },
-  { id: 'plot-achse-2', sign: 'Property for Sale', lat: 47.4470, lng: 9.6520, tier: 'street' },
-  { id: 'plot-achse-3', sign: 'Property for Sale', lat: 47.3950, lng: 9.6400, tier: 'street' },
-  // Schloss-/Hügel-Grundstücke
-  { id: 'plot-huengel-1', sign: 'Estate for Sale', lat: 47.4330, lng: 9.6200, tier: 'estate' },
-  { id: 'plot-huengel-2', sign: 'Estate for Sale', lat: 47.4410, lng: 9.6350, tier: 'estate' },
-  // Wald-/Natur-Grundstücke
-  { id: 'plot-natur-1', sign: 'Nature Plot for Sale', lat: 47.3900, lng: 9.6150, tier: 'nature' },
-  { id: 'plot-natur-2', sign: 'Nature Plot for Sale', lat: 47.3830, lng: 9.6600, tier: 'nature' },
+  // View-Grundstücke am Hang um unser Haus (Seitenkette, Blick ins Tal)
+  { id: 'plot-view-1', sign: 'View Estate for Sale', lat: 47.4135, lng: 9.7720, tier: 'view' },
+  { id: 'plot-view-2', sign: 'View Estate for Sale', lat: 47.4105, lng: 9.7780, tier: 'view' },
+  { id: 'plot-view-3', sign: 'WWFP Community Land', lat: 47.4125, lng: 9.7685, tier: 'view' },
+  // Altstadt / Tal (Marktplatz, Oberdorf) — fußläufig zur Community
+  { id: 'plot-valley-1', sign: 'Town Plot for Sale', lat: 47.4125, lng: 9.7390, tier: 'valley' },
+  { id: 'plot-valley-2', sign: 'Town Plot for Sale', lat: 47.4165, lng: 9.7470, tier: 'valley' },
+  { id: 'plot-valley-3', sign: 'Town Plot for Sale', lat: 47.4115, lng: 9.7455, tier: 'valley' },
+  // Straßengrundstücke Richtung Bregenz (L203/L41)
+  { id: 'plot-strasse-1', sign: 'Property for Sale', lat: 47.4450, lng: 9.7350, tier: 'street' },
+  { id: 'plot-strasse-2', sign: 'Property for Sale', lat: 47.4600, lng: 9.7420, tier: 'street' },
+  // Wolfurt (Norden)
+  { id: 'plot-wolfurt-1', sign: 'Property for Sale', lat: 47.4660, lng: 9.7570, tier: 'street' },
+  // Ems (Rheintal, Südwesten)
+  { id: 'plot-ems-1', sign: 'Property for Sale', lat: 47.3680, lng: 9.6950, tier: 'street' },
+  // Wald-/Natur-Grundstücke (östliche Hügel, Heilenberg/Kehlegg)
+  { id: 'plot-wald-1', sign: 'Forest Plot for Sale', lat: 47.4180, lng: 9.7950, tier: 'forest' },
+  { id: 'plot-wald-2', sign: 'Forest Plot for Sale', lat: 47.4260, lng: 9.8100, tier: 'forest' },
 ];
 
 // --- Preisstufen (digitale Immobilien, wie im Metaverse) -------------------
 export const PLOT_PRICES = {
-  beach: 'ab 25.000 €',
+  view: 'ab 25.000 €',
+  valley: 'ab 12.000 €',
   street: 'ab 8.000 €',
-  estate: 'ab 40.000 €',
-  nature: 'ab 3.500 €',
+  forest: 'ab 3.500 €',
 };
