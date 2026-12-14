@@ -142,6 +142,51 @@ const isDe = lang === 'de';
       </article>
 
       <div class="card">
+        <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
+        <p>
+          {isDe
+            ? 'Free People App ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
+            : 'Free People App is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
+        </p>
+        <p>
+          {isDe
+            ? 'Die App ist außerdem die Grundlage unseres Mesh-Netzwerks: Gerät spricht mit Gerät, direkt und ohne dazwischengeschalteten Server. Falls eines Tages die großen Netze ausfallen oder beschränkt werden, können wir so eigenes Internet betreiben — lokal, gemeinschaftlich, von uns kontrolliert. Und weil alles Ende-zu-Ende-verschlüsselt ist, bleibt deine Kommunikation sicher — auch auf unserem eigenen Netz.'
+            : 'The app is also the foundation of our mesh network: device talks to device, directly and without a server in between. If one day the big networks go down or get restricted, we can run our own internet that way — local, communal, controlled by us. And because everything is end-to-end encrypted, your communication stays safe — even on our own network.'}
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
+        <p>
+          {isDe
+            ? 'Wir fragen nach Name, E-Mail-Adresse und Postanschrift, weil Free People App als Mitgliedsclub geführt wird: So wissen wir, wer dabei ist, können dir deinen persönlichen Aktivierungscode ausstellen und den Verein ordnungsgemäß führen. Das ist der ganze Zweck — nicht mehr.'
+            : 'We ask for your name, email address and postal address because Free People App is run as a membership club: this lets us know who is part of it, issue your personal activation code, and run the association properly. That is the entire purpose — nothing more.'}
+        </p>
+        <ul>
+          <li>{isDe ? 'Nicht an Dritte verkauft. Nicht heute, nicht später.' : 'Not sold to third parties. Not today, not later.'}</li>
+          <li>{isDe ? 'Keine eigene Werbung: Wir senden keine Werbe-Mails und nutzen keine Daten für Anzeigen.' : 'No own advertising: We send no advertising emails and use no data for ads.'}</li>
+          <li>{isDe ? 'Kein Tracking, kein Profil: Weder in der App noch auf dem Server.' : 'No tracking, no profiling: neither in the app nor on the server.'}</li>
+          <li>
+            {isDe
+              ? 'Wenn du über unsere Aktivitäten auf dem Laufenden bleiben willst: Folge uns freiwillig auf Facebook und Instagram — wie alles andere auch, ohne dass wir dafür deine Daten brauchen.'
+              : 'If you want to stay up to date with our activities: follow us on Facebook and Instagram — voluntarily, like everything else, without us needing your data for it.'}
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>{isDe ? 'Quellcode & Lizenz' : 'Source code & license'}</h2>
+        <p>
+          {isDe
+            ? 'Free People App ist unter AGPL-3.0-or-later lizenziert. Der vollständige Quellcode (inkl. unserer Änderungen) steht auf app.wwfp.global zum Download bereit. Wenn du die App änderst und weiterverbreitest, musst du den Quellcode ebenfalls anbieten.'
+            : 'Free People App is licensed under AGPL-3.0-or-later. The full source code (including our changes) is available for download on app.wwfp.global. If you modify the app and redistribute it, you must also offer the source code.'}
+        </p>
+        <a class="source-link" href="https://app.wwfp.global/free-people-chat-1.0.3-source.tar.gz">
+          {isDe ? 'Quellcode herunterladen (tar.gz)' : 'Download source code (tar.gz)'}
+        </a>
+      </div>
+
+      <div class="card">
         <h2>{isDe ? 'Ehrliche Grenzen' : 'Honest limitations'}</h2>
         <p>
           {isDe
@@ -230,51 +275,6 @@ const isDe = lang === 'de';
             ? 'Wichtig: Mitgliedschaft ist Spende mit Club-Vorzügen, kein Sponsoring — du kaufst keine Werbefläche. Goodies werden über das Vereinskonto finanziert und mit Zweck-Code gebucht; mehr als der Mindestbeitrag wird immer als Goodie-Upgrade verwendet.'
             : 'Important: membership is a donation with club benefits, not sponsorship — you are not buying advertising space. Goodies are financed through the association account and booked with a purpose code; anything above the minimum contribution is always used as a goodie upgrade.'}
         </p>
-      </div>
-
-      <div class="card">
-        <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
-        <p>
-          {isDe
-            ? 'Wir fragen nach Name, E-Mail-Adresse und Postanschrift, weil Free People App als Mitgliedsclub geführt wird: So wissen wir, wer dabei ist, können dir deinen persönlichen Aktivierungscode ausstellen und den Verein ordnungsgemäß führen. Das ist der ganze Zweck — nicht mehr.'
-            : 'We ask for your name, email address and postal address because Free People App is run as a membership club: this lets us know who is part of it, issue your personal activation code, and run the association properly. That is the entire purpose — nothing more.'}
-        </p>
-        <ul>
-          <li>{isDe ? 'Nicht an Dritte verkauft. Nicht heute, nicht später.' : 'Not sold to third parties. Not today, not later.'}</li>
-          <li>{isDe ? 'Keine eigene Werbung: Wir senden keine Werbe-Mails und nutzen keine Daten für Anzeigen.' : 'No own advertising: We send no advertising emails and use no data for ads.'}</li>
-          <li>{isDe ? 'Kein Tracking, kein Profil: Weder in der App noch auf dem Server.' : 'No tracking, no profiling: neither in the app nor on the server.'}</li>
-          <li>
-            {isDe
-              ? 'Wenn du über unsere Aktivitäten auf dem Laufenden bleiben willst: Folge uns freiwillig auf Facebook und Instagram — wie alles andere auch, ohne dass wir dafür deine Daten brauchen.'
-              : 'If you want to stay up to date with our activities: follow us on Facebook and Instagram — voluntarily, like everything else, without us needing your data for it.'}
-          </li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
-        <p>
-          {isDe
-            ? 'Free People App ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
-            : 'Free People App is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
-        </p>
-        <p>
-          {isDe
-            ? 'Die App ist außerdem die Grundlage unseres Mesh-Netzwerks: Gerät spricht mit Gerät, direkt und ohne dazwischengeschalteten Server. Falls eines Tages die großen Netze ausfallen oder beschränkt werden, können wir so eigenes Internet betreiben — lokal, gemeinschaftlich, von uns kontrolliert. Und weil alles Ende-zu-Ende-verschlüsselt ist, bleibt deine Kommunikation sicher — auch auf unserem eigenen Netz.'
-            : 'The app is also the foundation of our mesh network: device talks to device, directly and without a server in between. If one day the big networks go down or get restricted, we can run our own internet that way — local, communal, controlled by us. And because everything is end-to-end encrypted, your communication stays safe — even on our own network.'}
-        </p>
-      </div>
-
-      <div class="card">
-        <h2>{isDe ? 'Quellcode & Lizenz' : 'Source code & license'}</h2>
-        <p>
-          {isDe
-            ? 'Free People App ist unter AGPL-3.0-or-later lizenziert. Der vollständige Quellcode (inkl. unserer Änderungen) steht auf app.wwfp.global zum Download bereit. Wenn du die App änderst und weiterverbreitest, musst du den Quellcode ebenfalls anbieten.'
-            : 'Free People App is licensed under AGPL-3.0-or-later. The full source code (including our changes) is available for download on app.wwfp.global. If you modify the app and redistribute it, you must also offer the source code.'}
-        </p>
-        <a class="source-link" href="https://app.wwfp.global/free-people-chat-1.0.3-source.tar.gz">
-          {isDe ? 'Quellcode herunterladen (tar.gz)' : 'Download source code (tar.gz)'}
-        </a>
       </div>
 
       <div class="card">
