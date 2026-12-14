@@ -6,43 +6,35 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <!-- compact footer: eine Zeile Links + dünner Legal-Zeile, wie ein Cookie-Banner klein -->
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <img src="/images/wwfp-logo-footer.png" alt="WWFP Logo" class="footer-logo-img" />
-        <span class="footer-logo-text">WWFP</span>
-        <span class="footer-tagline">Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.</span>
-      </div>
-      <nav class="footer-links" aria-label="Footer">
-        <a href={`/${lang}/get-involved`}>{t.getInvolved.passiveTitle.replace('Become a ', '')}</a>
-        <a href={`/${lang}/get-involved`}>{t.getInvolved.activeTitle.replace('Become an ', '')}</a>
-        <a href={`/${lang}/what-we-do`}>{t.nav.whatWeDo || 'Was wir tun'}</a>
-        <a href={`/${lang}/support`}>{t.nav.support}</a>
-        <a href={`/${lang}/services`}>{t.nav.services || 'Leistungen'}</a>
-        <a href={`/${lang}/code-of-conduct`}>{t.codeOfConduct.title}</a>
-        <a href={`/${lang}/values`}>{t.values && t.values.title ? t.values.title : 'Werte'}</a>
-        <a href={`/${lang}/privacy`}>{t.nav.privacy || 'Privatsphäre'}</a>
-      </nav>
-      <div class="footer-contact">
-        <span>{t.contact.address}</span>
-        <a href="mailto:info@wwfp.global">info@wwfp.global</a>
-        <a href="https://wa.me/436505972706" target="_blank">WhatsApp</a>
-        <a href="https://t.me/wwfp_people_org" target="_blank">Telegram</a>
-        <a href="https://www.youtube.com/@wwfp_people_org" target="_blank">YouTube</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p>© {year} {t.footer.rights}</p>
-      <div class="footer-langs">
+  <!-- Ultra-kompakt (2026-12-14, Chris): ein fließender Block, ~1/8 Bildschirmhöhe, kein Stapeln -->
+  <div class="fwrap">
+    <span class="fbrand">
+      <img src="/images/wwfp-logo-footer.png" alt="WWFP Logo" class="flogo" />
+      <strong>WWFP</strong>
+      <span class="ftag">Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.</span>
+    </span>
+    <nav class="fflow" aria-label="Footer">
+      <a href={`/${lang}/get-involved`}>{t.getInvolved.passiveTitle.replace('Become a ', '')}</a>
+      <a href={`/${lang}/get-involved`}>{t.getInvolved.activeTitle.replace('Become an ', '')}</a>
+      <a href={`/${lang}/what-we-do`}>{t.nav.whatWeDo || 'Was wir tun'}</a>
+      <a href={`/${lang}/support`}>{t.nav.support}</a>
+      <a href={`/${lang}/services`}>{t.nav.services || 'Leistungen'}</a>
+      <a href={`/${lang}/code-of-conduct`}>{t.codeOfConduct.title}</a>
+      <a href={`/${lang}/values`}>{t.values && t.values.title ? t.values.title : 'Werte'}</a>
+      <a href={`/${lang}/privacy`}>{t.nav.privacy || 'Privatsphäre'}</a>
+      <span class="faddr">{t.contact.address}</span>
+      <a href="https://wa.me/436505972706" target="_blank">WhatsApp</a>
+      <a href="https://t.me/wwfp_people_org" target="_blank">Telegram</a>
+      <a href="https://www.youtube.com/@wwfp_people_org" target="_blank">YouTube</a>
+      <span class="fcopy">© {year} {t.footer.rights}</span>
+      <span class="flangs">
         {Object.values(languages).map(l => (
-          <a href={`/${l.code}`} class={l.code === lang ? 'footer-lang active' : 'footer-lang'}>
+          <a href={`/${l.code}`} class={l.code === lang ? 'flang active' : 'flang'}>
             {l.flag}
           </a>
         ))}
-      </div>
-    </div>
+      </span>
+    </nav>
   </div>
 </footer>
 
@@ -50,116 +42,90 @@ const year = new Date().getFullYear();
 .site-footer {
   background: var(--pine);
   color: #9db8a5;
-  padding: 1.1rem 0 0.8rem;
+  padding: 0.55rem 0;
   margin-top: 0;
 }
 
-.footer-top {
+.fwrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
   flex-wrap: wrap;
-  margin-bottom: 0.7rem;
+  gap: 0.2rem 0.9rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
 }
 
-.footer-brand {
-  display: flex;
+.fbrand {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
 }
 
-.footer-logo-img {
-  max-width: 26px;
-  height: auto;
+.flogo {
+  height: 22px;
+  width: auto;
 }
 
-.footer-logo-text {
+.fbrand strong {
   font-family: var(--font-head);
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #fff;
 }
 
-.footer-tagline {
-  font-size: 0.78rem;
-  line-height: 1.3;
+.ftag {
+  font-size: 0.72rem;
   color: #cfe3d4;
 }
 
-.footer-links {
-  display: flex;
+.fflow {
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem 1.1rem;
   flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  margin-left: auto;
 }
 
-.footer-links a,
-.footer-contact a {
+.fflow a {
   color: #9db8a5;
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   transition: color var(--transition);
+  white-space: nowrap;
 }
 
-.footer-links a:hover,
-.footer-contact a:hover {
+.fflow a:hover {
   color: var(--lime);
 }
 
-.footer-contact {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem 1rem;
-  flex-wrap: wrap;
-  font-size: 0.8rem;
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--pine-line);
-  padding-top: 0.6rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.footer-bottom p {
-  font-size: 0.75rem;
-  margin: 0;
+.fcopy {
   color: #7fa18b;
 }
 
-.footer-langs {
-  display: flex;
-  gap: 0.5rem;
+.faddr {
+  color: #9db8a5;
+  white-space: nowrap;
 }
 
-.footer-lang {
-  font-size: 1.05rem;
+.flangs {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.flang {
+  font-size: 0.95rem;
   opacity: 0.5;
   text-decoration: none;
   transition: opacity var(--transition);
 }
 
-.footer-lang.active,
-.footer-lang:hover {
+.flang.active,
+.flang:hover {
   opacity: 1;
-}
-
-@media (max-width: 768px) {
-  .footer-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.7rem;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    text-align: center;
-  }
 }
 </style>
