@@ -13,6 +13,31 @@
 
 // --- WWFP-POIs (von uns kuratierte Bauten, 1:1-Assets) ---------------------
 export const LEVEL_POIS = [
+  // Ortsnamen (große Labels, keine Assets) — Orientierung im 7km-Level.
+  {
+    id: 'stadt-dornbirn',
+    name: 'DORNBIRN',
+    kind: 'city',
+    lat: 47.4165, lng: 9.7460, // Stadtzentrum (OSM-Siedlungskern)
+    labelH: 170,
+    description: 'Dornbirn — unsere Stadt. Die große Siedlung hier ist Dornbirn selbst (OSM-Dichte, Marktplatz in der Mitte).',
+  },
+  {
+    id: 'ort-wolfurt',
+    name: 'WOLFURT',
+    kind: 'city',
+    lat: 47.4667813, lng: 9.7501970, // OSM: Wolfurt
+    labelH: 120,
+    description: 'Wolfurt — nördlicher Nachbar, ~8 km ab dem Marktplatz (Navi-Referenz Chris, 2026-12-14).',
+  },
+  {
+    id: 'ort-ems',
+    name: 'EMS (Dornbirn)',
+    kind: 'city',
+    lat: 47.3648, lng: 9.6890, // Dornbirner Stadtteil im Rheintal (OSM-Dichte ~960 Gebäude)
+    labelH: 120,
+    description: 'Ems — Dornbirner Stadtteil im Rheintal, Südwesten des Levels.',
+  },
   {
     id: 'stadtmitte-marktplatz',
     name: 'Stadtmitte Dornbirn — Marktplatz',

@@ -412,6 +412,8 @@ export function createLevelScene(el, {
             ring.position.set(p.x, p.y + 0.5, p.z);
             root.add(ring);
           }
+        } else if (poi.kind === 'city') {
+          // Reines Ortsnamens-Label (groß, hoch, ohne Scheibe) — Orientierung.
         } else {
           const disc = new THREE.Mesh(
             new THREE.CircleGeometry(14, 28),
@@ -423,8 +425,8 @@ export function createLevelScene(el, {
           root.add(disc);
           selectable.push(disc);
         }
-        const label = makeTextSprite(poi.name, { fontSize: 40, accent: poi.accent ? '#e8b04b' : (poi.kind === 'plaza' ? '#e8b04b' : null) });
-        label.scale.multiplyScalar(poi.kind === 'plaza' ? 8 : (poi.accent ? 6 : 5));
+        const label = makeTextSprite(poi.name, { fontSize: 40, accent: poi.accent ? '#e8b04b' : (poi.kind === 'plaza' ? '#e8b04b' : (poi.kind === 'city' ? '#9fd08a' : null)) });
+        label.scale.multiplyScalar(poi.labelScale ?? (poi.kind === 'city' ? 10 : (poi.kind === 'plaza' ? 8 : (poi.accent ? 6 : 5))));
         label.position.set(p.x, p.y + (poi.labelH ?? 30), p.z);
         root.add(label);
       } catch (e) {
