@@ -200,7 +200,7 @@ export const en = {
     bankAddress: 'Raiffeisen Bank (BLZ 37420), Österreich',
     bankNote: 'Official WWFP association account — please send all donations to this account.',
     gardenTitle: 'Garden sponsorship',
-    gardenText: 'Our garden project in Dornbirn: tree tomatoes, beds for rare plants, compost and a fence — €2,500 until everything is in place. Every tree tomato is €25 (donation in goodies form). From €100 your name goes on a wooden sign in the real garden. Every donated plant grows visibly in the 3D field of our city.',
+    gardenText: 'Our garden project in Dornbirn: tree tomatoes, beds for rare plants, compost and a fence — €2,500 until everything is in place. Every tree tomato is €25 (donation in goodies form). From €100 your name goes on a wooden sign in the real garden..',
     gardenButton: 'Plant a tree tomato (€25)',
     inNameTitle: 'Donate in someone\'s name',
     inNameText: 'You can dedicate your donation in memory of a person or in honour of someone. Transfer to the account above and add the name in the reference — or just write to us and we\'ll dedicate the donation and confirm it.',

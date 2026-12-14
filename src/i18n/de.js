@@ -193,7 +193,7 @@ export const de = {
     bankAddress: 'Raiffeisen Bank (BLZ 37420), Österreich',
     bankNote: 'Offizielles WWFP-Vereinskonto — bitte alle Spenden auf dieses Konto.',
     gardenTitle: 'Gartenpatenschaft',
-    gardenText: 'Unser Gartenprojekt in Dornbirn: Baumtomaten, Beete für seltene Pflanzen, Kompost und Zaun — 2.500 €, bis alles steht. Jede Baumtomate kostet 25 € (Spende in Goodies-Form). Ab 100 € kommt dein Name auf ein Holzschild im echten Garten. Jede gespendete Pflanze wächst sichtbar im 3D-Feld unserer Stadt.',
+    gardenText: 'Unser Gartenprojekt in Dornbirn: Baumtomaten, Beete für seltene Pflanzen, Kompost und Zaun — 2.500 €, bis alles steht. Jede Baumtomate kostet 25 € (Spende in Goodies-Form). Ab 100 € kommt dein Name auf ein Holzschild im echten Garten..',
     gardenButton: 'Baumtomate pflanzen (25 €)',
     inNameTitle: 'In jemandes Namen spenden',
     inNameText: 'Du kannst deine Spende in Gedenken an eine Person oder zu Ehren eines Menschen widmen. Überweise auf das Konto oben und gib im Verwendungszweck den Namen an — oder schreib uns kurz, wir widmen die Spende und bestätigen es dir.',
