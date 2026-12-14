@@ -40,12 +40,12 @@ export const LEVEL_POIS = [
     description: 'Unser zentraler Knotenpunkt — Ankunft für alle, die WWFP beitreten wollen.',
   },
   {
-    id: 'schloss-feldkirch',
-    name: 'Schloss Montfort',
-    asset: '/levels/assets/hafen.glb', // Platzhalter-Asset bis echtes Schloss-GLB da ist
-    lat: 47.4190, lng: 9.7470, // ~Stadtmitte — exakte Pin von Chris ausstehend
-    rotY: 20, scale: 1.6,
-    description: 'Regionales Wahrzeichen — von WWFP übernommen und für die Gemeinschaft geöffnet.',
+    id: 'oberdorfer-turm',
+    name: 'Oberdorfer Turm (Ruine)',
+    asset: '/levels/assets/rock.glb', // echte Ruine, Platzhalter-Asset bis echtes GLB da ist
+    lat: 47.4098578, lng: 9.7518038, // OSM: ruins "Oberdorfer Turm"
+    rotY: 0, scale: 1.4,
+    description: 'Mittelalterliche Turmruine im Oberdorf — direkt am Weg zwischen Haus und Marktplatz.',
   },
   {
     id: 'bergfried-hochwart',
@@ -53,7 +53,7 @@ export const LEVEL_POIS = [
     asset: '/levels/assets/rock.glb',
     lat: 47.4280, lng: 9.7350, // Hügel östl. Zentrum
     rotY: 0, scale: 2.2,
-    description: 'Alter Bergfried auf dem Hügel — Blick über das ganze Tal bis zum See.',
+    description: 'Alter Bergfried auf dem Hügel — Blick über das Tal bis nach Bregenz.',
   },
 ];
 
