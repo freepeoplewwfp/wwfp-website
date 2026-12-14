@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 import projectsData from '../../data/projects.json';
+import { guideFor } from '../../data/guides.js';
 
 export async function getStaticPaths() {
   return Object.keys(languages).map(code => ({
@@ -18,46 +19,62 @@ const P = projectsData;
 const money = (x) => `${Math.abs(x).toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €${x < 0 ? ' Minus' : ''}`;
 const nameOf = (o) => o?.[lang] || o?.de || o?.en;
 const flagship = P.projects.find(p => p.id === 'smart-glasses');
+const guideOrder = ['smart-glasses', 'landwirtschaft', 'brennerei'];
+const projectOf = (id) => P.projects.find(p => p.id === id);
+const ctaSupport = lang === 'en' ? 'Support' : 'Unterstützen';
+const ctaPurpose = lang === 'en' ? 'payment purpose' : 'Zahlungszweck';
+const labelTarget = lang === 'en' ? 'target' : 'Ziel';
+const labelRaised = lang === 'en' ? 'raised' : 'gesammelt';
+const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
 ---
 
 <Base lang={lang} t={t}>
   <PageHero img="/images/headers/header-projects-smart-glasses.jpg" kicker="Unser Flaggschiff-Projekt" title={nameOf(flagship.name)} text={nameOf(flagship.text)}>
   </PageHero>
 
+  <!-- Leitfaden-Artikel (2026-12-14, Chris): 5 Projekt-Karten raus, 3 Artikel mit Bildern rein -->
+  <section class="guides">
+    <div class="wrap">
+      {guideOrder.map(id => {
+        const g = guideFor(lang, id);
+        const pr = projectOf(id);
+        if (!g) return null;
+        return (
+          <article class="guide">
+            <p class="guide-kicker">{g.kicker}</p>
+            <h2 class="guide-title">{g.title}</h2>
+            <p class="guide-lede">{g.lede}</p>
+            <div class="guide-imgs">
+              <img src={g.img1.src} alt={g.img1.alt} loading="lazy" />
+              <img src={g.img2.src} alt={g.img2.alt} loading="lazy" />
+            </div>
+            {g.sections.map(s => (
+              <div class="guide-sec">
+                <h3>{s.h}</h3>
+                <p>{s.p}</p>
+              </div>
+            ))}
+            <div class="guide-cta">
+              {pr && pr.target_eur > 0 && (
+                <span class="guide-target">
+                  {labelTarget}: {money(pr.target_eur)} · {pr.raised_eur > 0 ? `${money(pr.raised_eur)} ${labelRaised}` : labelNone}
+                </span>
+              )}
+              <a class="btn btn--dark" href={`/${lang}/support`}>{ctaSupport} — {ctaPurpose}: «{nameOf(pr.name)}»</a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
   <section class="section">
     <div class="wrap">
-      <div class="projects-grid">
-        {P.projects.map(p => (
-          <div class="project-card">
-            <div class="project-icon">{p.icon}</div>
-            <h4>{nameOf(p.name)}</h4>
-            <p>{nameOf(p.text)}</p>
-            {p.note && <p class="project-note">{nameOf(p.note)}</p>}
-            {p.target_eur > 0 ? (
-              <>
-                <div class="progress-track">
-                  <div class="progress-fill" style={`width: ${Math.min(p.progress, 100)}%`}></div>
-                </div>
-                <div class="progress-meta">
-                  <span>{p.raised_eur > 0 ? `${money(p.raised_eur)} gesammelt` : 'Noch keine Einnahmen'}</span>
-                  <span>Ziel: {money(p.target_eur)}</span>
-                </div>
-                {p.funded && <div class="project-done">✅ Ziel erreicht — danke!</div>}
-              </>
-            ) : (
-              <div class="project-open">
-                {p.raised_eur > 0 ? `${money(p.raised_eur)} eingegangen` : 'Offenes Projekt — jeder Betrag hilft'}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
       <div class="zweck-box">
         <h4>💳 Zahlungszweck bei Überweisung</h4>
         <p>Wähle einen Zweck und gib ihn im Verwendungszweck deiner Überweisung an:</p>
         <div class="zweck-options">
-          {P.projects.map(p => (
+          {P.projects.filter(p => p.id === 'freie-zuweisung').map(p => (
             <span class="zweck-tag">{p.icon} {nameOf(p.name)}</span>
           ))}
         </div>
@@ -132,18 +149,87 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
     max-width: 720px;
   }
 
+  /* Leitfaden-Artikel */
+  .guides {
+    background: var(--paper);
+    padding: 3.5rem 0 1rem;
+  }
+
+  .guide {
+    max-width: 860px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .guide:last-child {
+    margin-bottom: 2rem;
+  }
+
+  .guide-kicker {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--lime-deep);
+    margin-bottom: 0.4rem;
+  }
+
+  .guide-title {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+  }
+
+  .guide-lede {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .guide-imgs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .guide-imgs img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  .guide-sec h3 {
+    font-size: 1.12rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .guide-sec p {
+    color: var(--ink-soft);
+    line-height: 1.75;
+    font-size: 0.98rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .guide-cta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+
+  .guide-target {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--pine-2);
+  }
+
   .section {
     background: var(--paper-alt);
     padding: 4.5rem 0;
-  }
-
-  .project-hero-meta {
-    display: flex;
-    gap: 1.4rem;
-    margin-top: 1.1rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--lime);
   }
 
   .projects-intro {
@@ -236,103 +322,13 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
     line-height: 1.55;
   }
 
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-md);
-    max-width: 1000px;
-    margin: 0 auto 2rem;
-  }
-
-  .project-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 1.5rem;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    transition: transform var(--transition), box-shadow var(--transition);
-  }
-
-  .project-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .project-icon {
-    font-size: 2rem;
-    margin-bottom: 0.6rem;
-  }
-
-  .project-card h4 {
-    font-size: 1.08rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .project-card p {
-    font-size: 0.86rem;
-    color: var(--ink-soft);
-    line-height: 1.55;
-    margin-bottom: 1rem;
-    flex: 1;
-  }
-
-  .project-note {
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--pine-2);
-    background: var(--paper-alt);
-    border-radius: var(--radius);
-    padding: 0.6rem 0.8rem;
-  }
-
-  .progress-track {
-    height: 10px;
-    background: var(--paper-alt);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 0.5rem;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--lime), var(--lime-deep));
-    border-radius: 999px;
-    transition: width 0.6s ease;
-  }
-
-  .progress-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: var(--ink-soft);
-  }
-
-  .project-done {
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--pine-2);
-  }
-
-  .project-open {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--ink-soft);
-    background: var(--paper-alt);
-    border-radius: var(--radius);
-    padding: 0.5rem 0.8rem;
-    text-align: center;
-  }
-
   .zweck-box {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     padding: 1.5rem 1.8rem;
     max-width: 760px;
-    margin: 0 auto;
+    margin: 0 auto 2.5rem;
     box-shadow: var(--shadow);
   }
 
@@ -379,7 +375,11 @@ const flagship = P.projects.find(p => p.id === 'smart-glasses');
 
   @media (max-width: 980px) {
     .account-grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; max-width: 420px; }
     .debt-box { flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  }
+
+  @media (max-width: 700px) {
+    .guide-imgs { grid-template-columns: 1fr; }
+    .guide-imgs img { height: 200px; }
   }
 </style>

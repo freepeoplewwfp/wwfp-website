@@ -45,28 +45,6 @@
       "funded": false
     },
     {
-      "id": "infra",
-      "icon": "🖥️",
-      "name": {
-        "de": "Vereins-Infrastruktur & Server",
-        "en": "Association Infrastructure & Servers"
-      },
-      "text": {
-        "de": "Server, Internet (DREI), Netzwerk und die Technik, die unsere Arbeit weltweit tragen — laufend finanziert, kein festes Ziel.",
-        "en": "Servers, internet (DREI), network and the technology that carry our work worldwide — funded continuously, no fixed target."
-      },
-      "status": "laufend",
-      "note": {
-        "de": "30.000 € Minus-Betrag — Verbindlichkeiten des Vereins für Infrastruktur und Server",
-        "en": "30,000 € liability — the association's infrastructure and server debt"
-      },
-      "target_eur": 0.0,
-      "raised_eur": 0.0,
-      "spent_eur": 0.0,
-      "progress": null,
-      "funded": null
-    },
-    {
       "id": "landwirtschaft",
       "icon": "🌱",
       "name": {
