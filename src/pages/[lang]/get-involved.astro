@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -16,12 +15,32 @@ const t = getTranslations(lang);
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-get-involved-creator.jpg" kicker="WWFP" title={t.getInvolved.title} text={t.getInvolved.intro} />
-
-  <section class="section">
+  <section class="section section--top">
     <div class="wrap">
+      <!-- Aufruf: Künstler, Kunsthandwerker & Artisten -->
+      <article class="seek-article aufruf">
+        <div class="article-media media-row">
+          <img src="/images/woascht-wohl/IMG_20260819_152408.jpg" alt="Handgemachter Ansatzschnaps aus der Dornbirner Brennerei" loading="lazy" />
+          <img src="/images/chaouen/chaouen-2.jpg" alt="Handgewebte Jacken aus Chaouen" loading="lazy" />
+          <img src="/images/chaouen/chaouen-3.jpg" alt="Handgearbeitete Lederetuis aus Chaouen" loading="lazy" />
+        </div>
+        <div class="article-body">
+          <div class="article-kicker">📢 Aufruf</div>
+          <h3>Künstler, Kunsthandwerker & Artisten</h3>
+          <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise, ohne anonyme Massenware. Das Herz dieses Shops bist du: Kunsthandwerker, Künstler und Artisten, die ihre Arbeit selbst in die Hand nehmen.</p>
+          <p>Nach Registrierung und Genehmigung verkaufst du direkt über den WWFP-Shop und unsere Shops — und behältst den Großteil der Einnahmen. Eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft: woher sie kommt, wer sie macht und warum. Und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
+          <ul class="check-list">
+            <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
+            <li>Verkauf über den WWFP-Shop und unsere Shops</li>
+            <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
+          </ul>
+          <a class="btn btn--primary" href={`/${lang}/shop`}>Jetzt im Shop verkaufen</a>
+          <a class="btn btn--ghost" href={`/${lang}/contact`}>Ich bin dabei</a>
+        </div>
+      </article>
+
       <!-- 3 Schritte: So wirst du Teil von WWFP -->
-      <div class="path-section path-section--first">
+      <div class="path-section">
         <h2 class="section-title center-title"><span>🧭</span> So wirst du Teil von WWFP</h2>
         <p class="seek-intro">Drei Schritte, ein Weg — egal ob du Mitglied, Partner oder Käufer wirst. Du entscheidest, wie tief du einsteigst.</p>
         <div class="path-steps">
@@ -52,28 +71,7 @@ const t = getTranslations(lang);
 
       <div class="seek-section mt-lg">
         <h2 class="section-title"><span>📢</span> Wofür wir gerade Menschen suchen</h2>
-        <p class="seek-intro">WWFP baut eine unabhängige Infrastruktur auf — weltweit, ohne Geld von Regierungen, Firmen oder Parteien. Dafür suchen wir genau diese drei Gruppen von Menschen:</p>
-
-        <!-- Artikel 1: Künstler, Kunsthandwerker & Artisten -->
-        <article class="seek-article">
-          <div class="article-media media-row">
-            <img src="/images/woascht-wohl/IMG_20260819_152408.jpg" alt="Handgemachter Ansatzschnaps aus der Dornbirner Brennerei" loading="lazy" />
-            <img src="/images/chaouen/chaouen-2.jpg" alt="Handgewebte Jacken aus Chaouen" loading="lazy" />
-            <img src="/images/chaouen/chaouen-3.jpg" alt="Handgearbeitete Lederetuis aus Chaouen" loading="lazy" />
-          </div>
-          <div class="article-body">
-            <div class="article-icon">🎨</div>
-            <h3>Künstler, Kunsthandwerker & Artisten</h3>
-            <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise, ohne anonyme Massenware. Das Herz dieses Shops bist du: Kunsthandwerker, Künstler und Artisten, die ihre Arbeit selbst in die Hand nehmen.</p>
-            <p>Nach Registrierung und Genehmigung verkaufst du direkt über den WWFP-Shop und unsere Shops — und behältst den Großteil der Einnahmen. Eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft: woher sie kommt, wer sie macht und warum. Und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
-            <ul class="check-list">
-              <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
-              <li>Verkauf über den WWFP-Shop und unsere Shops</li>
-              <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
-            </ul>
-            <a class="btn btn--ghost" href={`/${lang}/shop`}>Den Shop ansehen</a>
-          </div>
-        </article>
+        <p class="seek-intro">WWFP baut eine unabhängige Infrastruktur auf — weltweit, ohne Geld von Regierungen, Firmen oder Parteien. Dafür suchen wir Menschen aus zwei weiteren Gruppen:</p>
 
         <!-- Artikel 2: Mitglieder mit Ideen & Förderungswürdigen Projekten -->
         <article class="seek-article seek-article--flip">
@@ -148,31 +146,6 @@ const t = getTranslations(lang);
     margin-right: 0.4rem;
   }
 
-  .page-hero {
-    background: var(--paper);
-    padding: 5.5rem 0 3.5rem;
-    text-align: center;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .page-hero .wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .page-hero h1 {
-    font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-    margin-bottom: 1.2rem;
-  }
-
-  .page-hero-text {
-    color: var(--ink-soft);
-    font-size: 1.12rem;
-    line-height: 1.7;
-    max-width: 700px;
-  }
-
   .section {
     background: var(--paper-alt);
     padding: 4.5rem 0;
@@ -206,9 +179,8 @@ const t = getTranslations(lang);
     .next-links { grid-template-columns: 1fr; max-width: 560px; }
   }
 
-  /* Seek section — wofür wir Menschen suchen */
+  /* Ein Container, eine Kante: alle Sektionen füllen .wrap */
   .seek-section {
-    max-width: 1100px;
     margin: 4rem auto 0;
     padding-top: 3rem;
     border-top: 1px solid var(--line);
@@ -264,14 +236,33 @@ const t = getTranslations(lang);
 
   .seek-article--stack {
     grid-template-columns: 1fr;
-    max-width: 860px;
-    margin-left: auto;
-    margin-right: auto;
+  }
+
+  .aufruf {
+    margin-top: 0.5rem;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .aufruf .article-body .btn {
+    margin-right: 0.6rem;
+    margin-bottom: 0.4rem;
   }
 
   .article-icon {
     font-size: 2.2rem;
     margin-bottom: 0.6rem;
+  }
+
+  .article-kicker {
+    display: inline-block;
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
   }
 
   .article-body h3 {
@@ -321,18 +312,11 @@ const t = getTranslations(lang);
     .media-banner img { height: 200px; }
   }
 
-  /* Pfad: So wirst du Teil */
+  /* Pfad: So wirst du Teil — gleiche Kante wie alle anderen Sektionen */
   .path-section {
-    max-width: 1100px;
     margin: 4rem auto 0;
     padding-top: 3rem;
     border-top: 1px solid var(--line);
-  }
-
-  .path-section--first {
-    margin-top: 0;
-    padding-top: 0.5rem;
-    border-top: none;
   }
 
   .center-title { text-align: center; }
@@ -386,7 +370,6 @@ const t = getTranslations(lang);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-md);
-    max-width: 1100px;
     margin: 3rem auto 0;
   }
 
