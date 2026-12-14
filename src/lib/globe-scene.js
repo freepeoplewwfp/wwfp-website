@@ -17,6 +17,7 @@ import { feature } from 'topojson-client';
 import { buildParallels } from './globe-parallels.js';
 import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
 import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
+import { LEVEL_PLOTS } from '../data/level-dornbirn.js';
 
 // Die Freie Gemeinde (WWFP) — Zentrum des Lichtfensters.
 // Echte Koordinaten: Marktplatz Dornbirn (Nominatim/OSM, Chris 2026-12-14).
@@ -68,6 +69,8 @@ const STR = {
       ['dot-lake', 'Seen'],
       ['dot-road', 'Autobahnen'],
       ['dot-airport', 'Flughäfen'],
+      ['dot-peek', 'Peil-Leuchten — Wahrzeichen, Höhlen & Häfen glimmen aus dem Nebel'],
+      ['dot-flag', 'Flaggen — freie Grundstücke (Level Dornbirn)'],
       ['dot-alice', 'Alice-Landschaft (überall, auch im Nebel)'],
       ['dot-castle', 'Unser Spiegel-Schloss'],
       ['dot-village', 'Unsere freie Stadt (startet als Dorf)'],
@@ -99,6 +102,8 @@ const STR = {
       ['dot-lake', 'Lakes'],
       ['dot-road', 'Highways'],
       ['dot-airport', 'Airports'],
+      ['dot-peek', 'Beacon lights — landmarks, caves & ports glow through the fog'],
+      ['dot-flag', 'Flags — free plots (Dornbirn level)'],
       ['dot-alice', 'Alice landscape (everywhere, even in fog)'],
       ['dot-castle', 'Our mirror castle'],
       ['dot-village', 'Our free town (starts as a village)'],
@@ -155,6 +160,12 @@ const FOG_FRAG = /* glsl */ `
   uniform float uRevealCos;
   uniform float uEdgeLow;
   uniform float uEdgeHigh;
+  uniform vec3 uReveal2;      // zweites Freischalt-Fenster (künftige Level)
+  uniform float uReveal2Cos;
+  uniform vec3 uPeek[128];    // Peil-Richtungen (Wahrzeichen/Höhlen/Häfen/Schlösser/Flughäfen)
+  uniform int uPeekCount;
+  uniform float uPeekCos;
+  uniform float uPeekAmp;
   uniform float uFog;
   uniform vec3 uFogColor;
   uniform float uTime;
@@ -177,10 +188,20 @@ const FOG_FRAG = /* glsl */ `
     float dotR = dot(d, uReveal);
     // weiches Fenster über der freien Zone (Dornbirn/WWFP — immer klar),
     // alles daneben bleibt unter dem Nebel, weil noch nicht geöffnet.
-    float clear = smoothstep(uEdgeLow, uEdgeHigh, dotR);
+    float clear1 = smoothstep(uEdgeLow, uEdgeHigh, dotR);
+    // zweites Freischalt-Fenster (API unlockArea — z. B. Rheintal-Level)
+    float clear2 = smoothstep(uReveal2Cos - 0.001, uReveal2Cos + 0.0025, dot(d, uReveal2));
+    // Peil-Leuchten: Wahrzeichen & Höhlen glimmen durch den Nebel (nicht freigeschaltet,
+    // nur beim Überflug erkennbar — weckt Interesse).
+    float peek = 0.0;
+    for (int i = 0; i < 128; i++) {
+      if (i >= uPeekCount) break;
+      peek = max(peek, smoothstep(uPeekCos, uPeekCos + 0.0012, dot(d, uPeek[i])));
+    }
+    float clear = max(clear1, clear2);
     float m = fbm(d * 3.5 + vec3(uTime * 0.02, uTime * 0.014, -uTime * 0.018));
     float mist = 0.55 + 0.45 * m;
-    float alpha = uFog * (1.0 - clear) * mist;
+    float alpha = uFog * (1.0 - max(clear, uPeekAmp * peek)) * mist;
     alpha = clamp(alpha, 0.0, 0.98);
     vec3 col = mix(uFogColor * 0.82, uFogColor * 1.12, m);
     gl_FragColor = vec4(col, alpha);
@@ -262,10 +283,74 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // Berge stehen, Tal fällt, Lech fließt, Brücke + Weg + Häuser — farbig, Alice-Stil.
   let dbWorld = null;
   buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE })
-    .then((w) => { dbWorld = w; if (window.__globeView) window.__globeView.dbWorld = w; })
+    .then((w) => {
+      dbWorld = w;
+      if (window.__globeView) window.__globeView.dbWorld = w;
+      // Plot-Flaggen nach dem Terrain-Load auf die echte Oberfläche stellen.
+      plotFlags.forEach((f) => {
+        const dir = latLngToV3(f.lat, f.lng, 1).normalize();
+        f.g.position.copy(dir).multiplyScalar(RADIUS + w.heightAt(f.lat, f.lng) + 0.01);
+      });
+    })
     .catch((e) => console.warn('Dornbirn-Terrain nicht verfügbar:', e));
   // Terrain-Höhe (Units) an einer Richtung — 0 außerhalb des Dornbirn-Rasters.
   const terrainH = (dir) => (dbWorld ? dbWorld.heightAtDir(dir) : 0);
+
+  // --- Peil-Leuchten: Wahrzeichen, Höhlen, Häfen, Schlösser & große Flughäfen ---
+  // Glimmen durch den Nebel (Shader-Fenster uPeek + additive Glow-Sprites).
+  // NUR sichtbar beim Überflug — nicht freigeschaltet, weckt Interesse (Chris, 2026-12-14).
+  let peekGroup = null;
+  const peekSprites = [];
+  const glowTexCache = new Map();
+  function glowTexture(colorHex) {
+    if (glowTexCache.has(colorHex)) return glowTexCache.get(colorHex);
+    const c = new THREE.Color(colorHex);
+    const cvs = document.createElement('canvas');
+    cvs.width = 128; cvs.height = 128;
+    const x = cvs.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const core = `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, 0.95)`;
+    const mid = `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, 0.35)`;
+    g.addColorStop(0, core);
+    g.addColorStop(0.35, mid);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(cvs);
+    glowTexCache.set(colorHex, t);
+    return t;
+  }
+  const PEEK_COLORS = { cave: 0x6fe3c1, landmark: 0xffd75e, castle: 0xdfe8ff, port: 0xffc07a, airport: 0x8fc0ff };
+  // Kuratierte Liste: die großen Namen (Freiheitsstatue, Niagara, …) + alle
+  // Höhlen/Schlösser/Häfen + ein paar weltbekannte Flughäfen (Daten: landmarks.json).
+  const FAME = ['Statue of Liberty', 'Niagara Falls', 'Eiffel Tower', 'Great Wall of China (Badaling)', 'Great Pyramid of Giza', 'Machu Picchu', 'Petra (The Treasury)', 'Angkor Wat', 'Taj Mahal', 'Colosseum', 'Christ the Redeemer', 'Grand Canyon', 'Victoria Falls', 'Golden Gate Bridge', 'Sydney Opera House', 'Stonehenge', 'Moai (Ahu Tongariki, Rapa Nui)', 'Chichen Itza', 'Mont-Saint-Michel', 'Table Mountain (Cape Town)', 'Uluru', 'Forbidden City', 'Brandenburg Gate', 'Sagrada Familia', 'Burj Khalifa', 'Hagia Sophia', 'Buckingham Palace', 'Kremlin & Red Square', 'Notre-Dame de Paris', 'Big Ben / Elizabeth Tower'];
+  const HUBS = ['Dubai Int\'l', 'London Heathrow', 'Frankfurt Int\'l', 'Los Angeles Int\'l', 'Tokyo Int\'l', 'Singapore Changi', 'Hamburg', 'Zurich Int\'l', 'Geneva', 'Barcelona', 'Madrid Barajas', 'Miami Int\'l', 'Hong Kong Int\'l', 'Doha Int\'l', 'Paris Orly'];
+  function buildPeekLights(items) {
+    const list = items.slice(0, 128);
+    const dirs = list.map((it) => latLngToV3(it.lat, it.lng, 1).normalize());
+    // Immer genau 128 Slots (aufgefüllt mit (0,0,0)) — three.js' flatten() crasht
+    // auf leeren Vec3-Arrays, und die Shader-Schleife wird von uPeekCount begrenzt.
+    const padded = Array.from({ length: 128 }, (_, i) => (dirs[i] ? dirs[i] : new THREE.Vector3(0, 0, 0)));
+    fogMat.uniforms.uPeek.value = padded;
+    fogMat.uniforms.uPeekCount.value = list.length;
+    peekGroup = new THREE.Group();
+    list.forEach((it, i) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTexture(PEEK_COLORS[it._p] || 0xffffff),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        opacity: 0.9,
+      }));
+      sp.position.copy(dirs[i]).multiplyScalar(RADIUS + 0.5);
+      sp.scale.setScalar(0.55);
+      sp.renderOrder = 4;
+      sp.userData = { lat: it.lat, lng: it.lng, name: it.n, base: 0.55, phase: i * 0.73 };
+      peekGroup.add(sp);
+      peekSprites.push(sp);
+    });
+    scene.add(peekGroup);
+  }
 
   // --- Wanderwege: leuchtende Pfade über die Oberfläche (Street-View-Grundlage) ---
   // Großkreis-Interpolation (slerp) zwischen den lat/lng-Punkten → Kurve → schmale Röhre.
@@ -313,6 +398,12 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       uRevealCos: { value: FREE_COS }, // 10 km Pilotzone um Dornbirn
       uEdgeLow: { value: FOG_EDGE_LOW },
       uEdgeHigh: { value: FOG_EDGE_HIGH },
+      uReveal2: { value: new THREE.Vector3(0, 0, 0) },
+      uReveal2Cos: { value: 1.0 }, // inaktiv (kein dot → 0 < 1)
+      uPeek: { value: Array.from({ length: 128 }, () => new THREE.Vector3(0, 0, 0)) },
+      uPeekCount: { value: 0 },
+      uPeekCos: { value: Math.cos((0.5 * Math.PI) / 180) }, // ~0,5° Halbwinkel (~55 km Scheibe)
+      uPeekAmp: { value: 0.85 },
       uFog: { value: 1.0 },
       uFogColor: { value: new THREE.Color('#aab8c8') },
       uTime: { value: 0 },
@@ -373,6 +464,34 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   }
   buildFreeFlag();
 
+  // --- Flaggen an freien Grundstücken (Level Dornbirn): „Property for Sale“ ---
+  // Weiß, unbeleuchtet (MeshBasic) → hebt sich vom Nebel/Terrain ab. Kleine
+  // Masten (0,42 Units ≈ Hausgröße × 20), damit sie im Anflug schon sichtbar
+  // sind und auf Straßenniveau wie echte Verkaufsflaggen wirken (Chris, 2026-12-14).
+  const plotFlagGroup = new THREE.Group();
+  const plotFlags = [];
+  function addPlotFlag(lat, lng) {
+    const dir = latLngToV3(lat, lng, 1).normalize();
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.006, 0.009, 0.42, 6),
+      new THREE.MeshBasicMaterial({ color: 0xf2f5fa }),
+    );
+    pole.position.y = 0.21;
+    const cloth = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.24, 0.15),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }),
+    );
+    cloth.position.set(0.125, 0.34, 0);
+    g.add(pole, cloth);
+    g.position.copy(dir).multiplyScalar(RADIUS + 0.01); // Terrain-Höhe kommt nach dem dbWorld-Load
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    plotFlagGroup.add(g);
+    plotFlags.push({ g, cloth, lat, lng });
+  }
+  LEVEL_PLOTS.forEach((p) => addPlotFlag(p.lat, p.lng));
+  scene.add(plotFlagGroup);
+
   // --- Controls (frei drehen + zoomen) ---
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -380,7 +499,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   controls.rotateSpeed = 0.45;
   controls.zoomSpeed = 0.7;
   controls.panSpeed = 0.5;
-  controls.minDistance = RADIUS + 1;
+  controls.minDistance = RADIUS + 0.35; // Google-Earth-Flug: bis praktisch auf die Straße (Chris, 2026-12-14)
   controls.maxDistance = 900;
   controls.autoRotate = !studio;
   controls.autoRotateSpeed = 0.18;
@@ -438,7 +557,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   }
   function resetView(ms = 1500) {
     focusMode = false;
-    flyTo(earthPos, ms, new THREE.Vector3(0, 0, 0), { min: RADIUS + 1, max: 900 });
+    flyTo(earthPos, ms, new THREE.Vector3(0, 0, 0), { min: RADIUS + 0.35, max: 900 });
   }
 
   // --- UI-Overlay (HUD) ---
@@ -731,16 +850,19 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
 
   async function loadData() {
     // Jeder Layer lädt eigenständig — der Globus läuft auch, wenn eine Datei fehlt.
+    // Pfad: public/globe/data/ (kanonische „Neue Erde“-Datensätze — landmarks,
+    // capitals, cities, lakes, airports, highways liegen NUR hier, nicht in public/data/).
+    const D = BASE + 'globe/data/';
     const [countries, austria, rivers, landmarks, capitals, cities, lakes, airports, highways] = await Promise.all([
-      fetchJson(BASE + 'data/countries.json').catch((e) => { console.warn('countries:', e.message); return null; }),
-      fetchJson(BASE + 'data/austria-states.json').catch((e) => { console.warn('austria-states:', e.message); return null; }),
-      fetchJson(BASE + 'data/rivers-major.json').catch((e) => { console.warn('rivers-major:', e.message); return null; }),
-      fetchJson(BASE + 'data/landmarks.json').catch((e) => { console.warn('landmarks:', e.message); return null; }),
-      fetchJson(BASE + 'data/capitals.json').catch((e) => { console.warn('capitals:', e.message); return null; }),
-      fetchJson(BASE + 'data/cities.json').catch((e) => { console.warn('cities:', e.message); return null; }),
-      fetchJson(BASE + 'data/lakes.json').catch((e) => { console.warn('lakes:', e.message); return null; }),
-      fetchJson(BASE + 'data/airports.json').catch((e) => { console.warn('airports:', e.message); return null; }),
-      fetchJson(BASE + 'data/highways.json').catch((e) => { console.warn('highways:', e.message); return null; }),
+      fetchJson(D + 'countries.json').catch((e) => { console.warn('countries:', e.message); return null; }),
+      fetchJson(D + 'austria-states.json').catch((e) => { console.warn('austria-states:', e.message); return null; }),
+      fetchJson(D + 'rivers-major.json').catch((e) => { console.warn('rivers-major:', e.message); return null; }),
+      fetchJson(D + 'landmarks.json').catch((e) => { console.warn('landmarks:', e.message); return null; }),
+      fetchJson(D + 'capitals.json').catch((e) => { console.warn('capitals:', e.message); return null; }),
+      fetchJson(D + 'cities.json').catch((e) => { console.warn('cities:', e.message); return null; }),
+      fetchJson(D + 'lakes.json').catch((e) => { console.warn('lakes:', e.message); return null; }),
+      fetchJson(D + 'airports.json').catch((e) => { console.warn('airports:', e.message); return null; }),
+      fetchJson(D + 'highways.json').catch((e) => { console.warn('highways:', e.message); return null; }),
     ]);
 
     const countryFeatures = countries
@@ -823,6 +945,20 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     ((capitals) || []).forEach((c) => markerItems.push({ ...c, _k: 'capital' }));
     const topCities = (cities ? [...cities] : []).sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 53);
     topCities.forEach((c) => markerItems.push({ ...c, _k: 'city' }));
+
+    // Peil-Leuchten: alle Höhlen (Original-Eingänge!), Schlösser, Häfen,
+    // kuratierte Wahrzeichen + große Flughäfen — glimmen aus dem Nebel.
+    const peekItems = [];
+    ((landmarks) || []).forEach((l) => {
+      if (l.k === 'cave' || l.k === 'port' || l.k === 'castle') peekItems.push({ ...l, _p: l.k });
+      else if (l.k === 'landmark' && FAME.includes(l.n)) peekItems.push({ ...l, _p: 'landmark' });
+    });
+    const hubSeen = new Set();
+    HUBS.forEach((h) => {
+      const a = (airports || []).find((x) => x.i && x.n === h && !hubSeen.has(h));
+      if (a) { hubSeen.add(h); peekItems.push({ ...a, _p: 'airport' }); }
+    });
+    buildPeekLights(peekItems);
     const POINT_STYLE = {
       'lm:landmark': { c: '#ffd75e', r: 0.10 },
       'lm:castle':   { c: '#dfe4ea', r: 0.08 },
@@ -946,7 +1082,17 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     let p = null;
     const hits = raycaster.intersectObject(parallels.group, true);   // Props/Schlösser/Dörfer
     if (hits.length) p = hits[0].point.clone().normalize();
-    else p = surfaceFromRay(raycaster.ray);                          // nackte Oberfläche
+    else if (peekGroup) {
+      // Peil-Leuchte angeklickt → dorthin fliegen (Ort bleibt im Nebel, nur Anflug).
+      const ph = raycaster.intersectObject(peekGroup, true);
+      if (ph.length && ph[0].object.userData.lat != null) {
+        focusOn(ph[0].object.userData.lat, ph[0].object.userData.lng, 26);
+        btnDornbirn.classList.remove('on');
+        btnReset.classList.remove('on');
+        return;
+      }
+    }
+    if (!p) p = surfaceFromRay(raycaster.ray);                        // nackte Oberfläche
     if (!p) return;
     const lat = 90 - Math.acos(THREE.MathUtils.clamp(p.y, -1, 1)) * 180 / Math.PI;
     const lng = 90 - Math.atan2(p.z, p.x) * 180 / Math.PI;
@@ -969,11 +1115,14 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   function updateReveal() {
     camNorm.copy(camera.position).normalize();
     const dist = camera.position.length();
-    const closeness = clamp01((340 - dist) / (340 - (RADIUS + 52)));
+    // Auflösung beginnt erst beim echten Anflug (unter ~260, = 160 over surface),
+    // damit die Weitansicht weiterhin komplett im Nebel liegt und der Google-Earth-
+    // Abstieg sichtbar „durch den Nebel bricht“ (Chris, 2026-12-14).
+    const closeness = clamp01((260 - dist) / (260 - (RADIUS + 40)));
     const facing = clamp01(camNorm.dot(dornbirnDir));
     // Im Fokus-Modus hebt sich der Nebel SANFT auf, damit man den Ziel-Ort klar sieht
     // (auf ein Schloss / ein Land zufliegen = dort ANKOMMEN, nicht im Dunst landen).
-    // Nahe am Tal (dist <= R+52) klärt der Himmel auf 0.1 — Alice-Stil, kein Nebelmeer.
+    // Nahe am Tal klärt der Himmel ganz auf — Alice-Stil, kein Nebelmeer.
     const target = !fogEnabled ? 0 : (focusMode ? 0.04 : 1.0 - 0.9 * closeness * facing);
     fogMat.uniforms.uFog.value += (target - fogMat.uniforms.uFog.value) * 0.12;
   }
@@ -1007,6 +1156,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     }
     parallels.group.visible = !closeUp && !nearDb;
     if (bulkGroup) bulkGroup.visible = !closeUp && !nearDb;
+    // Peil-Leuchten: im Straßennahbereich ausblenden (Glow-Sprites wären zu groß),
+    // im Dornbirn-Nahbereich ebenfalls (das echte Diorama soll wirken).
+    if (peekGroup) peekGroup.visible = !closeUp && !nearDb;
+    plotFlagGroup.visible = !nearDb;
     // Freie Pfade: im Dornbirn-Nahbereich ausblenden — die 0.045-Tubes würden
     // sonst wie Riesenrohre über dem Diorama liegen (Chris-Screenshot).
     for (const tr of trails) tr.mesh.visible = !nearDb;
@@ -1014,7 +1167,11 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     updateReveal();
     // Flagge: sanftes Flattern um den Mast.
     if (flagFlutter) flagFlutter.rotation.y = Math.sin(performance.now() * 0.0016) * 0.22;
-    fogMat.uniforms.uTime.value = performance.now() * 0.001;
+    // Plot-Flaggen + Peil-Leuchten: sanftes Flattern/Pulsieren (Interesse wecken).
+    const tNow = performance.now();
+    plotFlags.forEach((f, i) => { f.cloth.rotation.y = Math.sin(tNow * 0.0025 + i * 1.3) * 0.25; });
+    peekSprites.forEach((sp) => { sp.scale.setScalar(sp.userData.base * (1 + 0.22 * Math.sin(tNow * 0.0016 + sp.userData.phase))); });
+    fogMat.uniforms.uTime.value = tNow * 0.001;
     // Wandermodus: Bewegung auf der Oberfläche (Street-View).
     const nowA = performance.now();
     const dt = Math.min(0.05, (nowA - lastT) / 1000);
@@ -1077,6 +1234,14 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       isFocused: () => focusMode,
       fog: () => fogMat.uniforms.uFog.value,
       setFog: (v) => { fogMat.uniforms.uFog.value = clamp01(v); },
+      // Freischalt-Fenster für künftige Level (z. B. Rheintal): Nebel löst sich dort auf.
+      unlockArea: (lat, lng, km = 10) => {
+        fogMat.uniforms.uReveal2.value.copy(latLngToV3(lat, lng, 1).normalize());
+        fogMat.uniforms.uReveal2Cos.value = Math.cos((Math.max(1, km) / 111) * Math.PI / 180);
+      },
+      // Status (Headless-Tests): Anzahl der Peil-Leuchten + Plot-Flaggen.
+      peekCount: () => fogMat.uniforms.uPeekCount.value,
+      plotFlagCount: () => plotFlags.length,
       // --- Studio-API (Entwickler-Viewport) ---
       stats: () => ({
         fps: fpsNow,
