@@ -550,8 +550,8 @@ export function createLevelScene(el, {
 
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    root.position.sub(center); // Modell + alle in root platzierten Objekte gemeinsam zentrieren
+    const bCenter = box.getCenter(new THREE.Vector3());
+    root.position.sub(bCenter); // Modell + alle in root platzierten Objekte gemeinsam zentrieren
 
     const maxDim = Math.max(size.x, size.y, size.z);
     controls.target.set(0, 0, 0);
@@ -573,7 +573,7 @@ export function createLevelScene(el, {
       ]).then(([n]) => {
         view.scatterCount = n;
         // Eingangs-Flight: von der Übersicht in die Stadtmitte.
-        if (center && flyToLatLng(center.lat, center.lng, { dist: 320, rise: 0.6, dur: 1800 })) {
+        if (center && flyToLatLng(center.lat, center.lng, { dist: 240, rise: 0.55, dur: 1800 })) {
           console.info('Level-Szene: Eingangs-Flight zur Stadtmitte');
         }
       }).catch((e) => console.error('Level-Szene: Content fehlgeschlagen', e));
