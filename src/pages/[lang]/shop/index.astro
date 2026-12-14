@@ -508,8 +508,6 @@ const exampleShop = getShopBySlug('woascht-wohl');
   /* Titel zwingend 1 Zeiler — sonst quetscht alles darunter */
   :global(.shop-hero h1) {
     white-space: nowrap;
-    /* Mehr Luft zwischen Titel und den Schritten */
-    margin-bottom: 2.6rem;
   }
 
   .hero-how {
@@ -517,7 +515,8 @@ const exampleShop = getShopBySlug('woascht-wohl');
     grid-template-columns: repeat(3, 1fr);
     gap: 1.2rem 2.2rem;
     max-width: min(1400px, 94%);
-    margin: 0 auto 0.4rem;
+    /* Abstand zu Titel: h1-Margin (1.1rem) + 1.5rem, PageHero-Scope schlägt globale h1-Regel */
+    margin: 1.5rem auto 0.4rem;
   }
 
   .hero-how-step {
