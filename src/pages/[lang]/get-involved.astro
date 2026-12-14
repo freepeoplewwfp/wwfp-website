@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
 import { languages } from '../../i18n/config.js';
 import { getTranslations } from '../../i18n/utils.js';
 
@@ -15,15 +16,16 @@ const t = getTranslations(lang);
 ---
 
 <Base lang={lang} t={t}>
+  <PageHero
+    img="/images/headers/header-get-involved-trading.jpg"
+    kicker="Mitglied werden · Kunst & Handel"
+    title={t.getInvolved.title}
+    text={t.getInvolved.intro}
+  />
   <section class="section section--top">
     <div class="wrap">
       <!-- Aufruf: Künstler, Kunsthandwerker & Artisten -->
       <article class="seek-article aufruf">
-        <div class="article-media media-row">
-          <img src="/images/woascht-wohl/IMG_20260819_152408.jpg" alt="Handgemachter Ansatzschnaps aus der Dornbirner Brennerei" loading="lazy" />
-          <img src="/images/chaouen/chaouen-2.jpg" alt="Handgewebte Jacken aus Chaouen" loading="lazy" />
-          <img src="/images/chaouen/chaouen-3.jpg" alt="Handgearbeitete Lederetuis aus Chaouen" loading="lazy" />
-        </div>
         <div class="article-body">
           <div class="article-kicker">📢 Aufruf</div>
           <h3>Künstler, Kunsthandwerker & Artisten</h3>
