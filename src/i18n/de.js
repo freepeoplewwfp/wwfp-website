@@ -353,7 +353,7 @@ export const de = {
   },
   footer: {
     tagline: 'Wir sind alle freie Menschen. Es gibt keine Probleme, nur Lösungen.',
-    rights: 'WWFP — Woascht Wohl & Free People Organization. Alle Rechte vorbehalten.',
+    rights: 'WWFP. Alle Rechte vorbehalten.',
     address: '6850 Dornbirn, Österreich',
   },
   privacy: {
