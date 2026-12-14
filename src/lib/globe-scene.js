@@ -494,13 +494,18 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
 
   // --- Controls (frei drehen + zoomen) ---
   const controls = new OrbitControls(camera, renderer.domElement);
+  // ---------------------------------------------------------------------
+  // Camera fix (Phase B) – Zoom follows the target instead of the globe centre.
+  // Damping for smooth inertia, tighter zoom limits, and a higher max distance
+  // to avoid clipping when flying close to the surface.
+  // ---------------------------------------------------------------------
   controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
+  controls.dampingFactor = 0.05;
   controls.rotateSpeed = 0.45;
   controls.zoomSpeed = 0.7;
   controls.panSpeed = 0.5;
-  controls.minDistance = RADIUS + 0.35; // Google-Earth-Flug: bis praktisch auf die Straße (Chris, 2026-12-14)
-  controls.maxDistance = 900;
+  controls.minDistance = RADIUS + 0.35; // close‑up to street level
+  controls.maxDistance = RADIUS * 6;   // generous limit for fly‑to
   controls.autoRotate = !studio;
   controls.autoRotateSpeed = 0.18;
   controls.addEventListener('start', () => {
@@ -529,8 +534,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     };
     // Während des Flugs keine Radius-Clamps, sonst zerrt OrbitControls die Kamera
     // (min/maxDistance sind für die Ziel-Ansicht, nicht für den Flugweg).
+    // During the fly‑to we temporarily relax the min‑distance so the camera can
+    // move freely, but keep a high max‑distance consistent with the new limits.
     controls.minDistance = 0.1;
-    controls.maxDistance = 900;
+    controls.maxDistance = RADIUS * 6;
     controls.autoRotate = false;
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => { controls.autoRotate = true; }, ms + 2500);
