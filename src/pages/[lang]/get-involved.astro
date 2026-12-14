@@ -20,40 +20,8 @@ const t = getTranslations(lang);
 
   <section class="section">
     <div class="wrap">
-      <h2 class="section-title"><span>🤝</span> Mitgliedschaft</h2>
-      <div class="involvement-grid">
-        <!-- Passive -->
-        <div class="inv-card">
-          <div class="card-icon">🌱</div>
-          <h3>{t.getInvolved.passiveTitle}</h3>
-          <p class="mb-md">{t.getInvolved.passiveText}</p>
-          <ul class="check-list">
-            <li>{t.getInvolved.passivePoint1}</li>
-            <li>{t.getInvolved.passivePoint2}</li>
-            <li>{t.getInvolved.passivePoint3}</li>
-          </ul>
-        </div>
-
-        <!-- Active -->
-        <div class="inv-card inv-card--active">
-          <div class="card-icon">🤝</div>
-          <h3>{t.getInvolved.activeTitle}</h3>
-          <p class="mb-md">{t.getInvolved.activeText}</p>
-          <ul class="check-list">
-            <li>{t.getInvolved.activePoint1}</li>
-            <li>{t.getInvolved.activePoint2}</li>
-            <li>{t.getInvolved.activePoint3}</li>
-            <li>{t.getInvolved.activePoint4}</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="text-center mt-lg">
-        <a href={`/${lang}/contact`} class="btn btn--primary">{t.getInvolved.cta}</a>
-      </div>
-
       <!-- 3 Schritte: So wirst du Teil von WWFP -->
-      <div class="path-section mt-lg">
+      <div class="path-section path-section--first">
         <h2 class="section-title center-title"><span>🧭</span> So wirst du Teil von WWFP</h2>
         <p class="seek-intro">Drei Schritte, ein Weg — egal ob du Mitglied, Partner oder Käufer wirst. Du entscheidest, wie tief du einsteigst.</p>
         <div class="path-steps">
@@ -86,40 +54,67 @@ const t = getTranslations(lang);
         <h2 class="section-title"><span>📢</span> Wofür wir gerade Menschen suchen</h2>
         <p class="seek-intro">WWFP baut eine unabhängige Infrastruktur auf — weltweit, ohne Geld von Regierungen, Firmen oder Parteien. Dafür suchen wir genau diese drei Gruppen von Menschen:</p>
 
-        <div class="seek-grid">
-          <div class="seek-card">
-            <div class="seek-icon">🌍</div>
-            <h3>Mitglieder mit Ideen & Förderungs-würdigen Projekten</h3>
-            <p>Wir suchen in aller Welt Menschen, die ihre eigene Idee mitbringen — ein Projekt, ein Ort, eine Initiative, die es wert ist, finanziert zu werden. Du bringst das Projekt, wir bringen die Struktur: über das WWFP-Vereinskonto und die Projekt-Finanzierung auf unserer <a href={`/${lang}/projects`}>Projekte-Seite</a> wird jede Spende sichtbar zuweisbar. So wächst ein Netzwerk unabhängiger Infrastruktur — von Menschen für Menschen, unabhängig von Politik und Wirtschaft.</p>
-            <ul class="check-list">
-              <li>Du bringst ein konkretes Projekt oder eine Idee mit</li>
-              <li>Wir begleiten Finanzierung, Buchung und Umsetzung</li>
-              <li>Dein Projekt wird öffentlich als WWFP-Projekt geführt</li>
-            </ul>
+        <!-- Artikel 1: Künstler, Kunsthandwerker & Artisten -->
+        <article class="seek-article">
+          <div class="article-media media-row">
+            <img src="/images/woascht-wohl/IMG_20260819_152408.jpg" alt="Handgemachter Ansatzschnaps aus der Dornbirner Brennerei" loading="lazy" />
+            <img src="/images/chaouen/chaouen-2.jpg" alt="Handgewebte Jacken aus Chaouen" loading="lazy" />
+            <img src="/images/chaouen/chaouen-3.jpg" alt="Handgearbeitete Lederetuis aus Chaouen" loading="lazy" />
           </div>
-
-          <div class="seek-card">
-            <div class="seek-icon">🎨</div>
+          <div class="article-body">
+            <div class="article-icon">🎨</div>
             <h3>Künstler, Kunsthandwerker & Artisten</h3>
-            <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise. Nach Registrierung und Genehmigung behalten die Kunsthandwerker den Großteil der Einnahmen; eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft — und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
+            <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise, ohne anonyme Massenware. Das Herz dieses Shops bist du: Kunsthandwerker, Künstler und Artisten, die ihre Arbeit selbst in die Hand nehmen.</p>
+            <p>Nach Registrierung und Genehmigung verkaufst du direkt über den WWFP-Shop und unsere Shops — und behältst den Großteil der Einnahmen. Eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft: woher sie kommt, wer sie macht und warum. Und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
             <ul class="check-list">
               <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
               <li>Verkauf über den WWFP-Shop und unsere Shops</li>
               <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
             </ul>
+            <a class="btn btn--ghost" href={`/${lang}/shop`}>Den Shop ansehen</a>
           </div>
+        </article>
 
-          <div class="seek-card">
-            <div class="seek-icon">🎪</div>
+        <!-- Artikel 2: Mitglieder mit Ideen & Förderungswürdigen Projekten -->
+        <article class="seek-article seek-article--flip">
+          <div class="article-media media-stack">
+            <img src="/images/chaouen/chaouen-banner.jpg" alt="Der Projektort in Chaouen, Marokko" loading="lazy" />
+            <img src="/images/chaouen/chaouen-4.jpg" alt="Handgewebte Teppiche an einer Hauswand in Chaouen" loading="lazy" />
+          </div>
+          <div class="article-body">
+            <div class="article-icon">🌍</div>
+            <h3>Mitglieder mit Ideen & Förderungswürdigen Projekten</h3>
+            <p>WWFP-Projekte entstehen nicht in einem Saal — sie kommen von Menschen. Wir suchen in aller Welt Mitglieder, die ihre eigene Idee mitbringen: ein Projekt, ein Ort, eine Initiative, die es wert ist, finanziert zu werden.</p>
+            <p>Du bringst das Projekt, wir bringen die Struktur. Über das WWFP-Vereinskonto und die Projekt-Finanzierung wird jede Spende auf der <a href={`/${lang}/projects`}>Projekte-Seite</a> sichtbar zuweisbar — transparent, in Echtzeit, für alle einsehbar. So wächst ein Netzwerk unabhängiger Infrastruktur: von Menschen für Menschen, unabhängig von Politik und Wirtschaft.</p>
+            <p>Unser Projekt in Chaouen, Marokko, zeigt, wie das in der Praxis aussieht: ein Ort mit Leben und Handwerk, finanziert und begleitet von WWFP.</p>
+            <ul class="check-list">
+              <li>Du bringst ein konkretes Projekt oder eine Idee mit</li>
+              <li>Wir begleiten Finanzierung, Buchung und Umsetzung</li>
+              <li>Dein Projekt wird öffentlich als WWFP-Projekt geführt</li>
+            </ul>
+            <a class="btn btn--ghost" href={`/${lang}/projects`}>Projekte ansehen</a>
+          </div>
+        </article>
+
+        <!-- Artikel 3: Freiwillige für Events -->
+        <article class="seek-article seek-article--stack">
+          <div class="article-media media-banner">
+            <img src="/images/headers/header-events.jpg" alt="Menschen bei einem Festival am Abend" loading="lazy" />
+          </div>
+          <div class="article-body">
+            <div class="article-icon">🎪</div>
             <h3>Freiwillige für Events</h3>
-            <p>Unser Aufbau wird finanziert — nicht nur mit Spenden, sondern mit Events: Weihnachtsmärkte, Flohmärkte, Konzerte, Feste. Dafür suchen wir Freiwillige, die mit anpacken: Aufbau, Verkauf, Küche, Organisation. Jeder Event-Tag bringt Einnahmen direkt in die unabhängige Infrastruktur — und Menschen zusammen, die das Gleiche wollen wie wir.</p>
+            <p>Unser Aufbau wird nicht nur mit Spenden finanziert — sondern mit Events: Weihnachtsmärkte, Flohmärkte, Konzerte, Feste. Events sind der Moment, in dem die unabhängige Infrastruktur lebendig wird — und die Leute erleben, was WWFP ist.</p>
+            <p>Dafür suchen wir Freiwillige, die mit anpacken: Aufbau, Verkauf, Küche, Organisation. Keine Erfahrung nötig, nichts vorausgesetzt — nur deine Zeit und deine Handschlagbereitschaft. Wir kümmern uns um den Rest.</p>
+            <p>Jeder Event-Tag bringt Einnahmen direkt und sichtbar in die Projekt-Finanzierung — und Menschen zusammen, die das Gleiche wollen wie wir. So wächst das Netzwerk: von Gesicht zu Gesicht, nicht über Werbung.</p>
             <ul class="check-list">
               <li>Events in deiner Nähe mitorganisieren oder bespielen</li>
               <li>Einnahmen fließen sichtbar in die Projekt-Finanzierung</li>
               <li>Kein Aufwand von uns — nur deine Zeit und deine Handschlagbereitschaft</li>
             </ul>
+            <a class="btn btn--ghost" href={`/${lang}/contact`}>Ich bin dabei</a>
           </div>
-        </div>
+        </article>
 
         <div class="text-center mt-lg">
           <a href={`/${lang}/contact`} class="btn btn--primary">Ich bin dabei — Kontakt aufnehmen</a>
@@ -183,49 +178,6 @@ const t = getTranslations(lang);
     padding: 4.5rem 0;
   }
 
-  .involvement-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
-    max-width: 960px;
-    margin: 0 auto;
-  }
-
-  .inv-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 2.2rem;
-    box-shadow: var(--shadow);
-    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-  }
-
-  .inv-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .inv-card--active {
-    border: 2px solid var(--lime-deep);
-    background: linear-gradient(180deg, rgba(201, 241, 58, 0.08) 0%, #fff 40%);
-  }
-
-  .inv-card h3 {
-    font-size: 1.3rem;
-    margin-bottom: 0.8rem;
-  }
-
-  .inv-card p {
-    color: var(--ink-soft);
-    font-size: 0.98rem;
-    line-height: 1.65;
-  }
-
-  .card-icon {
-    font-size: 2.5rem;
-    margin-bottom: var(--space-sm);
-  }
-
   .check-list {
     list-style: none;
     padding: 0;
@@ -249,7 +201,6 @@ const t = getTranslations(lang);
   }
 
   @media (max-width: 768px) {
-    .involvement-grid { grid-template-columns: 1fr; }
     .center-title { text-align: center; }
     .path-steps { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
     .next-links { grid-template-columns: 1fr; max-width: 560px; }
@@ -271,58 +222,103 @@ const t = getTranslations(lang);
     line-height: 1.7;
   }
 
-  .seek-grid {
+  /* Artikel unter "Wofür wir gerade Menschen suchen" */
+  .seek-article {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-md);
+    grid-template-columns: 11fr 13fr;
+    gap: 2.5rem;
+    align-items: center;
+    margin-top: 3.2rem;
+    padding-top: 3.2rem;
+    border-top: 1px solid var(--line);
   }
 
-  .seek-card {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-top: 4px solid var(--lime-deep);
-    border-radius: var(--radius-lg);
-    padding: 1.8rem;
+  .seek-article--flip .article-media { order: 2; }
+  .seek-article--flip .article-body { order: 1; }
+
+  .article-media {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .article-media img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: var(--radius);
     box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    transition: transform var(--transition), box-shadow var(--transition);
   }
 
-  .seek-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
+  .media-row {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .seek-icon {
+  .media-row img:first-child {
+    grid-row: span 2;
+    height: calc(210px * 2 + 0.7rem);
+  }
+
+  .media-banner img {
+    height: 280px;
+  }
+
+  .seek-article--stack {
+    grid-template-columns: 1fr;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .article-icon {
     font-size: 2.2rem;
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.6rem;
   }
 
-  .seek-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 0.7rem;
+  .article-body h3 {
+    font-size: 1.45rem;
+    margin-bottom: 1rem;
     color: var(--ink);
   }
 
-  .seek-card > p {
+  .article-body p {
     color: var(--ink-soft);
-    font-size: 0.92rem;
-    line-height: 1.65;
+    font-size: 0.97rem;
+    line-height: 1.7;
     margin-bottom: 1rem;
-    flex: 1;
   }
 
-  .seek-card a {
+  .article-body a {
     color: var(--pine-2);
   }
 
-  .seek-card .check-list {
-    margin-top: 0;
+  .article-body .check-list {
+    margin: 1.2rem 0;
   }
 
-  @media (max-width: 980px) {
-    .seek-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
+  @media (max-width: 860px) {
+    .seek-article {
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+      margin-top: 2.4rem;
+      padding-top: 2.4rem;
+    }
+
+    .seek-article--flip .article-media,
+    .seek-article--flip .article-body {
+      order: 0;
+    }
+
+    .media-row {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .media-row img:first-child {
+      grid-row: auto;
+      height: 180px;
+    }
+
+    .article-media img { height: 180px; }
+    .media-banner img { height: 200px; }
   }
 
   /* Pfad: So wirst du Teil */
@@ -331,6 +327,12 @@ const t = getTranslations(lang);
     margin: 4rem auto 0;
     padding-top: 3rem;
     border-top: 1px solid var(--line);
+  }
+
+  .path-section--first {
+    margin-top: 0;
+    padding-top: 0.5rem;
+    border-top: none;
   }
 
   .center-title { text-align: center; }

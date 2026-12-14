@@ -184,7 +184,7 @@ export const it = {
     transparencyText: "Condividiamo le informazioni in modo trasparente ed efficiente. Una trasparenza completa è praticata internamente affinché possiamo prendere decisioni nell'interesse dei nostri obiettivi.",
   },
   getInvolved: {
-    title: "Partecipa",
+    title: "Members",
     intro: "WWFP invita tutti gli esseri umani a lottare per il diritto fondamentale all'habitat e alla protezione dell'ambiente, su base volontaria.",
     passiveTitle: "Diventa membro passivo",
     passiveText: "I membri passivi sono volontari che sostengono le nostre idee e le nostre azioni durante singoli eventi, senza obblighi sociali o diritti di voto.",

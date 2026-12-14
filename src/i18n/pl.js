@@ -184,7 +184,7 @@ export const pl = {
     transparencyText: 'Dzielimy się informacjami w sposób przejrzysty i efektywny. Wewnętrznie praktykowana jest pełna przejrzystość, abyśmy mogli podejmować decyzje w interesie naszych celów.',
   },
   getInvolved: {
-    title: 'Zaangażuj się',
+    title: 'Members',
     intro: 'WWFP zaprasza wszystkich ludzi do stania w obronie fundamentalnego prawa do siedliska i ochrony środowiska, na zasadzie dobrowolności.',
     passiveTitle: 'Zostań członkiem pasywnym',
     passiveText: 'Członkowie pasywni to wolontariusze, którzy wspierają nasze poglądy i działania na pojedynczych wydarzeniach, bez zobowiązań społecznych ani prawa głosu.',

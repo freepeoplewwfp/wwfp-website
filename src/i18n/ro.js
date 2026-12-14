@@ -184,7 +184,7 @@ export const ro = {
     transparencyText: 'Împărtășim informațiile în mod transparent și eficient. Transparența completă este practicată intern astfel încât să putem lua decizii în interesul obiectivelor noastre.',
   },
   getInvolved: {
-    title: 'Implică-te',
+    title: 'Members',
     intro: 'WWFP invită toate ființele umane să lupte voluntar pentru dreptul fundamental la habitat și protecția mediului.',
     passiveTitle: 'Devino membru pasiv',
     passiveText: 'Membrii pasivi sunt voluntari care sprijină ideile și acțiunile noastre la evenimente individuale, fără obligații sociale sau drept de vot.',

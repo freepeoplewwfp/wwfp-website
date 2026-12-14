@@ -184,7 +184,7 @@ export const nl = {
     transparencyText: 'We delen informatie transparant en efficiënt. Intern wordt volledige transparantie toegepast zodat we beslissingen kunnen nemen in het belang van onze doelen.',
   },
   getInvolved: {
-    title: 'Doe mee',
+    title: 'Members',
     intro: 'WWFP nodigt alle mensen uit om op vrijwillige basis op te komen voor het fundamentele recht op habitat en milieu bescherming.',
     passiveTitle: 'Word passief lid',
     passiveText: 'Passieve leden zijn vrijwilligers die onze ideeën en acties steunen bij afzonderlijke evenementen, zonder sociale verplichtingen of stemrecht.',
