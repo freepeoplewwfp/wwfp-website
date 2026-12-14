@@ -16,27 +16,28 @@ const t = getTranslations(lang);
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero
+<PageHero
     img="/images/headers/header-get-involved-trading.jpg"
     kicker="📢 Aufruf"
     title="Künstler, Kunsthandwerker & Artisten"
-  />
+    class="aufruf-hero"
+  >
+    <div class="hero-call">
+      <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise, ohne anonyme Massenware. Das Herz dieses Shops bist du: Kunsthandwerker, Künstler und Artisten, die ihre Arbeit selbst in die Hand nehmen.</p>
+      <p>Nach Registrierung und Genehmigung verkaufst du direkt über den WWFP-Shop und unsere Shops — und behältst den Großteil der Einnahmen. Eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft: woher sie kommt, wer sie macht und warum. Und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
+      <ul class="check-list">
+        <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
+        <li>Verkauf über den WWFP-Shop und unsere Shops</li>
+        <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
+      </ul>
+      <div class="hero-call-actions">
+        <a class="btn btn--primary" href={`/${lang}/shop`}>Jetzt im Shop verkaufen</a>
+        <a class="btn btn--ghost-dark" href={`/${lang}/contact`}>Ich bin dabei</a>
+      </div>
+    </div>
+  </PageHero>
   <section class="section section--top">
     <div class="wrap">
-      <!-- Aufruf: Künstler, Kunsthandwerker & Artisten -->
-      <article class="seek-article aufruf">
-        <div class="article-body">
-          <p>Wir bauen einen Shop, in dem Menschen ihre handgefertigten Produkte direkt verkaufen — ohne Zwischenhändler, ohne Franchise, ohne anonyme Massenware. Das Herz dieses Shops bist du: Kunsthandwerker, Künstler und Artisten, die ihre Arbeit selbst in die Hand nehmen.</p>
-          <p>Nach Registrierung und Genehmigung verkaufst du direkt über den WWFP-Shop und unsere Shops — und behältst den Großteil der Einnahmen. Eine kleine Gebühr fließt zurück in die unabhängige Infrastruktur. Deine Ware wird mit deiner Geschichte verkauft: woher sie kommt, wer sie macht und warum. Und jede Bestellung macht WWFP ein Stück unabhängiger.</p>
-          <ul class="check-list">
-            <li>Handgefertigte Produkte, Kunst, Merch oder eigene Design-Linien</li>
-            <li>Verkauf über den WWFP-Shop und unsere Shops</li>
-            <li>Die Kunsthandwerker behalten den Großteil der Einnahmen</li>
-          </ul>
-          <a class="btn btn--primary" href={`/${lang}/shop`}>Jetzt im Shop verkaufen</a>
-          <a class="btn btn--ghost" href={`/${lang}/contact`}>Ich bin dabei</a>
-        </div>
-      </article>
 
       <!-- 3 Schritte: So wirst du Teil von WWFP -->
       <div class="path-section">
@@ -122,6 +123,34 @@ const t = getTranslations(lang);
 </Base>
 
 <style>
+  /* Aufruf-Hero: wächst mit dem Text statt festes Banner-Format */
+  :global(.aufruf-hero) {
+    aspect-ratio: auto;
+    min-height: 480px;
+  }
+
+  .hero-call p {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 760px;
+    margin: 0 0 1rem;
+  }
+
+  .hero-call .check-list {
+    margin: 1.2rem 0 1.5rem;
+  }
+
+  .hero-call .check-list li {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .hero-call-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
   .wrap {
     max-width: min(1680px, 94vw);
     margin: 0 auto;
