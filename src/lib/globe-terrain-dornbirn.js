@@ -243,6 +243,8 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     const b = builder();
     if (opts.scale) b.scale.multiplyScalar(opts.scale);
     placeAt(b, lat, lng, opts.yOff ?? 0.002);
+    // Mark as clickable for the click‑to‑fly feature (Phase C)
+    b.userData = { clickable: true, type: opts.type || 'building' };
     group.add(b);
     return b;
   }
