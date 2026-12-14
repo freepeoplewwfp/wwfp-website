@@ -117,6 +117,7 @@ export function createLevelScene(el, {
   hafens = [],
   plots = [],
   roadsUrl = null,
+  riversUrl = null, // OSM-Flussläufe (Dornbirner Ache, Bregenzer Ach)
   buildingsUrl = null, // GLB mit vorgebauten OSM-Gebäuden (server-side extrusion)
   center = null, // { lat, lng } — Fokus-Punkt (Stadtmitte) für Kamera-Start/FlyTo
   plotPrices = {},
@@ -305,7 +306,7 @@ export function createLevelScene(el, {
           for (const [lng, lat] of r.pts) {
             if (!inBox(lat, lng)) continue;
             const elev = elevAt(lat, lng);
-            if (elev < water + 1.5) continue; // Brücken später — erst Landstücke
+            if (!r.bridge && elev < water + 1.5) continue; // Brücken später — erst Landstücke
             raw.push([lng, lat, elev]);
           }
           // In Segmente aufteilen (Lücke > 150 m = neues Segment).
@@ -322,18 +323,64 @@ export function createLevelScene(el, {
           if (cur.length >= 2) segs.push(cur);
           for (const seg of segs) {
             const pts3 = seg.map(([lng, lat, elev]) => {
-              const p = toLocal(lat, lng, elev);
-              return new THREE.Vector3(p.x, p.y + 0.8, p.z);
+              // bridge: über Wasser/Flussbett führen (max mit Wasserpegel).
+              const p = toLocal(lat, lng, r.bridge ? Math.max(elev, water) : elev);
+              return new THREE.Vector3(p.x, p.y + (r.bridge ? 1.4 : 0.8), p.z);
             });
             if (pts3.length < 3) continue;
             const curve = new THREE.CatmullRomCurve3(pts3);
-            const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 400), 1.8, 4, false);
-            const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a7355, roughness: 1.0 }));
+            const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 400), r.radius ?? 1.8, 4, false);
+            const road = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: r.color ?? 0x8a7355, roughness: 1.0 }));
             root.add(road);
           }
         }
       } catch (e) {
         console.warn('Level-Szene: Straßen nicht geladen', e);
+      }
+    }
+
+    // Flüsse: echte OSM-Flussläufe (Dornbirner Ache, Bregenzer Ach) —
+    // blaue Wasserstreifen entlang des Geländes, über Land UND Wasser.
+    if (riversUrl) {
+      try {
+        const res = await fetch(riversUrl);
+        const rivers = await res.json();
+        const midLat = 47.42;
+        const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(midLat * Math.PI / 180), (a[1] - b[1]) * 110574);
+        for (const name of Object.keys(rivers)) {
+          const rv = rivers[name];
+          const raw = [];
+          for (const [lng, lat] of rv.pts) {
+            if (!inBox(lat, lng)) continue;
+            const elev = elevAt(lat, lng);
+            raw.push([lng, lat, Math.max(elev, water - 0.8)]); // im Flussbett oder am Wasserpegel
+          }
+          const segs = [];
+          let cur = [];
+          for (let i = 0; i < raw.length; i++) {
+            if (cur.length && distM(cur[cur.length - 1], raw[i]) > 120) {
+              if (cur.length >= 2) segs.push(cur);
+              cur = [raw[i - 1], raw[i]];
+            } else {
+              cur.push(raw[i]);
+            }
+          }
+          if (cur.length >= 2) segs.push(cur);
+          for (const seg of segs) {
+            const pts3 = seg.map(([lng, lat, elev]) => {
+              const p = toLocal(lat, lng, elev);
+              return new THREE.Vector3(p.x, p.y + 0.6, p.z);
+            });
+            if (pts3.length < 3) continue;
+            const curve = new THREE.CatmullRomCurve3(pts3);
+            const geo = new THREE.TubeGeometry(curve, Math.min(pts3.length * 2, 400), 2.2, 4, false);
+            const river = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3a7fb5, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.92 }));
+            root.add(river);
+          }
+        }
+        console.info('Level-Szene: Flüsse geladen (Dornbirner Ache, Bregenzer Ach)');
+      } catch (e) {
+        console.warn('Level-Szene: Flüsse nicht geladen', e);
       }
     }
 
@@ -355,6 +402,16 @@ export function createLevelScene(el, {
           o.userData.selectable = sel;
           root.add(o);
           selectable.push(o);
+          if (poi.accent) {
+            // Goldener Ring um unser Haus → aus der Ferne auffindbar.
+            const ring = new THREE.Mesh(
+              new THREE.RingGeometry(14, 20, 28),
+              new THREE.MeshStandardMaterial({ color: 0xe8b04b, emissive: 0xe8b04b, emissiveIntensity: 0.35, transparent: true, opacity: 0.75, side: THREE.DoubleSide }),
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(p.x, p.y + 0.5, p.z);
+            root.add(ring);
+          }
         } else {
           const disc = new THREE.Mesh(
             new THREE.CircleGeometry(14, 28),
@@ -367,7 +424,7 @@ export function createLevelScene(el, {
           selectable.push(disc);
         }
         const label = makeTextSprite(poi.name, { fontSize: 40, accent: poi.accent ? '#e8b04b' : (poi.kind === 'plaza' ? '#e8b04b' : null) });
-        label.scale.multiplyScalar(poi.kind === 'plaza' ? 8 : 5);
+        label.scale.multiplyScalar(poi.kind === 'plaza' ? 8 : (poi.accent ? 6 : 5));
         label.position.set(p.x, p.y + (poi.labelH ?? 30), p.z);
         root.add(label);
       } catch (e) {

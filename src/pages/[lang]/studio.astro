@@ -187,16 +187,17 @@ const landmarks = [
             const api = createCityScene(el, { data: cityData, lang, ui: cityUi });
             activeScene = { kind, api };
           } else if (kind === 'level') {
-            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-10km.glb?v=20261214b', name: 'Dornbirn', scatter: {
-              gridUrl: '/levels/level-dornbirn/dornbirn-fine-10km.json?v=20261214b',
+            const api = createLevelScene(el, { url: '/levels/level-dornbirn/dornbirn-level-7km-v2.glb?v=20261214c', name: 'Dornbirn', scatter: {
+              gridUrl: '/levels/level-dornbirn/dornbirn-fine-7km-v2.json?v=20261214c',
               scale: 1, waterM: 400, waterExportM: 400, seed: 20261214,
               items: [
                 { asset: '/levels/assets/trees.glb', count: 160, target: 12, mode: 'forest' },
                 { asset: '/levels/assets/rock.glb', count: 40, target: 4, mode: 'rock' },
               ],
             }, pois: LEVEL_POIS, hafens: LEVEL_HAFENS, plots: LEVEL_PLOTS,
-            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214b',
-            buildingsUrl: '/levels/level-dornbirn/buildings-10km.glb?v=20261214b',
+            roadsUrl: '/levels/level-dornbirn/roads-axes.json?v=20261214c',
+            riversUrl: '/levels/level-dornbirn/rivers.json?v=20261214c',
+            buildingsUrl: '/levels/level-dornbirn/buildings-7km-v2.glb?v=20261214c',
             center: { lat: 47.4246, lng: 9.6610 }, // Stadtmitte — Eingangs-Flight
             plotPrices: PLOT_PRICES });
             activeScene = { kind, api };
@@ -270,7 +271,8 @@ const landmarks = [
       });
       $('btn-level-hint').addEventListener('click', () => { $('btn-level-hint').hidden = true; setScene('level'); });
       $('btn-dornbirn').addEventListener('click', () => {
-        if (activeScene && activeScene.kind === 'globe') activeScene.api.view.flyToDornbirn();
+        if (activeScene?.kind === 'globe') activeScene.api.view.flyToDornbirn();
+        else if (activeScene?.kind === 'level') activeScene.api.view.flyTo(47.4118248, 9.7659734, { dist: 50, rise: 0.5 }); // unser Haus
       });
       $('btn-earth').addEventListener('click', () => {
         if (activeScene && activeScene.kind === 'globe') activeScene.api.view.reset();
