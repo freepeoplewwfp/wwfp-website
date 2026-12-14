@@ -20,6 +20,7 @@ const content = {
   de: {
     title: 'Dein Shop hier',
     subtitle: 'Handgemachte Ware von Menschen, nicht von Firmen. Registriere dich und verkaufe direkt über WWFP — du bestimmst deine Preise, wir kümmern uns um den Rest.',
+    bannerTitle: 'Wie unsere Shops funktionieren',
     howTitle: 'Wie es funktioniert',
     howSteps: [
       { num: '1', title: 'Registrieren', text: 'Frei lebende, künstlerisch begabte Menschen können hier ihr Handwerk präsentieren. Eröffne deinen WWFP-Shop und zeig uns, wer du bist.' },
@@ -79,6 +80,7 @@ const content = {
   en: {
     title: 'Your shop here',
     subtitle: 'Handmade goods from people, not corporations. Register and sell directly through WWFP — you set your prices, we handle the rest.',
+    bannerTitle: 'How our shops work',
     howTitle: 'How it works',
     howSteps: [
       { num: '1', title: 'Register', text: 'You are an artisan, artist or hippie with handmade goods? Open the registration window and tell us who you are.' },
@@ -144,7 +146,18 @@ const exampleShop = getShopBySlug('woascht-wohl');
 ---
 
 <Base lang={lang} t={t}>
-  <PageHero img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" center title={sp.shopsSectionTitle || 'Our shops'} text={sp.shopsSectionSub || 'Handmade goods straight from the people who make them.'}>
+  <PageHero class="shop-hero" img="/images/headers/header-shop-v3.jpg" alt="Künstler und Läden in einer Basar-Straße" center title={text.bannerTitle}>
+    <div class="hero-how">
+      {text.howSteps.map(step => (
+        <div class="hero-how-step">
+          <div class="hero-how-num">{step.num}</div>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
     <div class="hero-cta-row">
       <button type="button" class="hero-cta" data-open-register>→ {text.register}</button>
     </div>
@@ -197,28 +210,6 @@ const exampleShop = getShopBySlug('woascht-wohl');
           </article>
         ))}
       </div>
-    </div>
-  </section>
-
-  <!-- How it works (below the shops) -->
-  <section class="section">
-    <div class="wrap">
-      <div class="how-box">
-        <h2>{text.howTitle}</h2>
-        <div class="how-steps">
-          {text.howSteps.map(step => (
-            <div class="how-step">
-              <div class="how-num">{step.num}</div>
-              <div>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <p class="shop-footer">{text.footer}</p>
     </div>
   </section>
 
@@ -507,6 +498,56 @@ const exampleShop = getShopBySlug('woascht-wohl');
     border: 2px solid #a8d41e;
   }
   .hero-cta--ghost:hover { background: rgba(168, 212, 30, 0.12); }
+
+  /* 6 Schritte auf dem Banner */
+  .hero-how {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem 1.6rem;
+    max-width: 880px;
+    margin: 0 auto 0.4rem;
+  }
+
+  .hero-how-step {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .hero-how-num {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .hero-how-step h3 {
+    color: #fff;
+    font-size: 0.98rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .hero-how-step p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    .shop-hero { aspect-ratio: auto; }
+    .hero-how { grid-template-columns: 1fr; gap: 0.6rem; }
+    .hero-how-step h3 { font-size: 0.9rem; }
+    .hero-how-step p { font-size: 0.72rem; line-height: 1.4; }
+  }
 
   @media (max-width: 600px) {
     .hero-cta { margin-top: 1rem; font-size: 0.9rem; padding: 0.55rem 1.3rem; }
