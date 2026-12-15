@@ -32,7 +32,7 @@ export const de = {
     description: 'Habitat-Rechte und Umweltschutz. Land und sauberes Wasser für jeden Menschen, der auf diesem Planeten geboren wird.',
   },
   nav: {
-    freePeopleChat: 'Kommunikation',
+    freePeopleChat: 'App',
 
     projects: 'Projekte',    home: 'Startseite',
     support: 'Unterstützen',

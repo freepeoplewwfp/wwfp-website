@@ -33,7 +33,7 @@ export const ar = {
     description: 'حقوق الموئل وحماية البيئة. أرض ومياه نظيفة لكل إنسان يولد على هذا الكوكب.',
   },
   nav: {
-    freePeopleChat: 'التواصل',
+    freePeopleChat: 'التطبيق',
 
     projects: 'المشاريع',    home: 'الرئيسية',
     support: 'الدعم',

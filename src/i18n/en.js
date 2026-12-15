@@ -32,7 +32,7 @@ export const en = {
     description: 'Habitat rights and environmental protection. Land and clean water for every person born on this planet.',
   },
   nav: {
-    freePeopleChat: 'Communication',
+    freePeopleChat: 'App',
 
     projects: 'Projects',    home: 'Home',
     support: 'Support',
