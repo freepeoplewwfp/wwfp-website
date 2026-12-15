@@ -793,6 +793,9 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     }
     WALK.pos.normalize().multiplyScalar(RADIUS + terrainH(WALK.pos) + walkEye);
     camera.position.copy(WALK.pos);
+    // Avatar an die Walk-Position heften (leicht vorgeschoben → sichtbar)
+    avatar.position.copy(WALK.pos).addScaledVector(WALK.fwd, 0.05);
+    avatar.position.normalize().multiplyScalar(RADIUS + terrainH(d) + 0.015);
     camera.up.copy(d);
     const look = WALK.pos.clone().add(WALK.fwd);
     camera.lookAt(look);
@@ -1140,6 +1143,7 @@ const walkPath = (() => {
   setTimeout(() => {
     WALK.active = true;
     WALK.tour = { tr: { dense: walkDense }, i: 0, dist: 0 };
+    if (!WALK.pos) WALK.pos = new THREE.Vector3(); // FIX: initialisieren (war null → crash)
     WALK.pos.copy(walkDense[0]);
     const d = walkDense[0].clone().normalize();
     const ahead = walkDense[Math.min(8, walkDense.length - 1)];
