@@ -30,9 +30,9 @@ const content = {
       { num: '5', title: 'Artikel hochladen', text: 'Lade deine Produkte hoch — Fotos, Beschreibung, Preis. Du bestimmst was und wie viel. Du gestaltest deine Preise selbst.' },
       { num: '6', title: 'Verkaufen', text: 'Kunden kaufen über unsere Plattform. Du behältst 85% des Verkaufspreises. 15% fließen an WWFP — direkt in den Vereinszweck.' }
     ],
-    exampleKicker: 'Musterbeispiel',
+    exampleKicker: 'Unser eigener Shop',
     exampleTitle: 'So sieht ein fertiger WWFP-Shop aus',
-    exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist das Beispiel, und er ist live: Klick rein, sieh dir an, wie so ein Shop von innen aussieht, und kaufe direkt. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie bei dir einkaufen.',
+    exampleText: 'Unser eigener Shop — die WWFP Tradition & Brennerei in Dornbirn — ist live und voll funktionsfähig: Klick rein, sieh dir an, wie so ein Shop von innen aussieht, und kaufe direkt. Genau so lernen deine Kunden deine Arbeit kennen, bevor sie bei dir einkaufen.',
     exampleCta: 'Shop ansehen →',
     register: 'Jetzt registrieren',
     footer: 'Wir handeln direkt mit Menschen die mit ihren Händen arbeiten. Keine Zwischenhändler, keine Massenware. Jeder Euro geht an die Person die das Werk erschaffen hat — minus 15% die WWFP helfen, weitere Lebensräume zu bauen.',
@@ -90,9 +90,9 @@ const content = {
       { num: '5', title: 'Upload Articles', text: 'Upload your products — photos, description, price. You decide what and how much. You set your own prices.' },
       { num: '6', title: 'Sell', text: 'Customers buy through our platform. You keep 85% of the sale price. 15% goes to WWFP — directly into our mission.' }
     ],
-    exampleKicker: 'Example',
+    exampleKicker: 'Our own shop',
     exampleTitle: 'What a finished WWFP shop looks like',
-    exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is the example, and it is live: click in, see what a shop looks like from the inside, and buy directly. That is exactly how your customers get to know your work before they buy from you.',
+    exampleText: 'Our own shop — the WWFP Tradition & Brennerei in Dornbirn — is live and fully functional: click in, see what a shop looks like from the inside, and buy directly. That is exactly how your customers get to know your work before they buy from you.',
     exampleCta: 'View shop →',
     register: 'Register now',
     footer: 'We trade directly with people who work with their hands. No middlemen, no mass production. Every euro goes to the person who created the work — minus 15% that helps WWFP build more living spaces.',
@@ -163,7 +163,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
     </div>
   </PageHero>
 
-  <!-- Musterbeispiel oben: unser eigener, live Shop -->
+  <!-- Unser eigener, live Shop -->
   <section class="section shops-section" data-example-section>
     <div class="wrap">
       <div class="example-box">
@@ -246,7 +246,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
         if (!d || !d.ok || !Array.isArray(d.sellers)) return;
         for (const s of d.sellers) {
           if (!s || !s.slug) continue;
-          if (s.slug === exampleSlug) continue; // Beispiel-Shop steht oben als Musterbeispiel
+          if (s.slug === exampleSlug) continue; // Unser eigener Shop steht oben
           const card = grid.querySelector('[data-shop-card="' + s.slug + '"]');
           if (card) {
             // live data overrides static data for banner / location / product count
@@ -618,7 +618,7 @@ const exampleShop = getShopBySlug('woascht-wohl');
   .how-step h3 { font-size: 1.1rem; margin-bottom: 0.3rem; }
   .how-step p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.6; margin: 0; }
 
-  /* ---------- Musterbeispiel ---------- */
+  /* ---------- Unser eigener Shop ---------- */
   .example-box {
     background: #fff;
     border: 1px solid var(--line);
