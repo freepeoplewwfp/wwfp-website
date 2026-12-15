@@ -5,7 +5,7 @@ export const shops = [
     nameTranslationKey: 'woaschtWohl',
     city: 'Dornbirn',
     country: 'Österreich',
-    image: '/images/woascht-wohl/IMG_20260819_152445.jpg',
+    image: '/images/woascht-wohl/heimat-geist-banner.jpg',
     placeholder: true,
     video: '/videos/woascht-wohl-shop.mp4',
     youtubeShort: 'u0-kPH1wsso',
