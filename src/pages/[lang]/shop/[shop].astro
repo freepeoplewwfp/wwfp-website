@@ -375,7 +375,7 @@ const sp = t.shopPage || {};
 
   .shop-items-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 1.4rem;
     margin-bottom: var(--space-lg);
   }
@@ -707,7 +707,7 @@ const sp = t.shopPage || {};
   .shop-cta p { color: var(--ink-soft); line-height: 1.6; margin-bottom: var(--space-md); }
 
   @media (max-width: 768px) {
-    .shop-items-grid { grid-template-columns: repeat(2, 1fr); }
+    .shop-items-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     .shop-hero { min-height: 44vh; }
   }
 
