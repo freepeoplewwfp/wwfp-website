@@ -18,6 +18,7 @@ import { buildParallels } from './globe-parallels.js';
 import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
 import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
 import { LEVEL_PLOTS } from '../data/level-dornbirn.js';
+import { WORLD_PATHS } from './playground-assets.js';
 
 // Die Freie Gemeinde (WWFP) — Zentrum des Lichtfensters.
 // Echte Koordinaten: Marktplatz Dornbirn (Nominatim/OSM, Chris 2026-12-14).
@@ -1122,9 +1123,6 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // ---------------------------------------------------------------------
   // Walk‑Loop (Phase C) – Avatar bewegt sich entlang WORLD_PATHS
   // ---------------------------------------------------------------------
-// Import WORLD_PATHS (exported from playground-assets.js)
-import { WORLD_PATHS } from "./playground-assets.js";
-
 // Build a Catmull‑Rom curve from the first WORLD_PATHS entry (guard against missing data)
 const walkPath = (() => {
   if (!WORLD_PATHS || !WORLD_PATHS[0]) return new THREE.CatmullRomCurve3([]);
