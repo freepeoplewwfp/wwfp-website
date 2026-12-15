@@ -1119,6 +1119,42 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   let disposed = false;
   let nearDbPrev = undefined;
   let frames = 0, fpsClock = performance.now(), fpsNow = 0;
+  // ---------------------------------------------------------------------
+  // Walk‑Loop (Phase C) – Avatar bewegt sich entlang WORLD_PATHS
+  // ---------------------------------------------------------------------
+  // Build a Catmull‑Rom curve from the first WORLD_PATHS entry
+  const walkPath = (() => {
+    const pts = WORLD_PATHS[0].points.map(p => {
+      const dir = latLngToV3(p.lat, p.lng, 1).normalize();
+      // Approx. height from terrain (fallback 0.02)
+      const h = heightAt(p.lat, p.lng) || 0.02;
+      return dir.multiplyScalar(RADIUS + h);
+    });
+    return new THREE.CatmullRomCurve3(pts);
+  })();
+  // Prepare dense points for the tour (256 samples)
+  const walkDense = walkPath.getPoints(256);
+  // Auto‑start walk‑tour from the first point after a short delay (to let scene settle)
+  setTimeout(() => {
+    WALK.active = true;
+    WALK.tour = { tr: { dense: walkDense }, i: 0, dist: 0 };
+    WALK.pos.copy(walkDense[0]);
+    const d = walkDense[0].clone().normalize();
+    const ahead = walkDense[Math.min(8, walkDense.length - 1)];
+    WALK.fwd = _v1.copy(ahead).sub(walkDense[0]).normalize();
+    WALK.fwd.sub(_up.copy(d).multiplyScalar(WALK.fwd.dot(d))).normalize();
+    controls.enabled = false;
+    controls.autoRotate = false;
+    camera.fov = 62; camera.updateProjectionMatrix();
+  }, 2000);
+  // Avatar – simple red sphere
+  const avatar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.02, 8, 8),
+    new THREE.MeshBasicMaterial({color: 0xff0000}),
+  );
+  scene.add(avatar);
+  let walkT = 0; // 0‑1 along curve
+  const walkSpeed = 0.0005; // per frame (adjustable)
   let lastT = performance.now();
   let fogEnabled = true;
   let wireframeOn = false;
