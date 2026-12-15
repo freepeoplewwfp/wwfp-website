@@ -249,7 +249,7 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     return b;
   }
   // 1) Hauptsitz (Watzenegg 10) — "cooler Hauptsitz, der dazu passt": turmförmig, Pastell.
-  addBuilding(() => {
+  const mainBuilding = addBuilding(() => {
     const g = house(0.9 * S, 0.7 * S, 2.4 * S, 1.2 * S, 0xf6f1e7, 0xd46a7e, { flag: true, chimney: true });
     const tower = new THREE.Mesh(track(new THREE.CylinderGeometry(0.28 * S, 0.34 * S, 4.6 * S, 8)),
       track(new THREE.MeshStandardMaterial({ color: 0xf6f1e7, roughness: 0.85 })));
@@ -261,6 +261,32 @@ export async function buildDornbirnWorld({ scene, RADIUS, latLngToV3, BASE }) {
     g.add(tower, tRooft);
     return g;
   }, HAUS.lat, HAUS.lng, { scale: 1.35 });
+
+  // Echter Tripo-Modell (Hauptsitz) — komprimiertes GLB (512px-Textur, ~330 KB) ersetzt
+  // das prozedurale Haus. Lädt asynchron, damit die Seite sofort responsiv bleibt;
+  // bei Fehler bleibt das prozedurale Haus stehen.
+  (async () => {
+    try {
+      const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+      const gltf = await new GLTFLoader().loadAsync(BASE + 'globe/assets-q/haus.glb');
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const m = new THREE.Group();
+      gltf.scene.position.sub(center); // Modell auf Ursprung zentrieren
+      m.add(gltf.scene);
+      // ≈ 11 m hoch in Diorama-Skala (S = 0.012 Units/m × 1.35)
+      m.scale.setScalar(0.13 / Math.max(size.x, size.y, size.z));
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.userData.clickable = true; o.userData.type = 'building'; } });
+      placeAt(m, HAUS.lat, HAUS.lng, 0.002);
+      group.add(m);
+      group.remove(mainBuilding);
+      mainBuilding.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((mm) => mm.dispose());
+      });
+    } catch (e) { console.warn('haus.glb (Tripo):', e.message); }
+  })();
 
   // 2) Landwirtschaft: Stall + Wohnhaus + Felder.
   addBuilding(() => {
