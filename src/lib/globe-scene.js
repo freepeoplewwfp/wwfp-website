@@ -1122,16 +1122,20 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // ---------------------------------------------------------------------
   // Walk‑Loop (Phase C) – Avatar bewegt sich entlang WORLD_PATHS
   // ---------------------------------------------------------------------
-  // Build a Catmull‑Rom curve from the first WORLD_PATHS entry
-  const walkPath = (() => {
-    const pts = WORLD_PATHS[0].points.map(p => {
-      const dir = latLngToV3(p.lat, p.lng, 1).normalize();
-      // Approx. height from terrain (fallback 0.02)
-      const h = heightAt(p.lat, p.lng) || 0.02;
-      return dir.multiplyScalar(RADIUS + h);
-    });
-    return new THREE.CatmullRomCurve3(pts);
-  })();
+// Import WORLD_PATHS (exported from playground-assets.js)
+import { WORLD_PATHS } from "./playground-assets.js";
+
+// Build a Catmull‑Rom curve from the first WORLD_PATHS entry (guard against missing data)
+const walkPath = (() => {
+  if (!WORLD_PATHS || !WORLD_PATHS[0]) return new THREE.CatmullRomCurve3([]);
+  const pts = WORLD_PATHS[0].points.map(p => {
+    const dir = latLngToV3(p.lat, p.lng, 1).normalize();
+    // Use local terrain height helper (terrainH) instead of undefined heightAt
+    const h = terrainH(dir) || 0.02;
+    return dir.multiplyScalar(RADIUS + h);
+  });
+  return new THREE.CatmullRomCurve3(pts);
+})();
   // Prepare dense points for the tour (256 samples)
   const walkDense = walkPath.getPoints(256);
   // Auto‑start walk‑tour from the first point after a short delay (to let scene settle)
