@@ -31,6 +31,7 @@ const t = getTranslations(lang);
         try {
           scene = createGlobeScene(el, { lang });
           window.__globeView = scene.view;
+          window.__globeApi = scene; // vollständige API für Tests/Co-Debugging (Distanz, Walk, Fog)
         } catch (err) {
           console.error('Free People Globe: 3D-Szene konnte nicht starten', err);
           const note = document.createElement('div');

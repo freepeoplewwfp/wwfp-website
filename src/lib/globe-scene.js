@@ -814,6 +814,13 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // --- Daten laden & Layer aufbauen ---
   // Städte/Flughäfen-Massenpunktewolke (wird in loadData gefüllt).
   let bulkGroup = null;
+  // Labels-Steuerung (Chris, 2026-12-15): nah an der Oberfläche verschwinden
+  // Länder-/Weltstädte-Labels — nur noch die lokale Dornbirn-Umgebung bleibt.
+  let allLabelItems = null;   // alle Labels, mit _dornArc (Winkelabstand zu Dornbirn, rad)
+  let labelsMode = 'far';     // 'far' = alle · 'near' = nur lokal
+  const LABELS_NEAR_DIST = 103; // Kamera-Distanz ZUM MITTELPUNKT (Oberfläche=100): darunter nur lokale Labels
+  const LABELS_FAR_DIST  = 104; // Hysterese: wieder alle
+  const LABEL_LOCAL_ARC = 0.02; // ≈ 127 km um Dornbirn (1 rad ≈ 6371 km)
   const fetchJson = (url) => fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url} -> ${r.status}`);
     return r.json();
@@ -1045,6 +1052,12 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       ...topCities.slice(0, 40),
       { lat: DORNBIRN.lat, lng: DORNBIRN.lng, _k: 'free', name: t('dornbirnLabel') },
     ];
+    // Winkelabstand zu Dornbirn vorrechnen (für den Nahbereichs-Filter).
+    const dornV = latLngToV3(DORNBIRN.lat, DORNBIRN.lng, 1).normalize();
+    labelItems.forEach((it) => {
+      it._dornArc = latLngToV3(it.lat, it.lng, 1).normalize().angleTo(dornV);
+    });
+    allLabelItems = labelItems;
     globe
       .labelsData(labelItems)
       .labelLat((d) => d.lat)
@@ -1184,6 +1197,16 @@ const walkPath = (() => {
   function updateReveal() {
     camNorm.copy(camera.position).normalize();
     const dist = camera.position.length();
+    // Labels-Filter (Chris): nah = nur lokale Dornbirn-Umgebung Labels.
+    if (allLabelItems) {
+      if (labelsMode !== 'near' && dist < LABELS_NEAR_DIST) {
+        labelsMode = 'near';
+        globe.labelsData(allLabelItems.filter((it) => it._k === 'free' || it._dornArc < LABEL_LOCAL_ARC));
+      } else if (labelsMode !== 'far' && dist > LABELS_FAR_DIST) {
+        labelsMode = 'far';
+        globe.labelsData(allLabelItems);
+      }
+    }
     // Auflösung beginnt erst beim echten Anflug (unter ~260, = 160 over surface),
     // damit die Weitansicht weiterhin komplett im Nebel liegt und der Google-Earth-
     // Abstieg sichtbar „durch den Nebel bricht“ (Chris, 2026-12-14).
@@ -1297,6 +1320,11 @@ const walkPath = (() => {
       exitWalk: () => exitWalk(),
       startTour: () => startTour(),
       stopTour: () => stopTour(),
+      // Kamera-Distanz (Co-Debugging mit Chris + Headless-Tests): dist = Abstand
+      // zum Erdmittelpunkt (Oberfläche=100, Übersicht≈260).
+      distance: () => camera.position.length(),
+      setDistance: (v) => { camera.position.setLength(Math.max(v, RADIUS + 0.3)); },
+      labelsMode: () => labelsMode,
       heightAt: (lat, lng) => (dbWorld ? dbWorld.heightAt(lat, lng) : 0),
       latLngToV3: (lat, lng, r) => latLngToV3(lat, lng, r),
       radius: RADIUS,
