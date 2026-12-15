@@ -1087,9 +1087,15 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
     let p = null;
-    const hits = raycaster.intersectObject(parallels.group, true);   // Props/Schlösser/Dörfer
-    if (hits.length) p = hits[0].point.clone().normalize();
-    else if (peekGroup) {
+    // 1️⃣ Prüfe, ob ein klickbares Gebäude (userData.clickable) getroffen wurde
+    const buildingHits = raycaster.intersectObjects(scene.children, true);
+    const propHits = raycaster.intersectObject(parallels.group, true); // Props/Schlösser/Dörfer
+    if (buildingHits.length && buildingHits[0].object.userData?.clickable) {
+      // Verwende die Position des Gebäudes (auf der Kugel) für das Ziel
+      p = buildingHits[0].object.position.clone().normalize();
+    } else if (propHits.length) {
+      p = propHits[0].point.clone().normalize();
+    } else if (peekGroup) {
       // Peil-Leuchte angeklickt → dorthin fliegen (Ort bleibt im Nebel, nur Anflug).
       const ph = raycaster.intersectObject(peekGroup, true);
       if (ph.length && ph[0].object.userData.lat != null) {
