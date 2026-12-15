@@ -16,6 +16,7 @@ import ThreeGlobe from 'three-globe';
 import { feature } from 'topojson-client';
 import { buildParallels } from './globe-parallels.js';
 import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
+import { WORLD_PATHS } from './playground-assets.js';
 import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
 import { LEVEL_PLOTS } from '../data/level-dornbirn.js';
 
@@ -1124,10 +1125,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // ---------------------------------------------------------------------
   // Build a Catmull‑Rom curve from the first WORLD_PATHS entry
   const walkPath = (() => {
-    const pts = WORLD_PATHS[0].points.map(p => {
+    const pts = (WORLD_PATHS[0] ? WORLD_PATHS[0].points : []).map(p => {
       const dir = latLngToV3(p.lat, p.lng, 1).normalize();
-      // Approx. height from terrain (fallback 0.02)
-      const h = heightAt(p.lat, p.lng) || 0.02;
+      // Terrain-Höhe via sicherem Helfer (dbWorld ggf. noch nicht geladen → 0)
+      const h = terrainH(dir) || 0.02;
       return dir.multiplyScalar(RADIUS + h);
     });
     return new THREE.CatmullRomCurve3(pts);
