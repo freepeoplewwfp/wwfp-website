@@ -682,10 +682,13 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     WALK.tour = null;
     controls.enabled = true;
     camera.fov = 42; camera.updateProjectionMatrix();
-    // Kamera sanft über die Oberfläche heben, damit Orbit wieder sauber greift.
+    // Kamera bleibt bei Augenhöhe-Plus für die Übernahme (Chris, 2026-12-15):
+    // +60 Einheiten (~4 km) war der "Haufen-Farbe"-Orbit ohne Weg/Berg/Landschaft.
+    // Mit +2,2 Einheiten startet die Steuerung in der Szene (Haus, Bäume, Weg,
+    // Relief sichtbar) und kann per Zoom/Maus frei bewegt werden.
     const d = WALK.pos.clone().normalize();
     controls.target.copy(d).multiplyScalar(RADIUS);
-    flyTo(d.clone().multiplyScalar(RADIUS + 60), 900, controls.target);
+    flyTo(d.clone().multiplyScalar(RADIUS + 2.2), 900, controls.target);
     btnWalk.classList.remove('on');
     btnTour.classList.remove('on');
     setWalkHint(false);
