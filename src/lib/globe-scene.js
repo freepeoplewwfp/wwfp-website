@@ -55,7 +55,7 @@ const STR = {
     btnWalk: '🚶 Wandern',
     btnTour: '▶️ Tour',
     walkHint: 'WASD/Pfeile: laufen · Maus ziehen: umsehen · Shift: schnell · Esc: aussteigen',
-    tourHint: 'Tour läuft — Klick oder Esc stoppt dich, dann gehst du frei weiter.',
+    tourHint: 'Tour läuft — Klick oder Mausrad: Steuerung übernehmen (drehen/zoomen) · Esc dauerhaft aussteigen',
     trailLabel: 'Wanderweg',
     loading: 'Neue Erde wird geladen …',
     dornbirnLabel: 'Free People',
@@ -88,7 +88,7 @@ const STR = {
     btnWalk: '🚶 Walk',
     btnTour: '▶️ Tour',
     walkHint: 'WASD/arrows: walk · drag mouse: look · Shift: fast · Esc: exit',
-    tourHint: 'Tour running — click or Esc to stop, then keep walking.',
+    tourHint: 'Tour running — click or scroll wheel to take over (orbit/zoom) · Esc to exit',
     trailLabel: 'Trail',
     loading: 'Loading the New Earth …',
     dornbirnLabel: 'Free People',
@@ -743,6 +743,16 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     lookAround(dx, dy);
   });
   window.addEventListener('pointerup', () => { lookDrag = null; });
+  // User-Takeover: Klick ODER Mausrad während einer Tour beendet sie und gibt
+  // die volle Kamerasteuerung zurück (drehen + zoomen). Der Hint verspricht
+  // genau das — jetzt ist es auch verdrahtet (nur bei laufender Tour aktiv,
+  // manueller Walk-Modus bleibt mit Ziehen-umsehen unangetastet).
+  renderer.domElement.addEventListener('pointerdown', () => {
+    if (WALK.tour) { stopTour(); exitWalk(); }
+  });
+  renderer.domElement.addEventListener('wheel', () => {
+    if (WALK.tour) { stopTour(); exitWalk(); }
+  }, { passive: true });
 
   function lookAround(dx, dy) {
     if (WALK.tour) return; // Tour bestimmt den Blick
@@ -770,7 +780,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       // Distanz → Index auf der dichten Kurve (Punkte gleichmäßig abgeteilt).
       const per = 1; // 256 Punkte ≈ gleichmäßig
       WALK.tour.i += (WALK.tourSpeed * fast * dt) / per * 256;
-      if (WALK.tour.i >= tr.dense.length - 1) { stopTour(); return; }
+      if (WALK.tour.i >= tr.dense.length - 1) { stopTour(); exitWalk(); return; }
       const idx = Math.floor(WALK.tour.i);
       const a = tr.dense[idx], b = tr.dense[idx + 1];
       WALK.pos.lerpVectors(a, b, WALK.tour.i - idx).normalize().multiplyScalar(RADIUS + terrainH(d) + walkEye);
@@ -1152,6 +1162,10 @@ const walkPath = (() => {
     controls.enabled = false;
     controls.autoRotate = false;
     camera.fov = 62; camera.updateProjectionMatrix();
+    // HUD-Status konsistent (gleicher Bypass wie der frühere Null-Crash):
+    btnWalk.classList.add('on');
+    btnTour.classList.add('on');
+    if (walkHintEl) walkHintEl.textContent = t('tourHint');
   }, 2000);
   // Avatar – simple red sphere
   const avatar = new THREE.Mesh(
