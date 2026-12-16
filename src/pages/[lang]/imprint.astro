@@ -1,0 +1,438 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+
+// Offenlegung nach § 5 ECG / § 25 Mediengesetz (Österreich).
+// Quellen: /home/chris/rechnungswesen/config.json, Vereinsstatuten, ZVR.
+const org = {
+  name: 'WWFP — Woascht Wohl & Free People',
+  street: 'Watzenegg 10',
+  city: '6850 Dornbirn',
+  country: 'Österreich',
+  zvr: '1119461267',
+  rep: 'Christian Karg',
+  email: 'office@wwfp.global',
+  email2: 'info@wwfp.global',
+  phone: '+43 650 597 2706',
+  tax: '98430/8866',
+  iban: 'AT28 3742 0000 0037 7648',
+  bic: 'RVVGAT2B420',
+};
+
+const copy = {
+  de: {
+    title: 'Impressum',
+    intro: 'Offenlegung nach § 5 E-Commerce-Gesetz (ECG) und § 25 Mediengesetz.',
+    legalNote: 'Rechtlich verbindlich ist die deutsche Fassung dieses Impressums.',
+    association: 'Verein',
+    legalForm: 'Rechtsform',
+    legalFormValue: 'Eingetragener Verein (Vereinsgesetz 2002)',
+    address: 'Sitz und Postanschrift',
+    zvr: 'Zentrales Vereinsregister (ZVR)',
+    rep: 'Vertretungsberechtigt',
+    repValue: 'Christian Karg (Obmann)',
+    contact: 'Kontakt',
+    tax: 'Steuernummer',
+    taxValue: '98430/8866 · UID beantragt (ausstehend)',
+    bank: 'Vereinskonto',
+    purposeTitle: 'Vereinszweck',
+    purposeText: 'WWFP — Woascht Wohl & Free People ist ein gemeinnütziger Verein für Habitat-Rechte, Umweltschutz und gewaltfreie Lösungen. Der Verein finanziert sich aus eigenen Leistungen, Shops und privaten Spenden — ohne Geld von Regierungen, Konzernen oder politischen Parteien.',
+    shopTitle: 'Shop, Widerruf & Retouren',
+    shopText: 'Für Käufe über unsere Shops gelten die gesetzlichen Bestimmungen des österreichischen Konsumentenschutzgesetzes (KSchG) und des Fern- und Auswärtsgeschäfte-Gesetzes (FAGG). Verbraucherinnen und Verbraucher haben ein 14-tägiges Rücktrittsrecht ab Erhalt der Ware; ausgenommen sind leicht verderbliche Waren und individuell angefertigte Produkte. Bei Fragen zu Bestellung, Rückgabe oder Widerruf: office@wwfp.global.',
+    liabilityTitle: 'Haftung für Inhalte und Links',
+    liabilityText: 'Wir erstellen die Inhalte dieser Seiten mit größter Sorgfalt, übernehmen jedoch keine Gewähr für Richtigkeit, Vollständigkeit und Aktualität. Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.',
+    copyrightTitle: 'Urheberrecht',
+    copyrightText: 'Alle Inhalte, Texte und Bilder dieser Website sind — soweit nicht anders angegeben — Eigentum von WWFP. Eine Verwendung ohne vorherige schriftliche Zustimmung ist nicht gestattet.',
+  },
+  en: {
+    title: 'Legal notice',
+    intro: 'Disclosure pursuant to § 5 Austrian E-Commerce Act (ECG) and § 25 Media Act.',
+    legalNote: 'The German version of this legal notice is legally binding.',
+    association: 'Association',
+    legalForm: 'Legal form',
+    legalFormValue: 'Registered association (Austrian Associations Act 2002)',
+    address: 'Registered office and postal address',
+    zvr: 'Central Register of Associations (ZVR)',
+    rep: 'Authorised representative',
+    repValue: 'Christian Karg (Chair)',
+    contact: 'Contact',
+    tax: 'Tax number',
+    taxValue: '98430/8866 · VAT ID applied for (pending)',
+    bank: 'Association account',
+    purposeTitle: 'Purpose of the association',
+    purposeText: 'WWFP — Woascht Wohl & Free People is a non-profit association for habitat rights, environmental protection and non-violent solutions. It is funded by its own services, shops and private donations — without money from governments, corporations or political parties.',
+    shopTitle: 'Shop, withdrawal & returns',
+    shopText: 'Purchases through our shops are governed by the Austrian Consumer Protection Act (KSchG) and the Distance and Off-Premises Contracts Act (FAGG). Consumers have a 14-day right of withdrawal from receipt of the goods; perishable goods and custom-made products are excluded. For questions about orders, returns or withdrawal: office@wwfp.global.',
+    liabilityTitle: 'Liability for content and links',
+    liabilityText: 'We prepare the content of these pages with the greatest care but assume no liability for its accuracy, completeness or timeliness. The operators of external linked sites are solely responsible for their content.',
+    copyrightTitle: 'Copyright',
+    copyrightText: 'All content, texts and images on this website are — unless stated otherwise — the property of WWFP. Use without prior written consent is not permitted.',
+  },
+  fr: {
+    title: 'Mentions légales',
+    intro: 'Déclaration selon § 5 de la loi autrichienne sur le commerce électronique (ECG) et § 25 de la loi sur les médias.',
+    legalNote: 'La version allemande de ces mentions légales fait foi juridiquement.',
+    association: 'Association',
+    legalForm: 'Forme juridique',
+    legalFormValue: 'Association enregistrée (loi autrichienne sur les associations de 2002)',
+    address: 'Siège et adresse postale',
+    zvr: 'Registre central des associations (ZVR)',
+    rep: 'Représentant légal',
+    repValue: 'Christian Karg (président)',
+    contact: 'Contact',
+    tax: 'Numéro fiscal',
+    taxValue: '98430/8866 · UID en cours (demandé)',
+    bank: 'Compte de l’association',
+    purposeTitle: 'Objet de l’association',
+    purposeText: 'WWFP — Woascht Wohl & Free People est une association à but non lucratif dédiée aux droits à l’habitat, à la protection de l’environnement et aux solutions non violentes. Elle se finance par ses propres prestations, ses boutiques et des dons privés — sans argent de gouvernements, d’entreprises ou de partis politiques.',
+    shopTitle: 'Boutique, rétractation et retours',
+    shopText: 'Les achats via nos boutiques sont soumis à la loi autrichienne sur la protection des consommateurs (KSchG) et à la loi sur les contrats à distance et hors établissement (FAGG). Les consommateurs disposent d’un droit de rétractation de 14 jours à compter de la réception du bien ; les denrées périssables et les produits personnalisés en sont exclus. Pour toute question sur une commande, un retour ou une rétractation : office@wwfp.global.',
+    liabilityTitle: 'Responsabilité du contenu et des liens',
+    liabilityText: 'Nous élaborons le contenu de ces pages avec le plus grand soin, sans garantir son exactitude, son exhaustivité ni son actualité. Les exploitants des sites externes liés sont seuls responsables de leur contenu.',
+    copyrightTitle: 'Droit d’auteur',
+    copyrightText: 'Tous les contenus, textes et images de ce site sont — sauf indication contraire — la propriété de WWFP. Toute utilisation sans accord écrit préalable est interdite.',
+  },
+  es: {
+    title: 'Aviso legal',
+    intro: 'Declaración conforme al § 5 de la Ley austriaca de Comercio Electrónico (ECG) y al § 25 de la Ley de Medios.',
+    legalNote: 'La versión alemana de este aviso legal es la jurídicamente vinculante.',
+    association: 'Asociación',
+    legalForm: 'Forma jurídica',
+    legalFormValue: 'Asociación registrada (Ley austriaca de Asociaciones de 2002)',
+    address: 'Sede y dirección postal',
+    zvr: 'Registro Central de Asociaciones (ZVR)',
+    rep: 'Representante legal',
+    repValue: 'Christian Karg (presidente)',
+    contact: 'Contacto',
+    tax: 'Número fiscal',
+    taxValue: '98430/8866 · UID en trámite (solicitado)',
+    bank: 'Cuenta de la asociación',
+    purposeTitle: 'Objeto de la asociación',
+    purposeText: 'WWFP — Woascht Wohl & Free People es una asociación sin ánimo de lucro dedicada a los derechos de hábitat, la protección del medio ambiente y las soluciones no violentas. Se financia con sus propios servicios, sus tiendas y donaciones privadas, sin dinero de gobiernos, empresas o partidos políticos.',
+    shopTitle: 'Tienda, desistimiento y devoluciones',
+    shopText: 'Las compras en nuestras tiendas se rigen por la Ley austriaca de Protección de los Consumidores (KSchG) y la Ley de Contratos a Distancia y Fuera de Establecimiento (FAGG). Los consumidores tienen un derecho de desistimiento de 14 días desde la recepción del bien; se excluyen los productos perecederos y los fabricados a medida. Para preguntas sobre pedidos, devoluciones o desistimiento: office@wwfp.global.',
+    liabilityTitle: 'Responsabilidad sobre contenidos y enlaces',
+    liabilityText: 'Elaboramos los contenidos de estas páginas con el mayor cuidado, pero no garantizamos su exactitud, integridad ni actualidad. Los operadores de los sitios externos enlazados son los únicos responsables de su contenido.',
+    copyrightTitle: 'Derechos de autor',
+    copyrightText: 'Todos los contenidos, textos e imágenes de este sitio son, salvo indicación contraria, propiedad de WWFP. No se permite su uso sin consentimiento previo por escrito.',
+  },
+  it: {
+    title: 'Note legali',
+    intro: 'Dichiarazione ai sensi del § 5 della legge austriaca sul commercio elettronico (ECG) e del § 25 della legge sui media.',
+    legalNote: 'La versione tedesca delle presenti note legali è quella giuridicamente vincolante.',
+    association: 'Associazione',
+    legalForm: 'Forma giuridica',
+    legalFormValue: 'Associazione registrata (legge austriaca sulle associazioni del 2002)',
+    address: 'Sede e indirizzo postale',
+    zvr: 'Registro centrale delle associazioni (ZVR)',
+    rep: 'Rappresentante legale',
+    repValue: 'Christian Karg (presidente)',
+    contact: 'Contatto',
+    tax: 'Numero fiscale',
+    taxValue: '98430/8866 · UID in corso (richiesto)',
+    bank: 'Conto dell’associazione',
+    purposeTitle: 'Scopo dell’associazione',
+    purposeText: 'WWFP — Woascht Wohl & Free People è un’associazione senza scopo di lucro per i diritti all’abitare, la tutela dell’ambiente e soluzioni non violente. Si finanzia con i propri servizi, i propri negozi e donazioni private — senza denaro da governi, imprese o partiti politici.',
+    shopTitle: 'Negozio, recesso e resi',
+    shopText: 'Gli acquisti nei nostri negozi sono soggetti alla legge austriaca sulla protezione dei consumatori (KSchG) e alla legge sui contratti a distanza e fuori dai locali commerciali (FAGG). I consumatori hanno un diritto di recesso di 14 giorni dalla ricezione del bene; sono esclusi i prodotti deperibili e quelli realizzati su misura. Per domande su ordini, resi o recesso: office@wwfp.global.',
+    liabilityTitle: 'Responsabilità per contenuti e link',
+    liabilityText: 'Prepariamo i contenuti di queste pagine con la massima cura, ma non garantiamo la loro correttezza, completezza e attualità. I gestori dei siti esterni collegati sono gli unici responsabili dei relativi contenuti.',
+    copyrightTitle: 'Diritto d’autore',
+    copyrightText: 'Tutti i contenuti, i testi e le immagini di questo sito sono — salvo diversa indicazione — di proprietà di WWFP. L’uso senza previo consenso scritto non è consentito.',
+  },
+  nl: {
+    title: 'Colofon',
+    intro: 'Openbaarmaking volgens § 5 van de Oostenrijkse E-Commercewet (ECG) en § 25 van de Mediarecht.',
+    legalNote: 'De Duitse versie van deze colofon is juridisch bindend.',
+    association: 'Vereniging',
+    legalForm: 'Rechtsvorm',
+    legalFormValue: 'Geregistreerde vereniging (Oostenrijkse Verenigingswet 2002)',
+    address: 'Zetel en postadres',
+    zvr: 'Centraal Verenigingsregister (ZVR)',
+    rep: 'Vertegenwoordiger',
+    repValue: 'Christian Karg (voorzitter)',
+    contact: 'Contact',
+    tax: 'Fiscaal nummer',
+    taxValue: '98430/8866 · UID aangevraagd (in behandeling)',
+    bank: 'Verenigingsrekening',
+    purposeTitle: 'Doel van de vereniging',
+    purposeText: 'WWFP — Woascht Wohl & Free People is een non-profitorganisatie voor woonrechten, milieubescherming en geweldloze oplossingen. Zij financiert zich via eigen diensten, winkels en particuliere donaties — zonder geld van overheden, bedrijven of politieke partijen.',
+    shopTitle: 'Winkel, herroeping en retourneren',
+    shopText: 'Aankopen via onze winkels vallen onder de Oostenrijkse consumentenbeschermingswet (KSchG) en de wet op overeenkomsten op afstand (FAGG). Consumenten hebben een herroepingsrecht van 14 dagen vanaf ontvangst van de goederen; bederfelijke en op maat gemaakte producten zijn uitgesloten. Voor vragen over bestellingen, retouren of herroeping: office@wwfp.global.',
+    liabilityTitle: 'Aansprakelijkheid voor inhoud en links',
+    liabilityText: 'Wij stellen de inhoud van deze pagina’s met de grootst mogelijke zorg samen, maar geven geen garantie voor juistheid, volledigheid en actualiteit. De beheerders van externe gelinkte sites zijn uitsluitend verantwoordelijk voor hun inhoud.',
+    copyrightTitle: 'Auteursrecht',
+    copyrightText: 'Alle inhoud, teksten en afbeeldingen op deze website zijn — tenzij anders vermeld — eigendom van WWFP. Gebruik zonder voorafgaande schriftelijke toestemming is niet toegestaan.',
+  },
+  pl: {
+    title: 'Nota prawna',
+    intro: 'Ujawnienie zgodnie z § 5 austriackiej ustawy o handlu elektronicznym (ECG) i § 25 ustawy o mediach.',
+    legalNote: 'Wiążąca prawnie jest niemiecka wersja niniejszej noty prawnej.',
+    association: 'Stowarzyszenie',
+    legalForm: 'Forma prawna',
+    legalFormValue: 'Zarejestrowane stowarzyszenie (austriacka ustawa o stowarzyszeniach z 2002 r.)',
+    address: 'Siedziba i adres pocztowy',
+    zvr: 'Centralny rejestr stowarzyszeń (ZVR)',
+    rep: 'Przedstawiciel',
+    repValue: 'Christian Karg (prezes)',
+    contact: 'Kontakt',
+    tax: 'Numer podatkowy',
+    taxValue: '98430/8866 · UID w toku (złożono wniosek)',
+    bank: 'Konto stowarzyszenia',
+    purposeTitle: 'Cel stowarzyszenia',
+    purposeText: 'WWFP — Woascht Wohl & Free People to organizacja non-profit działająca na rzecz praw do zamieszkania, ochrony środowiska i rozwiązań bez przemocy. Finansuje się z własnych usług, sklepów i prywatnych darowizn — bez pieniędzy od rządów, firm i partii politycznych.',
+    shopTitle: 'Sklep, odstąpienie i zwroty',
+    shopText: 'Zakupy w naszych sklepach podlegają austriackiej ustawie o ochronie konsumentów (KSchG) oraz ustawie o umowach na odległość (FAGG). Konsumenci mają 14 dni na odstąpienie od umowy od otrzymania towaru; wyjątkiem są towary łatwo psujące się i produkty wykonane na zamówienie. W sprawie zamówień, zwrotów lub odstąpienia: office@wwfp.global.',
+    liabilityTitle: 'Odpowiedzialność za treści i linki',
+    liabilityText: 'Treści tych stron przygotowujemy z największą starannością, nie gwarantujemy jednak ich poprawności, kompletności ani aktualności. Za treści zewnętrznych stron linkowanych odpowiadają wyłącznie ich operatorzy.',
+    copyrightTitle: 'Prawa autorskie',
+    copyrightText: 'Wszystkie treści, teksty i zdjęcia na tej stronie są — o ile nie wskazano inaczej — własnością WWFP. Wykorzystanie bez uprzedniej pisemnej zgody jest niedozwolone.',
+  },
+  pt: {
+    title: 'Aviso legal',
+    intro: 'Declaração nos termos do § 5 da Lei austríaca do Comércio Eletrónico (ECG) e do § 25 da Lei da Comunicação Social.',
+    legalNote: 'A versão alemã deste aviso legal é juridicamente vinculativa.',
+    association: 'Associação',
+    legalForm: 'Forma jurídica',
+    legalFormValue: 'Associação registada (Lei austríaca das Associações de 2002)',
+    address: 'Sede e endereço postal',
+    zvr: 'Registo Central de Associações (ZVR)',
+    rep: 'Representante legal',
+    repValue: 'Christian Karg (presidente)',
+    contact: 'Contacto',
+    tax: 'Número fiscal',
+    taxValue: '98430/8866 · UID em processo (solicitado)',
+    bank: 'Conta da associação',
+    purposeTitle: 'Objeto da associação',
+    purposeText: 'A WWFP — Woascht Wohl & Free People é uma associação sem fins lucrativos dedicada aos direitos de habitação, à proteção do ambiente e a soluções não violentas. Financia-se com os seus próprios serviços, lojas e donativos privados — sem dinheiro de governos, empresas ou partidos políticos.',
+    shopTitle: 'Loja, livre resolução e devoluções',
+    shopText: 'As compras nas nossas lojas regem-se pela Lei austríaca de Defesa do Consumidor (KSchG) e pela Lei dos Contratos à Distância (FAGG). Os consumidores têm um direito de livre resolução de 14 dias a contar da receção do bem; estão excluídos os produtos perecíveis e os feitos por medida. Para questões sobre encomendas, devoluções ou livre resolução: office@wwfp.global.',
+    liabilityTitle: 'Responsabilidade pelos conteúdos e links',
+    liabilityText: 'Elaboramos os conteúdos destas páginas com o maior cuidado, mas não garantimos a sua exatidão, integridade e atualidade. Os operadores dos sites externos ligados são os únicos responsáveis pelo seu conteúdo.',
+    copyrightTitle: 'Direitos de autor',
+    copyrightText: 'Todos os conteúdos, textos e imagens deste site são — salvo indicação em contrário — propriedade da WWFP. A utilização sem consentimento prévio por escrito não é permitida.',
+  },
+  ro: {
+    title: 'Mențiuni legale',
+    intro: 'Declarație conform § 5 din Legea austriacă privind comerțul electronic (ECG) și § 25 din Legea mass-media.',
+    legalNote: 'Versiunea germană a acestor mențiuni legale este cea juridic obligatorie.',
+    association: 'Asociație',
+    legalForm: 'Formă juridică',
+    legalFormValue: 'Asociație înregistrată (Legea austriacă a asociațiilor din 2002)',
+    address: 'Sediu și adresă poștală',
+    zvr: 'Registrul central al asociațiilor (ZVR)',
+    rep: 'Reprezentant legal',
+    repValue: 'Christian Karg (președinte)',
+    contact: 'Contact',
+    tax: 'Număr fiscal',
+    taxValue: '98430/8866 · UID în curs (solicitat)',
+    bank: 'Contul asociației',
+    purposeTitle: 'Scopul asociației',
+    purposeText: 'WWFP — Woascht Wohl & Free People este o asociație non-profit dedicată drepturilor la locuire, protecției mediului și soluțiilor non-violente. Se finanțează din serviciile proprii, magazine și donații private — fără bani de la guverne, corporații sau partide politice.',
+    shopTitle: 'Magazin, retragere și retururi',
+    shopText: 'Cumpărăturile din magazinele noastre sunt reglementate de Legea austriacă privind protecția consumatorilor (KSchG) și de Legea privind contractele la distanță (FAGG). Consumatorii au un drept de retragere de 14 zile de la primirea bunului; sunt excluse produsele perisabile și cele realizate la comandă. Pentru întrebări despre comenzi, retururi sau retragere: office@wwfp.global.',
+    liabilityTitle: 'Răspundere pentru conținut și linkuri',
+    liabilityText: 'Pregătim conținutul acestor pagini cu cea mai mare grijă, dar nu garantăm corectitudinea, completitudinea și actualitatea acestuia. Operatorii site-urilor externe linkate sunt singurii responsabili pentru conținutul lor.',
+    copyrightTitle: 'Drepturi de autor',
+    copyrightText: 'Toate conținuturile, textele și imaginile acestui site sunt — dacă nu se specifică altfel — proprietatea WWFP. Utilizarea fără acord scris prealabil nu este permisă.',
+  },
+  ar: {
+    title: 'بيانات الناشر',
+    intro: 'إفصاح وفقًا للمادة 5 من قانون التجارة الإلكترونية النمساوي (ECG) والمادة 25 من قانون الإعلام.',
+    legalNote: 'النسخة الألمانية من هذه البيانات هي الملزمة قانونًا.',
+    association: 'الجمعية',
+    legalForm: 'الشكل القانوني',
+    legalFormValue: 'جمعية مسجلة (قانون الجمعيات النمساوي لعام 2002)',
+    address: 'المقر والعنوان البريدي',
+    zvr: 'السجل المركزي للجمعيات (ZVR)',
+    rep: 'الممثل القانوني',
+    repValue: 'كريستيان كارغ (الرئيس)',
+    contact: 'التواصل',
+    tax: 'الرقم الضريبي',
+    taxValue: '98430/8866 · رقم UID قيد الإجراء (تم التقديم)',
+    bank: 'حساب الجمعية',
+    purposeTitle: 'غرض الجمعية',
+    purposeText: 'WWFP — Woascht Wohl & Free People جمعية غير ربحية تعمل من أجل حقوق السكن وحماية البيئة والحلول اللاعنفية. تموّل نفسها من خدماتها ومتاجرها والتبرعات الخاصة — دون أموال من الحكومات أو الشركات أو الأحزاب السياسية.',
+    shopTitle: 'المتجر والانسحاب والإرجاع',
+    shopText: 'تخضع المشتريات عبر متاجرنا لقانون حماية المستهلك النمساوي (KSchG) وقانون العقود عن بُعد (FAGG). للمستهلكين حق الانسحاب خلال 14 يومًا من استلام البضاعة؛ وتُستثنى المنتجات سريعة التلف والمصنوعة حسب الطلب. للأسئلة حول الطلبات أو الإرجاع أو الانسحاب: office@wwfp.global.',
+    liabilityTitle: 'المسؤولية عن المحتوى والروابط',
+    liabilityText: 'نعدّ محتوى هذه الصفحات بأقصى عناية، لكننا لا نضمن دقته أو اكتماله أو حداثته. مشغلو المواقع الخارجية المرتبطة هم وحدهم المسؤولون عن محتواها.',
+    copyrightTitle: 'حقوق النشر',
+    copyrightText: 'جميع المحتويات والنصوص والصور في هذا الموقع هي — ما لم يُذكر خلاف ذلك — ملك لـ WWFP. لا يُسمح بالاستخدام دون موافقة كتابية مسبقة.',
+  },
+};
+
+const c = copy[lang] || copy.en;
+---
+
+<Base lang={lang} t={t}>
+  <PageHero img="/images/headers/header-contact.jpg" kicker="WWFP" title={c.title} text={c.intro} />
+
+  <section class="imprint-section">
+    <div class="wrap imprint-wrap">
+      <div class="imprint-card">
+        <dl class="imprint-dl">
+          <dt>{c.association}</dt>
+          <dd><strong>{org.name}</strong></dd>
+
+          <dt>{c.legalForm}</dt>
+          <dd>{c.legalFormValue}</dd>
+
+          <dt>{c.address}</dt>
+          <dd>{org.street}<br />{org.city}<br />{org.country}</dd>
+
+          <dt>{c.zvr}</dt>
+          <dd>{org.zvr}</dd>
+
+          <dt>{c.rep}</dt>
+          <dd>{c.repValue}</dd>
+
+          <dt>{c.contact}</dt>
+          <dd>
+            <a href={`mailto:${org.email}`}>{org.email}</a><br />
+            <a href={`mailto:${org.email2}`}>{org.email2}</a><br />
+            <a href="tel:+436505972706">{org.phone}</a>
+          </dd>
+
+          <dt>{c.tax}</dt>
+          <dd>{c.taxValue}</dd>
+
+          <dt>{c.bank}</dt>
+          <dd>Raiffeisenbank · IBAN {org.iban} · BIC {org.bic}</dd>
+        </dl>
+        <p class="imprint-note">{c.legalNote}</p>
+      </div>
+
+      <div class="imprint-text">
+        <h2>{c.purposeTitle}</h2>
+        <p>{c.purposeText}</p>
+
+        <h2>{c.shopTitle}</h2>
+        <p>{c.shopText}</p>
+
+        <h2>{c.liabilityTitle}</h2>
+        <p>{c.liabilityText}</p>
+
+        <h2>{c.copyrightTitle}</h2>
+        <p>{c.copyrightText}</p>
+      </div>
+
+      <p class="imprint-back">
+        <a href={`/${lang}/privacy`}>{t.nav.privacy}</a>
+        <span aria-hidden="true">·</span>
+        <a href={`/${lang}/contact`}>{t.contact.title}</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .imprint-section {
+    background: var(--paper-alt);
+    padding: 4rem 0 5rem;
+  }
+
+  .imprint-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .imprint-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: 1.8rem 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2.4rem;
+  }
+
+  .imprint-dl {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) 1fr;
+    gap: 0.55rem 1.4rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .imprint-dl dt {
+    color: var(--ink-faint);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 0.15rem;
+  }
+
+  .imprint-dl dd {
+    margin: 0;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .imprint-dl a {
+    color: var(--pine-2);
+  }
+
+  .imprint-note {
+    margin: 1.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    border-top: 1px solid var(--line);
+    padding-top: 0.9rem;
+  }
+
+  .imprint-text h2 {
+    font-size: 1.25rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--ink);
+  }
+
+  .imprint-text p {
+    color: var(--ink-soft);
+    line-height: 1.7;
+    font-size: 0.98rem;
+    margin: 0;
+  }
+
+  .imprint-back {
+    margin-top: 2.4rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    font-size: 0.92rem;
+  }
+
+  .imprint-back a {
+    color: var(--pine-2);
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .imprint-dl {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+
+    .imprint-dl dt {
+      margin-top: 0.8rem;
+    }
+
+    .imprint-card {
+      padding: 1.4rem 1.3rem;
+    }
+  }
+</style>
