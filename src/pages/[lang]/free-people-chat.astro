@@ -14,8 +14,6 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 const isDe = lang === 'de';
-const kargLang = ['de', 'en', 'fr', 'es', 'it', 'ar'].includes(lang) ? lang : '';
-const kargChatAppUrl = `https://karg.design/${kargLang}/#chatapp`;
 ---
 
 <Base lang={lang} t={t}>
@@ -293,18 +291,6 @@ const kargChatAppUrl = `https://karg.design/${kargLang}/#chatapp`;
             ? 'Wichtig: Mitgliedschaft ist Spende mit Club-Vorzügen, kein Sponsoring — du kaufst keine Werbefläche. Goodies werden über das Vereinskonto finanziert und mit Zweck-Code gebucht; mehr als der Mindestbeitrag wird immer als Goodie-Upgrade verwendet.'
             : 'Important: membership is a donation with club benefits, not sponsorship — you are not buying advertising space. Goodies are financed through the association account and booked with a purpose code; anything above the minimum contribution is always used as a goodie upgrade.'}
         </p>
-      </div>
-
-      <div class="card b2b-teaser">
-        <h2>🏢 {isDe ? 'Für euren Verein oder eure Firma' : 'For your association or company'}</h2>
-        <p>
-          {isDe
-            ? 'Ihr möchtet die Free People App mit eurem eigenen Logo für eure Mitglieder oder Mitarbeiter? karg.design richtet sie komplett ein — Branding, eigene Räume, Onboarding. Ohne Meta, ohne Werbung, ohne Datenverkauf.'
-            : 'You want the Free People app with your own logo for your members or staff? karg.design sets it up completely — branding, your own spaces, onboarding. No Meta, no ads, no data selling.'}
-        </p>
-        <a class="b2b-link" href={kargChatAppUrl} target="_blank" rel="noopener">
-          {isDe ? 'Zum Angebot →' : 'See the offer →'}
-        </a>
       </div>
 
       <div class="card">
