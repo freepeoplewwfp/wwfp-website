@@ -126,9 +126,8 @@ const sp = t.shopPage || {};
       return (
         '<article class="shop-item-card' + (p.sold_out ? ' is-soldout' : '') + '" data-pid="' + esc(p.id) + '" tabindex="0" role="button">' +
         (img
-          ? '<div class="card-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '" onerror="this.parentElement.classList.add(\'no-img\'); this.remove()"></div>'
-          : '<div class="card-img no-img"><div class="placeholder-icon">🛍️</div></div>') +
-        sold +
+          ? '<div class="card-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '" onerror="this.parentElement.classList.add(\'no-img\'); this.remove()">' + sold + '</div>'
+          : '<div class="card-img no-img"><div class="placeholder-icon">🛍️</div>' + sold + '</div>') +
         '<div class="card-body">' +
         '<h3 class="card-title">' + esc(p.title) + '</h3>' +
         '<div class="card-row">' +
@@ -267,7 +266,10 @@ const sp = t.shopPage || {};
   </script>
 </Base>
 
-<style>
+<style is:global>
+  /* is:global (Jenny 2026-12-16): Karten + Modal-Innereien werden per JS gerendert
+     und haben kein data-astro-cid-Attribut — das scoped-CSS traf sie nie
+     (gestreckte Bilder, ungestylter Stempel). Klassennamen sind seitenuniqu (geprüft). */
   .wrap {
     max-width: min(1680px, 94vw);
     margin: 0 auto;
