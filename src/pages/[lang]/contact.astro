@@ -47,15 +47,15 @@ const c = t.contact;
               <a href="https://t.me/wwfp_people_org" target="_blank" class="social-link">✈️ Telegram</a>
               <a href="https://www.youtube.com/@wwfp_people_org" target="_blank" class="social-link">▶️ YouTube</a>
               <a href="https://github.com/freepeoplewwfp" target="_blank" class="social-link">🐙 GitHub</a>
-              <a href="https://wwfp-website.pages.dev/de/services" target="_blank" class="social-link">🤝 Web Dev Services</a>
+              <a href={`/${lang}/services`} class="social-link">🤝 Web Dev Services</a>
             </div>
           </div>
         </div>
 
         <!-- Form -->
         <div class="contact-form card">
-          <h3>{c.formMessage ? 'Schreib uns' : 'Write us'}</h3>
-          <form>
+          <h3>{c.formTitle || 'Write us'}</h3>
+          <form id="contactForm" novalidate>
             <div class="form-group">
               <label for="name">{c.formName}</label>
               <input type="text" id="name" name="name" required />
@@ -70,11 +70,36 @@ const c = t.contact;
             </div>
             <button type="submit" class="btn btn--primary">{c.formSubmit}</button>
             <p class="form-note">{c.formNote}</p>
+            <p class="form-note" id="contactStatus" hidden></p>
           </form>
         </div>
       </div>
     </div>
   </section>
+
+  <script define:vars={{ invalidMsg: c.formStatusInvalid || 'Please fill in name, email and message.', mailtoMsg: c.formStatusMailto || 'Your email program is opening with the finished message.', lang, mailto: c.email }}>
+    // Kein Backend-Endpunkt für das Kontaktformular: wir öffnen eine
+    // vorausgefüllte E-Mail an die Vereinsadresse. So geht keine Nachricht verloren.
+    const form = document.getElementById('contactForm');
+    const status = document.getElementById('contactStatus');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      if (!name || !email || !message) {
+        status.hidden = false;
+        status.textContent = invalidMsg;
+        return;
+      }
+      const subject = encodeURIComponent(`Kontakt über wwfp.global — ${name}`);
+      const body = encodeURIComponent(`${message}\n\n—\n${name}\n${email}`);
+      window.location.href = `mailto:office@wwfp.global?subject=${subject}&body=${body}`;
+      status.hidden = false;
+      status.textContent = mailtoMsg;
+    });
+  </script>
 </Base>
 
 <style>
