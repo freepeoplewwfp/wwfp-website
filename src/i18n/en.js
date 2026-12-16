@@ -18,7 +18,7 @@ export const en = {
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
         title: 'Assistive technology for people with disabilities',
-        text: 'Smart glasses with camera and local AI that describe the surroundings to visually impaired people, and GrapheneOS phones for real privacy: We develop technology together with people with disabilities – not just for them.',
+        text: 'Smart glasses with camera and local AI that describe the surroundings to visually impaired people: We develop technology together with people with disabilities – not just for them.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',
@@ -91,7 +91,6 @@ export const en = {
     fanText: 'WWFP fan items — our goodies and gifts. Everything as a donation, not a sale.',
     fanVisit: 'View fan items',
     kargText: 'karg.design — Chris’ design shop. A building of its own in our city.',
-    grapheneosText: 'Our street vendor with GrapheneOS phones — private by design. Right on the city square.',
     forSaleText: 'This shop is available. Start free with the shoulder cart, or pick a paid tier — stand (from €10), small shop (from €30) or large shop (from €80). The donation in goodies form gets you the one-time code for the chat app. Details to follow.',
     forSaleCta: 'Register now',
     forSaleLabel: 'For Sale',

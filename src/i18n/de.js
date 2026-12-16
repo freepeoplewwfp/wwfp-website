@@ -18,7 +18,7 @@ export const de = {
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
         title: 'Assistenz für Menschen mit Behinderung',
-        text: 'Smart-Glasses mit Kamera und lokaler KI, die Sehbehinderten ihre Umgebung beschreiben, und GrapheneOS-Telefone für echte Privatsphäre: Wir entwickeln Technik gemeinsam mit Menschen mit Behinderung – nicht nur für sie.',
+        text: 'Smart-Glasses mit Kamera und lokaler KI, die Sehbehinderten ihre Umgebung beschreiben: Wir entwickeln Technik gemeinsam mit Menschen mit Behinderung – nicht nur für sie.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',
@@ -91,7 +91,6 @@ export const de = {
     fanText: 'WWFP Fanartikel — unsere Goodies und Geschenke. Alles als Spende, kein Verkauf.',
     fanVisit: 'Fanartikel ansehen',
     kargText: 'karg.design — Chris’ Design-Laden. Ein eigenes Gebäude in unserer Stadt.',
-    grapheneosText: 'Unser Straßenhändler mit GrapheneOS-Handys — Private by Design. Direkt am Marktplatz der Stadt.',
     forSaleText: 'Dieses Geschäft ist frei. Starte mit dem Bauchladen gratis, oder wähle eine bezahlte Stufe — Stand (ab 10 €), kleiner Laden (ab 30 €) oder großer Laden (ab 80 €). Die Spende in Goodies-Form bringt dir den 1mal-Code für die Chat-App. Details folgen.',
     forSaleCta: 'Jetzt registrieren',
     forSaleLabel: 'For Sale',

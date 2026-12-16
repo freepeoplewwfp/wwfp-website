@@ -18,7 +18,7 @@ export const nl = {
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
         title: 'Assistentie voor mensen met een beperking',
-        text: 'Smart-glasses met camera en lokale AI die de omgeving aan blinden en slechtzienden beschrijven, en GrapheneOS-telefoons voor echte privacy: we ontwikkelen technologie samen met mensen met een beperking – niet alleen voor hen.',
+        text: 'Smart-glasses met camera en lokale AI die de omgeving aan blinden en slechtzienden beschrijven: we ontwikkelen technologie samen met mensen met een beperking – niet alleen voor hen.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',

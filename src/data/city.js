@@ -49,15 +49,6 @@ const STALLS = [
   { id: 'stall-4', name: 'Handwerk', x: 5, z: 19, rot: 2.9, stripes: ['#b5654f', '#f2e9d8'], goods: 0x8a5a33 },
 ];
 
-// Straßenhändler (FIGUR mit Tisch, kein Gebäude) — vertickt GrapheneOS.
-const GRAPHENEOS = {
-  kind: 'vendor',
-  id: 'grapheneos-stand',
-  name: 'GrapheneOS',
-  x: 27,
-  z: -3,
-  rot: 0.1,
-};
 
 // --- Unsere eigenen Läden (Zentrumsring) ----------------------------------
 const CONNECT = {
@@ -288,7 +279,7 @@ export function buildCityData() {
   buildings.push(GARDEN);
 
   STALLS.forEach((s) => buildings.push({ kind: 'stall', ...s }));
-  buildings.push(CONNECT, FANARTIKEL, KARGDESIGN, GRAPHENEOS);
+  buildings.push(CONNECT, FANARTIKEL, KARGDESIGN);
 
   RING_SHOP_SPOTS.forEach((p, i) => {
     buildings.push({ kind: 'for-sale', id: `for-sale-${i + 1}`, name: 'For Sale', tier: p.tier, color: '#9a8a66', x: p.x, z: p.z });

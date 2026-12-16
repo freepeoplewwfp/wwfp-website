@@ -930,10 +930,7 @@ export function createCityScene(container, { data, lang, ui }) {
       case 'kargdesign':
         panelText.textContent = ui.kargText;
         break;
-      case 'grapheneos':
-        panelText.textContent = ui.grapheneosText;
-        break;
-      case 'for-sale':
+            case 'for-sale':
         panelText.textContent = ui.forSaleText;
         panelAction(ui.forSaleCta, `/${lang}/shop#registrieren`);
         break;

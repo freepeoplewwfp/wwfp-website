@@ -18,7 +18,7 @@ export const it = {
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
         title: 'Assistenza alle persone con disabilità',
-        text: 'Smart-glasses con fotocamera e IA locale che descrivono l\'ambiente a persone non vedenti o ipovedenti, e telefoni GrapheneOS per una vera privacy: sviluppiamo tecnologia insieme a persone con disabilità – non solo per loro.',
+        text: 'Smart-glasses con fotocamera e IA locale che descrivono l\'ambiente a persone non vedenti o ipovedenti: sviluppiamo tecnologia insieme a persone con disabilità – non solo per loro.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',

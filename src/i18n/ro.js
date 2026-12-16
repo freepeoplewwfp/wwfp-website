@@ -18,7 +18,7 @@ export const ro = {
       assist: {
         img: '/images/wwfp-purpose-assist.jpg',
         title: 'Asistență pentru persoanele cu dizabilități',
-        text: 'Smart-glasses cu cameră și AI local care descriu mediul persoanelor cu dizabilități vizuale, și telefoane GrapheneOS pentru intimitate autentică: dezvoltăm tehnologia împreună cu persoanele cu dizabilități – nu doar pentru ele.',
+        text: 'Smart-glasses cu cameră și AI local care descriu mediul persoanelor cu dizabilități vizuale: dezvoltăm tehnologia împreună cu persoanele cu dizabilități – nu doar pentru ele.',
       },
       autark: {
         img: '/images/wwfp-purpose-autark.jpg',
