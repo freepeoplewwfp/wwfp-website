@@ -289,6 +289,7 @@ export const nl = {
   shopPage: {
     backToShops: 'Terug naar winkels',
     itemsTitle: 'Producten',
+    soldOut: 'Uitverkocht',
     itemsComingSoon: 'Producten worden hier binnenkort beschikbaar. We zijn momenteel ambachtslieden aan het werven en bereiden handgemaakte goederen voor deze winkel.',
     itemPlaceholder: 'Binnenkort',
     registerTitle: 'Ben je een ambachtsman?',

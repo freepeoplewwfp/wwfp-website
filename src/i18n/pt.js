@@ -289,6 +289,7 @@ export const pt = {
   shopPage: {
     backToShops: 'Voltar às lojas',
     itemsTitle: 'Produtos',
+    soldOut: 'Esgotado',
     itemsComingSoon: 'Os produtos estarão disponíveis aqui em breve. Estamos a recrutar artesãos e a preparar bens artesanais para esta loja.',
     itemPlaceholder: 'Em breve',
     registerTitle: 'És artesão?',

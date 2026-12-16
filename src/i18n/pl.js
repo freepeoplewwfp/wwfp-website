@@ -289,6 +289,7 @@ export const pl = {
   shopPage: {
     backToShops: 'Wróć do sklepów',
     itemsTitle: 'Produkty',
+    soldOut: 'Wyprzedane',
     itemsComingSoon: 'Produkty będą wkrótce dostępne. Obecnie rekrutujemy rzemieślników i przygotowujemy ręcznie wytwarzane produkty dla tego sklepu.',
     itemPlaceholder: 'Wkrótce',
     registerTitle: 'Jesteś rzemieślnikiem?',

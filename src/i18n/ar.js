@@ -207,6 +207,7 @@ export const ar = {
   shopPage: {
     backToShops: 'العودة إلى المتاجر',
     itemsTitle: 'المنتجات',
+    soldOut: 'نفذت الكمية',
     itemsComingSoon: 'المنتجات ستكون متاحة قريباً. نحن حالياً نستقبل الحرفيين ونجهز المنتجات المصنوعة يدوياً لهذا المتجر.',
     itemPlaceholder: 'قريباً',
     registerTitle: 'هل أنت حرفي؟',

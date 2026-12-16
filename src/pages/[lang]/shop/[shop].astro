@@ -121,17 +121,21 @@ const sp = t.shopPage || {};
 
     function cardHTML(p) {
       const img = p.images && p.images[0] ? imgSrc(p.images[0]) : '';
+      const sold = p.sold_out ? '<div class="card-soldout"><span>AUSVERKAUFT</span></div>' : '';
+      const note = p.note ? '<p class="card-note">' + esc(p.note) + '</p>' : '';
       return (
-        '<article class="shop-item-card" data-pid="' + esc(p.id) + '" tabindex="0" role="button">' +
+        '<article class="shop-item-card' + (p.sold_out ? ' is-soldout' : '') + '" data-pid="' + esc(p.id) + '" tabindex="0" role="button">' +
         (img
           ? '<div class="card-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '" onerror="this.parentElement.classList.add(\'no-img\'); this.remove()"></div>'
           : '<div class="card-img no-img"><div class="placeholder-icon">🛍️</div></div>') +
+        sold +
         '<div class="card-body">' +
         '<h3 class="card-title">' + esc(p.title) + '</h3>' +
         '<div class="card-row">' +
-        '<span class="card-price">' + fmtPrice(p.price_cents) + '</span>' +
+        '<span class="card-price">' + (p.sold_out ? '—' : fmtPrice(p.price_cents)) + '</span>' +
         '</div>' +
-        (p.description ? '<p class="card-desc">' + esc(p.description) + '</p>' : '') +
+        note +
+        (p.description && !p.sold_out ? '<p class="card-desc">' + esc(p.description) + '</p>' : '') +
         '</div></article>');
     }
 
@@ -175,9 +179,18 @@ const sp = t.shopPage || {};
       qty = 1;
       qtyVal.textContent = '1';
       overlay.querySelector('[data-prod-title]').textContent = p.title;
-      overlay.querySelector('[data-prod-price]').textContent = fmtPrice(p.price_cents);
-      overlay.querySelector('[data-prod-desc]').textContent = p.description || '';
+      overlay.querySelector('[data-prod-price]').textContent = p.sold_out ? (sp.soldOut || 'Sold out') : fmtPrice(p.price_cents);
+      overlay.querySelector('[data-prod-desc]').textContent = [p.description, p.note].filter(Boolean).join(' — ');
       overlay.querySelector('[data-add-ok]').hidden = true;
+      // Ausverkauft: Kaufbutton sperren, Hinweis statt Preis
+      const addBtn = overlay.querySelector('[data-add-cart]');
+      if (p.sold_out) {
+        addBtn.disabled = true;
+        addBtn.textContent = sp.soldOut || 'Ausverkauft';
+      } else {
+        addBtn.disabled = false;
+        addBtn.textContent = sp.addToCart || 'Add to cart';
+      }
       galIdx = 0;
       showGallery();
       setOpen(true);
@@ -375,8 +388,10 @@ const sp = t.shopPage || {};
 
   .shop-items-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.4rem;
+    /* Kompakt (Chris 2026-12-16): Bilder ~50% kleiner, Produkte + Preis auf einen Blick.
+       Auto-fill: 5 Kolonnen bei 1680px Container, 3/2/1 je nach Breite. */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
     margin-bottom: var(--space-lg);
   }
 
@@ -455,15 +470,15 @@ const sp = t.shopPage || {};
   }
 
   .card-body {
-    padding: 1rem 1.2rem 1.2rem;
+    padding: 0.7rem 0.9rem 0.8rem;
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.3rem;
     flex: 1;
   }
 
   .card-title {
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--ink);
     line-height: 1.3;
@@ -478,7 +493,7 @@ const sp = t.shopPage || {};
 
   .card-price {
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     color: var(--pine);
   }
 
@@ -490,6 +505,43 @@ const sp = t.shopPage || {};
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* ── Ausverkauft-Stempel (Chris 2026-12-16) ── */
+  .shop-item-card .card-img { position: relative; }
+  .card-soldout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .card-soldout::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .card-soldout span {
+    position: relative;
+    transform: rotate(-12deg);
+    border: 3px solid #c62828;
+    color: #c62828;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .is-soldout .card-img img { filter: grayscale(0.65); }
+  .card-note {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #b26a00;
+    margin: 0;
+    line-height: 1.4;
   }
 
   /* ── Product modal ── */
@@ -712,7 +764,6 @@ const sp = t.shopPage || {};
   }
 
   @media (max-width: 480px) {
-    .shop-items-grid { grid-template-columns: 1fr; }
     .prod-body { padding: 1.2rem 1.2rem 1.4rem; }
     .prod-buy { flex-direction: column; align-items: stretch; }
     .prod-add { justify-content: center; }

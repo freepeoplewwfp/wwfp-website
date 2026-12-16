@@ -290,6 +290,7 @@ export const fr = {
   shopPage: {
     backToShops: "Retour aux boutiques",
     itemsTitle: "Produits",
+    soldOut: 'Épuisé',
     itemsComingSoon: "Les produits seront bientôt disponibles ici. Nous recrutons actuellement des artisans et préparons des produits faits main pour cette boutique.",
     itemPlaceholder: "Bientôt disponible",
     registerTitle: "Êtes-vous artisan ?",

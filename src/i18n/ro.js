@@ -289,6 +289,7 @@ export const ro = {
   shopPage: {
     backToShops: 'Înapoi la magazine',
     itemsTitle: 'Produse',
+    soldOut: 'Epuizat',
     itemsComingSoon: 'Produsele vor fi disponibile curând aici. Integrăm artizani și pregătim produse făcute manual pentru acest magazin.',
     itemPlaceholder: 'Curând',
     registerTitle: 'Ești artizan?',

@@ -268,6 +268,7 @@ export const de = {
     // Produkte (Shop-Seite)
     loadingProducts: 'Produkte werden geladen…',
     addToCart: 'In den Warenkorb',
+    soldOut: 'Ausverkauft',
     qtyLabel: 'Menge',
     addedToCart: 'Zum Warenkorb hinzugefügt ✓',
     // Warenkorb & Checkout

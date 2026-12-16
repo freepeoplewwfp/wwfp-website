@@ -275,6 +275,7 @@ export const en = {
     // Products (shop page)
     loadingProducts: 'Loading products…',
     addToCart: 'Add to cart',
+    soldOut: 'Sold out',
     qtyLabel: 'Quantity',
     addedToCart: 'Added to cart ✓',
     // Cart & checkout
