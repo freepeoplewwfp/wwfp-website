@@ -390,8 +390,8 @@ const sp = t.shopPage || {};
 
   .shop-items-grid {
     display: grid;
-    /* Kompakt 2.0 (Chris 2026-12-16): 2 Zeilen ohne Scrollen — kleine Karten, 7/Zeile. */
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    /* Genau 6 pro Reihe (Chris 2026-12-16); auf kleineren Screens weniger Spalten. */
+    grid-template-columns: repeat(6, 1fr);
     gap: 0.65rem;
     margin-bottom: var(--space-lg);
   }
@@ -539,12 +539,8 @@ const sp = t.shopPage || {};
     align-items: center;
     justify-content: center;
     pointer-events: none;
-  }
-  .card-soldout::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.55);
+    /* VOR dem Foto (Chris 2026-12-16): Stempel liegt klar über dem Item, kein weißer Schleier. */
+    z-index: 2;
   }
   .card-soldout span {
     position: relative;
@@ -781,12 +777,17 @@ const sp = t.shopPage || {};
   .shop-cta h3 { margin-bottom: var(--space-sm); font-size: 1.4rem; }
   .shop-cta p { color: var(--ink-soft); line-height: 1.6; margin-bottom: var(--space-md); }
 
+  @media (max-width: 1100px) {
+    .shop-items-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
   @media (max-width: 768px) {
-    .shop-items-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .shop-items-grid { grid-template-columns: repeat(3, 1fr); }
     .shop-hero { min-height: 30vh; }
   }
 
   @media (max-width: 480px) {
+    .shop-items-grid { grid-template-columns: repeat(2, 1fr); }
     .prod-body { padding: 1.2rem 1.2rem 1.4rem; }
     .prod-buy { flex-direction: column; align-items: stretch; }
     .prod-add { justify-content: center; }
