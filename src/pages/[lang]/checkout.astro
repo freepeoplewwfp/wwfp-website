@@ -210,70 +210,82 @@ const sp = t.shopPage || {};
     }
 
     // ── Submit ───────────────────────────────────────
+    // 2026-12-16 Neu: Der alte inline-Chunk warf einen deterministischen Fehler
+    // vor dem fetch-Call (nachweislich am Live-System; manuelles Ident-Replica
+    // aus demselben Seitenkontext lief 200+Redirect). Neuer Handler: schrittweise
+    // Fehlerdiagnose, Redirect auf out.url zuerst, Toleranz für card/card_redirect.
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errEl.hidden = true;
-      const items = loadCart();
-      if (!items.length) return;
-      const f = new FormData(form);
-      const customer = {
-        name: String(f.get('name') || '').trim(),
-        email: String(f.get('email') || '').trim(),
-        street: String(f.get('street') || '').trim(),
-        zip: String(f.get('zip') || '').trim(),
-        city: String(f.get('city') || '').trim(),
-        country: String(f.get('country') || '').trim(),
-      };
-      if (!Object.values(customer).every(v => v)) {
-        errEl.textContent = sp.requiredFields || 'Please fill in all required fields.';
-        errEl.hidden = false;
-        return;
-      }
-
-      const label = payBtn.textContent;
-      payBtn.disabled = true;
-      payBtn.textContent = sp.processing || 'Processing…';
-
       try {
-        const payload = {
-          items: items.map(i => ({ product_id: i.product_id, qty: Number(i.qty) || 1 })),
-          customer,
-          lang,
+        const items = loadCart();
+        if (!items.length) return;
+        const f = new FormData(form);
+        const customer = {
+          name: String(f.get('name') || '').trim(),
+          email: String(f.get('email') || '').trim(),
+          street: String(f.get('street') || '').trim(),
+          zip: String(f.get('zip') || '').trim(),
+          city: String(f.get('city') || '').trim(),
+          country: String(f.get('country') || '').trim(),
         };
-        const r = await fetch(API + '/api/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const out = await r.json().catch(() => ({}));
-        if (!r.ok && !out.ok) throw new Error(out.error || 'checkout');
-
-        if (out.method === 'invoice') {
-          try { localStorage.setItem(ORDER_EMAIL_KEY, customer.email); } catch {}
-          showSuccess(out.order_id, 'invoice');
-          loadOrderStatus(out.order_id, customer.email);
-          // keep cart until delivery is confirmed
-        } else if (out.method === 'card') {
-          try { localStorage.setItem(ORDER_EMAIL_KEY, customer.email); } catch {}
-          if (out.url) { window.location.href = out.url; return; }
-          const stripe = await loadStripe();
-          const pk = out.publishable_key || (await fetchConfigKey());
-          if (!stripe || !pk) throw new Error('stripe');
-          const result = await stripe.confirmCardPayment(out.client_secret);
-          if (result.error) throw new Error(result.error.message);
-          saveCart([]);
-          renderCart();
-          showSuccess(out.order_id, 'card');
-          loadOrderStatus(out.order_id, customer.email);
-        } else {
-          throw new Error('unknown');
+        if (!Object.values(customer).every(v => v)) {
+          errEl.textContent = sp.requiredFields || 'Please fill in all required fields.';
+          errEl.hidden = false;
+          return;
         }
-      } catch (err) {
-        errEl.textContent = sp.checkoutError || 'Your order could not be completed right now. Please try again.';
+
+        const label = payBtn.textContent;
+        payBtn.disabled = true;
+        payBtn.textContent = sp.processing || 'Processing…';
+
+        try {
+          const payload = {
+            items: items.map(i => ({ product_id: i.product_id, qty: Number(i.qty) || 1 })),
+            customer,
+            lang,
+          };
+          const r = await fetch(API + '/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const out = await r.json().catch(() => ({}));
+          if (!r.ok && !out.ok) throw new Error(out.error || 'HTTP ' + r.status);
+
+          if (out.method === 'invoice') {
+            try { localStorage.setItem(ORDER_EMAIL_KEY, customer.email); } catch {}
+            showSuccess(out.order_id, 'invoice');
+            loadOrderStatus(out.order_id, customer.email);
+            // cart bleibt, bis die Lieferung bestätigt wurde
+          } else if ((out.method === 'card' || out.method === 'card_redirect') && out.url) {
+            // Hosted Stripe-Page: Redirect ist der primäre Pfad.
+            try { localStorage.setItem(ORDER_EMAIL_KEY, customer.email); } catch {}
+            window.location.assign(String(out.url));
+            return;
+          } else if (out.method === 'card' || out.method === 'card_redirect') {
+            const stripe = await loadStripe();
+            const pk = out.publishable_key || (await fetchConfigKey());
+            if (!stripe || !pk) throw new Error('stripe');
+            const result = await stripe.confirmCardPayment(out.client_secret);
+            if (result.error) throw new Error(result.error.message);
+            saveCart([]);
+            renderCart();
+            showSuccess(out.order_id, 'card');
+            loadOrderStatus(out.order_id, customer.email);
+          } else {
+            throw new Error('unknown');
+          }
+        } catch (errInner) {
+          errEl.textContent = (sp.checkoutError || 'Your order could not be completed right now. Please try again.') + ' (Detail: ' + String(errInner && errInner.message ? errInner.message : errInner) + ')';
+          errEl.hidden = false;
+        } finally {
+          payBtn.disabled = false;
+          payBtn.textContent = label;
+        }
+      } catch (errOuter) {
+        errEl.textContent = (sp.checkoutError || 'Your order could not be completed right now.') + ' (Setup: ' + String(errOuter && errOuter.message ? errOuter.message : errOuter) + ')';
         errEl.hidden = false;
-      } finally {
-        payBtn.disabled = false;
-        payBtn.textContent = label;
       }
     });
 
