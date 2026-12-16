@@ -265,7 +265,7 @@ export const ro = {
     title: 'Cod de conduită',
     intro: 'Acest cod de conduită se adresează angajaților cu normă întreagă și voluntarilor, stagiarilor și freelancerilor. Descrie ce expectăm unii de la alții și ce expectă WWFP de la noi.',
     sections: [
-      { title: '1. General', text: 'Acționezi onest cu o inimă bună, ești profesionist și politicos. Reprezinți cele mai înalte standarde etice și te comporți conform misiunii și valorilor WWFP.' },
+      { title: '1. General', text: 'Acționezi onest cu o inimă bună, ești profesionist și politicos. Reprezinți cele mai înalte standarde etice și te comporți conform misiunii și valorilor WWFP. Dar non-violent nu înseamnă neapărat: când siguranța noastră, membrii noștri sau bunurile noastre sunt amenințate, îi protejăm non-violent și ne facem drepturile calm și clar.' },
       { title: '2. Anticorupție', text: 'Te abții de la orice formă de corupție. Nu poți corupe și nici nu te poți lăsa corupt. WWFP este non-partizan și complet independent de politică, partide și industrie.' },
       { title: '3. Conflicte de interese', text: 'Nu abuzezi de influența sau poziția ta. Orice formă de favoritism sau nepotism este interzisă. Raportezi locurile de muncă plătite cu fracțiune de normă și nu poți folosi munca ta pentru WWFP în scopuri comerciale.' },
       { title: '4. Responsabilitate financiară', text: 'Folosești banii și resursele care ți-au fost încredințate cu moderație și grijă. Dacă ești responsabil pentru un buget, trebuie să dai socoteală de folosirea fondurilor.' },
@@ -273,8 +273,9 @@ export const ro = {
       { title: '6. Habitat și protecția mediului', text: 'Contribuie activ la menținerea amprentei tale ecologice scăzute. Mâncarea WWFP este vegană, vegetariană sau sustenabilă. Folosești materialele cu moderație și eviți deșeurile.' },
       { title: '7. Colaborare', text: 'Lucrezi responsabil și constructiv cu ceilalți. Hărțuirea, bullying-ul și orice formă de violență nu vor fi tolerate. Nicio discriminare de niciun fel.' },
       { title: '8. Droguri', text: 'În serviciul public pentru WWFP, consumul de alcool și droguri este strict interzis.' },
-      { title: '9. Confidențialitate', text: 'Informațiile confidențiale trebuie tratate în consecință. Nu le vei divulga sau publica, cu excepția cazului în care este cerut de lege sau când este instruit de WWFP.' },
+      { title: '9. Confidențialitate', text: 'Suntem transparenți intern și extern, dar distingem ce este public de ce este protejat: sumele, interesele și deciziile sunt publice; datele personale, aliații sensibili și sponsorii sunt protejați. Informațiile confidențiale nu sunt divulgate, cu excepția cazului în care este cerut de lege sau când este instruit de WWFP.' },
       { title: '10. Conformitate', text: 'Ești responsabil pentru respectarea codului de conduită. Încălcările sunt investigate și sancționate. Codul este evaluat regulat la fiecare doi ani.' },
+      { title: '11. IA, date și independență digitală', text: 'WWFP rulează, ori de câte ori este posibil, pe sisteme locale auto-găzduite și software open source. Datele membrilor rămân pe mașinile noastre și nu sunt vândute niciodată sau predate terților. Reglementările IA sunt deschise, versionate și documentate; IA sfătuiește, oamenii decid — o IA nu ia niciodată singură decizia despre oameni, bani sau excluderi. Modificările regulilor IA sunt înregistrate. La IA se aplică același standard ca la oameni — niciodată mai puțin: încrederea este valabilă doar dacă poate fi verificată.' },
     ],
   },
   shop: {

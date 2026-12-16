@@ -265,7 +265,7 @@ export const nl = {
     title: 'Gedragscode',
     intro: 'Deze gedragscode is gericht op voltijdmedewerkers en vrijwilligers, stagiairs en freelancers. Het beschrijft wat we van elkaar verwachten en wat WWFP van ons verwacht.',
     sections: [
-      { title: '1. Algemeen', text: 'Je handelt eerlijk met een goed hart, bent professioneel en beleefd. Je vertegenwoordigt de hoogste ethische standaarden en gedraagt je in overeenstemming met de missie en waarden van WWFP.' },
+      { title: '1. Algemeen', text: 'Je handelt eerlijk met een goed hart, bent professioneel en beleefd. Je vertegenwoordigt de hoogste ethische standaarden en gedraagt je in overeenstemming met de missie en waarden van WWFP. Maar non-gewelddadig betekent niet verdedigingsloos: wanneer onze veiligheid, onze leden of onze eigendommen bedreigd worden, beschermen we deze non-gewelddadig en maken we onze rechten rustig en duidelijk geldend.' },
       { title: '2. Anticorruptie', text: 'Je onthoudt je van elke vorm van corruptie. Je mag niet omkopen en jezelf niet laten omkopen. WWFP is niet-partijgebonden en volledig onafhankelijk van politiek, partijen en industrie.' },
       { title: '3. Belangenconflicten', text: 'Je maakt geen misbruik van je invloed of positie. Elke vorm van bevoordeling of nepotisme is verboden. Je meldt betaalde bijbanen en mag je werk voor WWFP niet voor commerciële doeleinden gebruiken.' },
       { title: '4. Financiële verantwoordelijkheid', text: 'Je gebruikt geld en middelen die aan je zijn toevertrouwd zuinig en zorgvuldig. Als je verantwoordelijk bent voor een budget, moet je verantwoording afleggen over het gebruik van de middelen.' },
@@ -273,8 +273,9 @@ export const nl = {
       { title: '6. Habitat en milieubescherming', text: 'Je draagt actief bij aan het laag houden van je ecologische voetafdruk. Catering door WWFP is veganistisch, vegetarisch of duurzaam. Je gebruikt materialen zuinig en vermijdt afval.' },
       { title: '7. Samenwerking', text: 'Je werkt verantwoordelijk en constructief samen met anderen. Intimidatie, pesten en elke vorm van geweld worden niet getolereerd. Geen discriminatie van welke aard dan ook.' },
       { title: '8. Drugs', text: 'In publieke dienst voor WWFP is het gebruik van alcohol en drugs streng verboden.' },
-      { title: '9. Vertrouwelijkheid', text: 'Vertrouwelijke informatie moet dienovereenkomstig worden behandeld. Je zult deze niet openbaar maken of publiceren, behalve wanneer de wet dit vereist of wanneer WWFP dit opdraagt.' },
+      { title: '9. Vertrouwelijkheid', text: 'Wij zijn intern en extern transparant, maar maken een onderscheid tussen wat openbaar is en wat beschut: bedragen, belangen en beslissingen zijn openbaar; persoonsgegevens, kwetsbare bondgenoten en sponsors zijn beschermd. Vertrouwelijke informatie wordt niet openbaar gemaakt, tenzij de wet dit vereist of WWFP dit opdraagt.' },
       { title: '10. Naleving', text: 'Je bent verantwoordelijk voor de naleving van de gedragscode. Overtredingen worden onderzocht en behandeld. De code wordt regelmatig elke twee jaar geëvalueerd.' },
+      { title: '11. AI, data en digitale onafhankelijkheid', text: 'WWFP draait waar mogelijk op lokale, zelf gehoste systemen en opensource-software. Gegevens van leden blijven op onze eigen machines en worden nooit verkocht of aan derden overgedragen. AI-regels zijn open, geverifieerd en gedocumenteerd; AI adviseert, mensen beslissen — een AI neemt nooit alleen het besluit over mensen, geld of uitsluiting. Wijzigingen van AI-regels worden vastgelegd. Op AI geldt dezelfde maatstaf als op mensen — nooit minder: vertrouwen is alleen geldig als het geverifieerd kan worden.' },
     ],
   },
   shop: {

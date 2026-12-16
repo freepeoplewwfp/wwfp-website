@@ -230,7 +230,7 @@ export const de = {
     title: 'Verhaltenskodex',
     intro: 'Dieser Verhaltenskodex richtet sich an Vollzeitbeschäftigte und Freiwillige, Praktikanten und Freelancer. Er beschreibt, was wir voneinander erwarten und was WWFP von uns erwartet.',
     sections: [
-      { title: '1. Allgemeines', text: 'Du handelst ehrlich mit gutem Herzen, bist professionell und höflich. Du vertrittst die höchsten ethischen Standards und verhältst dich gemäß der Mission und den Werten von WWFP.' },
+      { title: '1. Allgemeines', text: 'Du handelst ehrlich mit gutem Herzen, bist professionell und höflich. Du vertrittst die höchsten ethischen Standards und verhältst dich gemäß der Mission und den Werten von WWFP. Aber gewaltfrei heißt nicht wehrlos: Wenn unsere Sicherheit, unsere Mitglieder oder unser Eigentum bedroht sind, schützen wir sie gewaltfrei und setzen unsere Rechte ruhig und klar durch.' },
       { title: '2. Anti-Korruption', text: 'Du verzichtest auf jede Form der Korruption. Du darfst nicht bestechen und dich nicht bestechen lassen. WWFP ist überparteilich und völlig unabhängig von Politik, Parteien und Wirtschaft.' },
       { title: '3. Interessenkonflikte', text: 'Du missbrauchst deinen Einfluss oder deine Position nicht. Jede Form der Bevorzugung oder Vetternwirtschaft ist verboten. Du meldest bezahlte Nebentätigkeiten und darfst deine Arbeit für WWFP nicht kommerziell nutzen.' },
       { title: '4. Finanzielle Verantwortung', text: 'Du verwendest dir anvertrautes Geld und Ressourcen sparsam und sorgfältig. Wenn du für ein Budget verantwortlich bist, musst du über die Verwendung der Mittel Rechenschaft ablegen.' },
@@ -238,8 +238,9 @@ export const de = {
       { title: '6. Habitat & Umweltschutz', text: 'Du trägst aktiv dazu bei, deinen ökologischen Fußabdruck gering zu halten. Die Verpflegung von WWFP ist vegan, vegetarisch oder nachhaltig. Du verwendest Materialien sparsam und vermeidest Abfall.' },
       { title: '7. Zusammenarbeit', text: 'Du arbeitest verantwortungsvoll und konstruktiv mit anderen. Belästigung, Mobbing und jede Form von Gewalt werden nicht toleriert. Keine Diskriminierung jeglicher Art.' },
       { title: '8. Drogen', text: 'Im öffentlichen Dienst für WWFP ist der Konsum von Alkohol und Drogen strengstens verboten.' },
-      { title: '9. Vertraulichkeit', text: 'Vertrauliche Informationen sind entsprechend zu behandeln. Du wirst sie nicht offenlegen oder veröffentlichen, außer wenn gesetzlich vorgeschrieben oder von WWFP angewiesen.' },
+      { title: '9. Vertraulichkeit', text: 'Wir sind intern und extern transparent, unterscheiden aber Öffentliches von Geschütztem: Beträge, Interessen und Entscheidungen sind öffentlich; personenbezogene Daten, sensible Verbündete und Sponsoren sind geschützt. Vertrauliche Informationen werden nicht offengelegt, es sei denn, gesetzlich vorgeschrieben oder von WWFP angewiesen.' },
       { title: '10. Compliance', text: 'Du bist für die Einhaltung des Verhaltenskodex verantwortlich. Verstöße werden untersucht und geahndet. Der Kodex wird regelmäßig alle zwei Jahre evaluiert.' },
+      { title: '11. KI, Daten & digitale Unabhängigkeit', text: 'WWFP läuft wo immer möglich auf lokalen, selbst gehosteten Systemen und Open-Source-Software. Mitgliederdaten bleiben auf unseren eigenen Maschinen und werden nie verkauft oder an Dritte weitergegeben. KI-Regeln sind offen, versioniert und dokumentiert; KI berät, Menschen entscheiden — eine KI trifft nie die alleinige Entscheidung über Menschen, Geld oder Ausschlüsse. Änderungen an KI-Regeln werden protokolliert. Auf KI gilt derselbe Maßstab wie auf Menschen — niemals weniger: Vertrauen ist nur gültig, wenn es sich überprüfen lässt.' },
     ],
   },
   shop: {

@@ -265,7 +265,7 @@ export const pl = {
     title: 'Kodeks postępowania',
     intro: 'Ten kodeks postępowania jest skierowany do pracowników pełnoetatowych i wolontariuszy, stażystów i freelancerów. Opisuje, czego oczekujemy od siebie nawzajem i czego WWFP oczekuje od nas.',
     sections: [
-      { title: '1. Ogólne', text: 'Działasz uczciwie z dobrym sercem, jesteś profesjonalny i uprzejmy. Reprezentujesz najwyższe standardy etyczne i zachowujesz się zgodnie z misją i wartościami WWFP.' },
+      { title: '1. Ogólne', text: 'Działasz uczciwie z dobrym sercem, jesteś profesjonalny i uprzejmy. Reprezentujesz najwyższe standardy etyczne i zachowujesz się zgodnie z misją i wartościami WWFP. Ale niewiolentowne nie oznacza bezbronności: gdy nasze bezpieczeństwo, nasi członkowie lub nasz majątek są zagrożeni, chronimy je w sposób niewiolentowny i spokojnie oraz wyraźnie dochodzimy swoich praw.' },
       { title: '2. Antykorupcja', text: 'Powstrzymujesz się od jakiejkolwiek formy korupcji. Nie możesz nikogo korumpować ani dać się skorumpować. WWFP jest bezpartyjne i całkowicie niezależne od polityki, partii i przemysłu.' },
       { title: '3. Konflikt interesów', text: 'Nie nadużywasz swojego wpływu ani pozycji. Każda forma faworyzmu lub nepotyzmu jest zabroniona. Zgłaszasz płatne prace dorywcze i nie możesz wykorzystywać swojej pracy dla WWFP do celów komercyjnych.' },
       { title: '4. Odpowiedzialność finansowa', text: 'Używasz powierzonych ci pieniędzy i zasobów oszczędnie i ostrożnie. Jeśli odpowiadasz za budżet, musisz rozliczyć się z wykorzystania środków.' },
@@ -273,8 +273,9 @@ export const pl = {
       { title: '6. Siedlisko i ochrona środowiska', text: 'Aktywnie przyczyniasz się do utrzymania niskiego śladu ekologicznego. Wyżywienie WWFP jest wegańskie, wegetariańskie lub zrównoważone. Używasz materiałów oszczędnie i unikasz odpadów.' },
       { title: '7. Współpraca', text: 'Pracujesz odpowiedzialnie i konstruktywnie z innymi. Molestowanie, bullying i jakakolwiek forma przemocy nie będą tolerowane. Żadnej dyskryminacji żadnego rodzaju.' },
       { title: '8. Narkotyki', text: 'W służbie publicznej dla WWFP spożywanie alkoholu i narkotyków jest surowo zabronione.' },
-      { title: '9. Poufność', text: 'Informacje poufne muszą być traktowane odpowiednio. Nie ujawnisz ani nie opublikujesz ich, z wyjątkiem przypadków wymaganych przez prawo lub poleconych przez WWFP.' },
+      { title: '9. Poufność', text: 'Jesteśmy przejrzysti wewnętrznie i zewnętrznie, ale rozróżniamy to, co publiczne, od tego, co chronione: kwoty, interesy i decyzje są publiczne; dane osobowe, wrażliwi sojusznicy i sponsorzy są chronieni. Informacje poufne nie są ujawniane, z wyjątkiem przypadków wymaganych przez prawo lub poleconych przez WWFP.' },
       { title: '10. Zgodność', text: 'Jesteś odpowiedzialny za przestrzeganie kodeksu postępowania. Naruszenia są badane i rozpatrywane. Kodeks jest oceniany regularnie co dwa lata.' },
+      { title: '11. AI, dane i niezależność cyfrowa', text: 'WWFP działa tam, gdzie to możliwe, na lokalnych, self-hostowanych systemach i oprogramowaniu open source. Dane członków pozostają na naszych własnych maszynach i nigdy nie są sprzedawane ani przekazywane stronom trzecim. Zasady AI są jawne, wersjonowane i udokumentowane; AI doradza, ludzie decydują — AI nigdy samodzielnie nie podejmuje decyzji o ludziach, pieniądzu lub wykluczeniu. Zmiany zasad AI są zapisywane. Do AI stosuje się ten sam standard co do ludzi — nigdy mniej: zaufanie jest ważne tylko wtedy, gdy można je zweryfikować.' },
     ],
   },
   shop: {

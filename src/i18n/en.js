@@ -237,7 +237,7 @@ export const en = {
     title: 'Code of Conduct',
     intro: 'This Code of Conduct is aimed at full-time employees and volunteers, interns and freelancers. It describes what we expect from each other and what WWFP expects from us.',
     sections: [
-      { title: '1. General', text: 'You act honestly with a good heart, are professional and polite. You represent the highest ethical standards and behave in accordance with the mission and values of WWFP.' },
+      { title: '1. General', text: 'You act honestly with a good heart, are professional and polite. You represent the highest ethical standards and behave in accordance with the mission and values of WWFP. But nonviolent does not mean defenseless: when our safety, our members or our property are threatened, we protect them nonviolently and assert our rights calmly and clearly.' },
       { title: '2. Anti-Corruption', text: 'You refrain from any form of corruption. You may not bribe or allow yourself to be bribed. WWFP is non-partisan and completely independent of politics, parties, and industry.' },
       { title: '3. Conflicts of Interest', text: 'You do not abuse your influence or position. Any form of favoritism or nepotism is prohibited. You report paid part-time jobs and may not use your work for WWFP for commercial purposes.' },
       { title: '4. Financial Responsibility', text: 'You use money and resources entrusted to you sparingly and carefully. If you are responsible for a budget, you must account for the use of the funds.' },
@@ -245,8 +245,9 @@ export const en = {
       { title: '6. Habitat & Environmental Protection', text: 'You actively contribute to keeping your ecological footprint low. Catering by WWFP is vegan, vegetarian, or sustainable. You use materials sparingly and avoid waste.' },
       { title: '7. Collaboration', text: 'You work responsibly and constructively with others. Harassment, bullying, and any form of violence will not be tolerated. No discrimination of any kind.' },
       { title: '8. Drugs', text: 'In public service for WWFP, the consumption of alcohol and drugs is strictly forbidden.' },
-      { title: '9. Confidentiality', text: 'Confidential information must be treated accordingly. You will not disclose or publish it, except as required by law or when instructed by WWFP.' },
+      { title: '9. Confidentiality', text: 'We are transparent internally and externally, but distinguish what is public from what is protected: amounts, interests and decisions are public; personal data, sensitive allies and sponsors are protected. Confidential information is not disclosed except when legally required or directed by WWFP.' },
       { title: '10. Compliance', text: 'You are responsible for complying with the Code of Conduct. Violations are investigated and dealt with. The Code is evaluated regularly every two years.' },
+      { title: '11. AI, Data & Digital Independence', text: 'WWFP runs on local, self-hosted systems and open-source software wherever possible. Member data stays on our own machines and is never sold or handed to third parties. AI rules are open, versioned and documented; AI advises, people decide — an AI never makes the sole decision about people, money or exclusion. Changes to AI rules are logged. The same standard applies to AI as to people — never less: trust is only valid when it can be verified.' },
     ],
   },
   shop: {

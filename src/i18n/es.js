@@ -266,7 +266,7 @@ export const es = {
     title: 'Código de conducta',
     intro: 'Este código de conducta va dirigido a empleados a tiempo completo y voluntarios, becarios y freelancers. Describe lo que esperamos unos de otros y lo que WWFP espera de nosotros.',
     sections: [
-      { title: '1. General', text: 'Actúas honestamente con buen corazón, eres profesional y educado. Representas los más altos estándares éticos y te comportas de acuerdo con la misión y los valores de WWFP.' },
+      { title: '1. General', text: 'Actúas honestamente con buen corazón, eres profesional y educado. Representas los más altos estándares éticos y te comportas de acuerdo con la misión y los valores de WWFP. Pero no violento no significa indefenso: cuando nuestra seguridad, nuestros miembros o nuestros bienes están amenazados, los protegemos de manera no violenta y hacemos valer nuestros derechos con calma y claridad.' },
       { title: '2. Anticorrupción', text: 'Te abstienes de cualquier forma de corrupción. No puedes sobornar ni dejarte sobornar. WWFP es no partidista y completamente independiente de la política, los partidos y la industria.' },
       { title: '3. Conflictos de intereses', text: 'No abusas de tu influencia o posición. Cualquier forma de favoritismo o nepotismo está prohibida. Informas sobre trabajos a tiempo parcial remunerados y no puedes usar tu trabajo para WWFP con fines comerciales.' },
       { title: '4. Responsabilidad financiera', text: 'Usas el dinero y los recursos que se te confían con moderación y cuidado. Si eres responsable de un presupuesto, debes rendir cuentas del uso de los fondos.' },
@@ -274,8 +274,9 @@ export const es = {
       { title: '6. Hábitat y protección medioambiental', text: 'Contribuyes activamente a mantener baja tu huella ecológica. El catering de WWFP es vegano, vegetariano o sostenible. Usas los materiales con moderación y evitas los residuos.' },
       { title: '7. Colaboración', text: 'Trabajas de manera responsable y constructiva con los demás. El acoso, el bullying y cualquier forma de violencia no serán tolerados. Ningún tipo de discriminación.' },
       { title: '8. Drogas', text: 'En el servicio público para WWFP, el consumo de alcohol y drogas está estrictamente prohibido.' },
-      { title: '9. Confidencialidad', text: 'La información confidencial debe tratarse en consecuencia. No la divulgarás ni publicarás, excepto cuando lo exija la ley o cuando lo indique WWFP.' },
+      { title: '9. Confidencialidad', text: 'Somos transparentes internamente y externamente, pero distinguimos lo público de lo protegido: importes, intereses y decisiones son públicos; datos personales, aliados sensibles y patrocinadores están protegidos. La información confidencial no se divulga, salvo cuando lo exija la ley o lo indique la WWFP.' },
       { title: '10. Cumplimiento', text: 'Eres responsable de cumplir el código de conducta. Las infracciones son investigadas y sancionadas. El código se evalúa regularmente cada dos años.' },
+      { title: '11. IA, datos e independencia digital', text: 'La WWFP funciona, siempre que sea posible, con sistemas locales autoalojados y software open source. Los datos de los miembros permanecen en nuestras propias máquinas y nunca se venden ni se ceden a terceros. Las reglas de la IA son abiertas, versionadas y documentadas; la IA asesora, las personas deciden — una IA nunca toma sola la decisión sobre personas, dinero o exclusiones. Los cambios en las reglas de la IA quedan registrados. A la IA se le aplica el mismo estándar que a las personas — nunca menos: la confianza solo es válida si puede verificarse.' },
     ],
   },
   shop: {
