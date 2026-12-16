@@ -28,6 +28,10 @@ video_originals/
 *.mp4
 !public/videos/*.mp4
 
+# Große Medien, die nicht ins Cloudflare-Pages-Limit (25 MiB/Datei) passen.
+# Liegen außerhalb von public/ und werden nicht deployt.
+assets-large/
+
 # lokale Tripo-Artefakte
 tripo-out/
 public/chris-brennerei.glb
