@@ -126,7 +126,7 @@ const sp = t.shopPage || {};
       return (
         '<article class="shop-item-card' + (p.sold_out ? ' is-soldout' : '') + '" data-pid="' + esc(p.id) + '" tabindex="0" role="button">' +
         (img
-          ? '<div class="card-img"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '" onerror="this.parentElement.classList.add(\'no-img\'); this.remove()">' + sold + '</div>'
+          ? '<div class="card-img" style="--card-img-url:url(\'' + esc(img) + '\')"><img loading="lazy" src="' + esc(img) + '" alt="' + esc(p.title) + '" onerror="this.parentElement.classList.add(\'no-img\'); this.remove()">' + sold + '</div>'
           : '<div class="card-img no-img"><div class="placeholder-icon">🛍️</div>' + sold + '</div>') +
         '<div class="card-body">' +
         '<h3 class="card-title">' + esc(p.title) + '</h3>' +
@@ -280,7 +280,7 @@ const sp = t.shopPage || {};
 
   .shop-hero {
     position: relative;
-    min-height: 56vh;
+    min-height: 22vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -390,10 +390,9 @@ const sp = t.shopPage || {};
 
   .shop-items-grid {
     display: grid;
-    /* Kompakt (Chris 2026-12-16): Bilder ~50% kleiner, Produkte + Preis auf einen Blick.
-       Auto-fill: 5 Kolonnen bei 1680px Container, 3/2/1 je nach Breite. */
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.1rem;
+    /* Kompakt 2.0 (Chris 2026-12-16): 2 Zeilen ohne Scrollen — kleine Karten, 7/Zeile. */
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.65rem;
     margin-bottom: var(--space-lg);
   }
 
@@ -450,17 +449,33 @@ const sp = t.shopPage || {};
   }
 
   .card-img {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
     background: var(--paper-alt);
     overflow: hidden;
+    position: relative;
+  }
+
+  /* Ganzes Foto im Hochformat zeigen (object-fit: contain, kein Crops) —
+     dahinter ein weiches, verweites Echo desselben Fotos. */
+  .card-img::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--card-img-url);
+    background-size: cover;
+    background-position: center;
+    filter: blur(22px) brightness(1.06) saturate(1.05);
+    transform: scale(1.18);
   }
 
   .card-img img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
     transition: transform 0.4s ease;
+    position: relative;
+    z-index: 1;
   }
 
   .shop-item-card:hover .card-img img { transform: scale(1.04); }
@@ -471,19 +486,26 @@ const sp = t.shopPage || {};
     justify-content: center;
   }
 
+  .card-img.no-img::before { display: none; }
+  .card-img .placeholder-icon { position: relative; z-index: 1; }
+
   .card-body {
-    padding: 0.7rem 0.9rem 0.8rem;
+    padding: 0.45rem 0.55rem;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.1rem;
     flex: 1;
   }
 
   .card-title {
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--ink);
-    line-height: 1.3;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .card-row {
@@ -495,22 +517,21 @@ const sp = t.shopPage || {};
 
   .card-price {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     color: var(--pine);
   }
 
   .card-desc {
-    font-size: 0.85rem;
+    font-size: 0.7rem;
     color: var(--ink-soft);
-    line-height: 1.5;
+    line-height: 1.4;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
   /* ── Ausverkauft-Stempel (Chris 2026-12-16) ── */
-  .shop-item-card .card-img { position: relative; }
   .card-soldout {
     position: absolute;
     inset: 0;
@@ -601,7 +622,7 @@ const sp = t.shopPage || {};
   .prod-gallery {
     position: relative;
     background: var(--paper-alt);
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 4;
     touch-action: pan-y;
   }
 
@@ -761,8 +782,8 @@ const sp = t.shopPage || {};
   .shop-cta p { color: var(--ink-soft); line-height: 1.6; margin-bottom: var(--space-md); }
 
   @media (max-width: 768px) {
-    .shop-items-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-    .shop-hero { min-height: 44vh; }
+    .shop-items-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .shop-hero { min-height: 30vh; }
   }
 
   @media (max-width: 480px) {
