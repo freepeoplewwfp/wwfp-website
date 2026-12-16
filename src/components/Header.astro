@@ -63,7 +63,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
         </a>
 
         <div class="donate-dropdown">
-          <button class="nav-btn nav-btn-donate" id="donateBtn">
+          <button class="nav-btn nav-btn-donate" id="donateBtn" aria-haspopup="true" aria-expanded="false" aria-controls="donateMenu">
             <span>{label('donate', 'Unterstützen')}</span> ▾
           </button>
           <div class="donate-menu" id="donateMenu">
@@ -559,12 +559,15 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     document.getElementById('langDropdown')?.classList.remove('open');
     document.getElementById('langDropdownMobile')?.classList.remove('open');
     document.getElementById('donateMenu')?.classList.remove('open');
+    document.getElementById('donateBtn')?.setAttribute('aria-expanded', 'false');
   });
 
   // Donate dropdown
   document.getElementById('donateBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    document.getElementById('donateMenu')?.classList.toggle('open');
+    const menu = document.getElementById('donateMenu');
+    const open = menu?.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
   // Account button: show first name when logged in
