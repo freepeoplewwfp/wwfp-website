@@ -90,6 +90,7 @@ const sp = t.shopPage || {};
 
   <script>
     const sp = JSON.parse(document.getElementById('co-t').textContent);
+    const lang = (window.location.pathname.split('/').filter(Boolean)[0]) || 'de';
     const API = 'https://api.wwfp.global';
     const CART_KEY = 'wwfp_cart';
     const ORDER_EMAIL_KEY = 'wwfp_order_email';
