@@ -47,11 +47,11 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
       <span></span>
     </button>
 
-    <a href={`/${lang}`} class="logo" aria-label="WWFP — ${label('home', 'Home')}">
+    <a href={`/${lang}`} class="logo" aria-label={`WWFP — ${label('home', 'Home')}`}>
       <img src="/images/wwfp-logo.png" alt="WWFP Logo" class="logo-img" />
       <span class="logo-text">
         <span class="logo-title">WWFP</span>
-        <span class="logo-sub">${label('home', 'Home')}</span>
+        <span class="logo-sub">{label('home', 'Home')}</span>
       </span>
     </a>
 
