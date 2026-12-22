@@ -131,11 +131,11 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 0.9rem;
+  padding: 0.7rem 2rem;
   position: relative;
   min-height: 68px;
   width: 100%;
-  max-width: 1280px;
+  max-width: min(1680px, 94vw);
   margin: 0 auto;
 }
 
@@ -147,7 +147,6 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   text-decoration: none;
   position: relative;
   margin-right: auto;
-  margin-left: 2.5rem; /* room for the hamburger at the far edge */
 }
 
 .logo-img {
@@ -221,7 +220,6 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   align-items: center;
   gap: 0.5rem;
   margin-left: 0.5rem;
-  margin-right: 0.45rem;
 }
 
 .header-action-btn {
@@ -540,7 +538,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   color: var(--pine-2);
 }
 
-/* Hamburger button — pinned to the far-left edge, visible on all sizes */
+/* Hamburger button — last item on the right edge (desktop) */
 .nav-toggle {
   display: flex;
   flex-direction: column;
@@ -549,11 +547,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   border: none;
   cursor: pointer;
   padding: 0.5rem;
-  position: absolute;
-  left: 0.45rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 101;
+  order: 99;
 }
 
 .nav-toggle span {
@@ -563,11 +557,12 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   border-radius: 2px;
 }
 
-/* Hamburger dropdown — the menu items that left the bar */
+/* Hamburger dropdown — the menu items that left the bar (right-aligned, under the button) */
 .hamburger-menu {
   position: absolute;
   top: 100%;
-  left: 0.75rem;
+  right: 1.4rem;
+  left: auto;
   display: none;
   flex-direction: column;
   align-items: stretch;
