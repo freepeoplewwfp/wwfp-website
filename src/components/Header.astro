@@ -72,7 +72,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
     <div class="header-actions">
       <a href={`/${lang}/gifts`} class="header-action-btn header-action-gifts">
-        🎁 {label('gifts', 'Gifts')}
+        <span class="btn-emoji" aria-hidden="true">🎁</span> {label('gifts', 'Gifts')}
       </a>
       <a href={`/${lang}/support`} class="header-action-btn header-action-donate">
         {label('donate', 'Unterstützen')}
@@ -80,7 +80,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
       <div class="lang-switcher">
         <button class="lang-btn" id="langBtn">
-          {languages[lang].flag} {languages[lang].name} ▾
+          {languages[lang].flag}<span class="lang-name"> {languages[lang].name} ▾</span>
         </button>
         <div class="lang-dropdown" id="langDropdown">
           {Object.values(languages).map(l => (
@@ -98,6 +98,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
       <a href={`/${lang}/login`} class="header-account" data-account-link>
         <span data-account-label>{accountLabel}</span>
+        <span class="account-icon" aria-hidden="true">👤</span>
       </a>
     </div>
 
@@ -316,6 +317,10 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 .header-account:hover {
   color: var(--ink);
   background: var(--paper-alt);
+}
+
+.account-icon {
+  display: none;
 }
 
 /* Nav action buttons — Gifts & Donate */
@@ -604,67 +609,68 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
 @media (max-width: 900px) {
   .header-inner {
-    padding: 0.7rem 1.25rem;
-    min-height: 64px;
+    padding: 0.6rem 0.9rem;
+    min-height: 60px;
+    gap: 0.35rem;
   }
 
-  /* Hamburger — pinned to the far-left edge (tighter than desktop) */
+  /* Everything in normal flex flow so nothing overlaps */
   .nav-toggle {
     display: flex;
-    position: absolute;
-    left: 0.5rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 101;
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    padding: 0.4rem;
+    order: 0; /* left on mobile (thumb reach), right on desktop */
   }
 
-  /* Logo — right of hamburger */
+  /* Logo — icon only, in flow right after hamburger */
   .logo {
-    position: absolute;
-    left: 58px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  /* Mobile: compact logo, sub-label hidden */
-  .logo {
-    margin-left: 2.2rem;
+    position: static;
+    top: auto;
+    left: auto;
+    transform: none;
+    margin: 0 0.1rem 0 0.2rem;
+    gap: 0;
   }
 
   .logo-img {
-    height: 40px;
+    height: 38px;
   }
 
-  .logo-title {
-    font-size: 1.1rem;
-  }
-
+  .logo-title,
   .logo-sub {
     display: none;
   }
 
-  /* Mobile: actions (Gifts + Donate) visible in header row */
+  /* Actions — normal flow, pushed right */
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    position: absolute;
-    right: 0.9rem;
-    top: 50%;
-    transform: translateY(-50%);
+    gap: 0.2rem;
+    position: static;
+    top: auto;
+    right: auto;
+    transform: none;
+    margin-left: auto;
   }
 
   .header-action-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.15rem;
     font-family: var(--font-head);
-    font-size: 0.8rem;
+    font-size: 0.68rem;
     font-weight: 600;
-    padding: 0.4rem 0.7rem;
+    padding: 0.3rem 0.45rem;
     border-radius: 999px;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  .header-action-btn .btn-emoji {
+    display: none; /* no room on mobile */
   }
 
   .header-action-gifts {
@@ -682,29 +688,40 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     display: block;
   }
 
+  /* Language: small flag-only badge on mobile */
+  .lang-name {
+    display: none;
+  }
+
+  .header-actions .lang-btn {
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
   .lang-switcher-mobile {
     display: none;
   }
 
-  /* Mobile: header actions take less space, language switcher stays */
-  .header-actions {
-    gap: 0.25rem;
-  }
-
-  .header-action-btn {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.55rem;
-  }
-
   .header-cart {
-    width: 30px;
-    height: 30px;
-    font-size: 0.85rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
   }
 
+  /* Account: icon only on mobile */
   .header-account {
-    font-size: 0.72rem;
-    padding: 0.3rem 0.15rem;
+    padding: 0.25rem 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+
+  .header-account [data-account-label] {
+    display: none;
+  }
+
+  .account-icon {
+    display: inline;
   }
 
   /* Mobile: inline items (none currently — logo is home) */
@@ -715,7 +732,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   /* Mobile hamburger menu — full width below header */
   .hamburger-menu {
     position: fixed;
-    top: 64px;
+    top: 60px;
     left: 0;
     right: 0;
     bottom: 0;
