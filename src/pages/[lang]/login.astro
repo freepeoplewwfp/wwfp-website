@@ -30,21 +30,39 @@ const a = t.account || {};
           </div>
           <button class="btn btn--ghost" data-logout type="button">{a.logout || 'Abmelden'}</button>
         </div>
-        <form data-form novalidate>
+        <div data-form>
           <div class="auth-icon">🔑</div>
           <h1>{a.loginTitle || 'Anmelden'}</h1>
           <p class="auth-sub">{a.loginSub || 'Melde dich bei deinem WWFP-Konto an.'}</p>
-          <label>{a.email || 'E-Mail-Adresse'}
-            <input type="email" name="email" autocomplete="email" required />
-          </label>
-          <label>
-            <span class="label-row">{a.password || 'Passwort'}
-              <button type="button" class="pw-toggle" data-toggle-pw aria-label={a.showPassword || 'Passwort anzeigen'}>👁</button>
-            </span>
-            <input type="password" name="password" autocomplete="current-password" required />
-          </label>
-          <p class="auth-error" data-error hidden></p>
-          <button class="btn btn--primary" data-submit type="submit">{a.loginBtn || 'Einloggen'}</button>
+
+          <div class="login-methods">
+            <!-- Primary: app activation code — same identity as in the app -->
+            <form data-code-form novalidate>
+              <label>{a.codeLabel || 'Aktivierungscode (aus der Free People App)'}
+                <input type="text" name="code" autocomplete="off" inputmode="text" placeholder="z. B. ABCD-1234" required />
+              </label>
+              <p class="auth-error" data-code-error hidden></p>
+              <button class="btn btn--primary" data-code-submit type="submit">{a.codeBtn || 'Mit Code anmelden'}</button>
+            </form>
+
+            <div class="method-bridge">{a.emailBridge || 'oder mit E-Mail'}</div>
+
+            <!-- Fallback: email + password (existing accounts) -->
+            <form class="method-email" data-email-form novalidate>
+              <label>{a.email || 'E-Mail-Adresse'}
+                <input type="email" name="email" autocomplete="email" />
+              </label>
+              <label>
+                <span class="label-row">{a.password || 'Passwort'}
+                  <button type="button" class="pw-toggle" data-toggle-pw aria-label={a.showPassword || 'Passwort anzeigen'}>👁</button>
+                </span>
+                <input type="password" name="password" autocomplete="current-password" />
+              </label>
+              <p class="auth-error" data-error hidden></p>
+              <button class="btn btn--ghost" data-submit type="submit">{a.emailBtn || 'Mit E-Mail anmelden'}</button>
+            </form>
+          </div>
+
           <div class="auth-links">
             <a href={`/${lang}/forgot-password`}>{a.forgot || 'Passwort vergessen?'}</a>
             <span>
@@ -52,7 +70,7 @@ const a = t.account || {};
               <a href={`/${lang}/register`}>{a.toRegister || 'Jetzt registrieren'}</a>
             </span>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   </section>
@@ -64,6 +82,11 @@ const a = t.account || {};
 
     const t = JSON.parse(document.getElementById('auth-t').textContent);
     const form = document.querySelector('[data-form]');
+    const emailForm = document.querySelector('[data-email-form]');
+    const codeForm = document.querySelector('[data-code-form]');
+    const codeError = document.querySelector('[data-code-error]');
+    const codeSubmit = document.querySelector('[data-code-submit]');
+    const codeSubmitLabel = codeSubmit.textContent;
     const logged = document.querySelector('[data-logged]');
     const error = document.querySelector('[data-error]');
     const submit = document.querySelector('[data-submit]');
@@ -116,12 +139,44 @@ const a = t.account || {};
       pwInput.value = '';
     });
 
-    form.addEventListener('submit', async (e) => {
+    // Primary login: app activation code → same identity as in the app
+    codeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      codeError.hidden = true;
+      codeSubmit.disabled = true;
+      codeSubmit.textContent = t.sending || 'Bitte warten…';
+      const code = new FormData(codeForm).get('code');
+      try {
+        const d = await postJson('/api/auth/code-login', { code });
+        if (d.ok && d.token) {
+          setToken(d.token);
+          // land on the shop dashboard if this identity already has one
+          let target = `/${langCode}`;
+          try {
+            const r = await fetch('https://api.wwfp.global/api/sellers/me', { headers: { Authorization: 'Bearer ' + d.token } });
+            const s = await r.json();
+            if (s && s.ok && s.has_shop !== false) target = `/${langCode}/shop/admin`;
+          } catch {}
+          window.location.href = target;
+        } else {
+          codeError.textContent = errText(t, d);
+          codeError.hidden = false;
+        }
+      } catch {
+        codeError.textContent = t.errServer || 'Serverfehler.';
+        codeError.hidden = false;
+      } finally {
+        codeSubmit.disabled = false;
+        codeSubmit.textContent = codeSubmitLabel;
+      }
+    });
+
+    emailForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       error.hidden = true;
       submit.disabled = true;
       submit.textContent = t.sending || 'Bitte warten…';
-      const data = Object.fromEntries(new FormData(form).entries());
+      const data = Object.fromEntries(new FormData(emailForm).entries());
       try {
         const d = await postJson('/api/auth/login', data);
         if (d.ok) {
@@ -158,6 +213,26 @@ const a = t.account || {};
     padding: 3rem 2.5rem;
     text-align: center;
     box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+  }
+  .login-methods { display: flex; flex-direction: column; gap: 0.9rem; }
+  .method-bridge {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: #999;
+    font-size: 0.8rem;
+  }
+  .method-bridge::before,
+  .method-bridge::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e6e4de;
+  }
+  .method-email {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
   }
   .auth-icon { font-size: 3rem; margin-bottom: 1rem; }
   h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111; }
