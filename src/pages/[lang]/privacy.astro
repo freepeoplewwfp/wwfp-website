@@ -14,6 +14,183 @@ export async function getStaticPaths() {
 const { lang } = Astro.props;
 const t = getTranslations(lang);
 const p = t.privacy || {};
+
+// Rechtlicher Datenschutzteil — bewusst an den tatsächlich eingesetzten
+// Diensten orientiert (Cloudflare Pages, Stripe, eigener Chat-Server).
+// Alle 10 Sprachen vorhanden.
+const legalCopy = {
+  de: {
+    title: 'Datenschutz — das Wesentliche',
+    controllerTitle: 'Verantwortlicher',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Österreich. E-Mail: office@wwfp.global. Wir verarbeiten personenbezogene Daten nach der DSGVO und dem österreichischen Datenschutzgesetz.',
+    hostingTitle: 'Hosting & Server-Logs',
+    hostingText: 'Die Website wird über Cloudflare Pages (Cloudflare, Inc., USA) ausgeliefert. Beim Aufruf entstehen technisch notwendige Server-Logs (IP-Adresse, Zeitpunkt, abgerufene Datei, Browser). Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren, stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO).',
+    paymentsTitle: 'Zahlungen',
+    paymentsText: 'Kartenzahlungen im Shop werden über Stripe (Stripe Payments Europe, Ltd., Irland) abgewickelt. Zahlungs- und Rechnungsdaten werden von Stripe verarbeitet; wir erhalten keine vollständigen Kartendaten. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).',
+    storageTitle: 'Cookies, lokale Speicherung & Service Worker',
+    storageText: 'Wir setzen keine Marketing- oder Analyse-Cookies ein. Im Browser werden ausschließlich funktionale Daten gespeichert: Warenkorb (wwfp_cart), Anmelde-Token (wwfp_token) und der Offline-Cache des Service Workers. Du kannst diese jederzeit über die Browser-Einstellungen löschen.',
+    contactTitle: 'Kontakt, Konto & Chat',
+    contactText: 'Wenn du uns schreibst, ein Konto anlegst oder den Free People Chat nutzt, verarbeiten wir die von dir angegebenen Daten zur Bearbeitung deiner Anfrage bzw. zur Bereitstellung des Dienstes. Eine Weitergabe an Dritte erfolgt nicht zu Werbezwecken.',
+    fontsTitle: 'Schriften',
+    fontsText: 'Alle Schriften werden lokal von unserer Domain geladen. Es findet keine Verbindung zu Google Fonts oder anderen Schrift-CDNs statt.',
+    rightsTitle: 'Deine Rechte',
+    rightsText: 'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Wende dich dazu an office@wwfp.global. Beschwerden kannst du bei der österreichischen Datenschutzbehörde einbringen.',
+  },
+  en: {
+    title: 'Privacy — the essentials',
+    controllerTitle: 'Controller',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Austria. Email: office@wwfp.global. We process personal data in accordance with the GDPR and the Austrian Data Protection Act.',
+    hostingTitle: 'Hosting & server logs',
+    hostingText: 'This website is delivered via Cloudflare Pages (Cloudflare, Inc., USA). Access creates technically necessary server logs (IP address, time, requested file, browser). The legal basis is our legitimate interest in secure, stable operation (Art. 6(1)(f) GDPR).',
+    paymentsTitle: 'Payments',
+    paymentsText: 'Card payments in the shop are processed by Stripe (Stripe Payments Europe, Ltd., Ireland). Payment and invoice data are processed by Stripe; we do not receive full card details. The legal basis is performance of a contract (Art. 6(1)(b) GDPR).',
+    storageTitle: 'Cookies, local storage & service worker',
+    storageText: 'We do not use marketing or analytics cookies. Only functional data is stored in your browser: cart (wwfp_cart), login token (wwfp_token) and the service worker offline cache. You can delete these at any time via your browser settings.',
+    contactTitle: 'Contact, account & chat',
+    contactText: 'If you write to us, create an account or use the Free People Chat, we process the data you provide to handle your request or provide the service. We do not share it with third parties for advertising.',
+    fontsTitle: 'Fonts',
+    fontsText: 'All fonts are loaded locally from our domain. No connection is made to Google Fonts or other font CDNs.',
+    rightsTitle: 'Your rights',
+    rightsText: 'You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Contact office@wwfp.global. You may lodge a complaint with the Austrian Data Protection Authority.',
+  },
+  fr: {
+    title: 'Confidentialité — l’essentiel',
+    controllerTitle: 'Responsable du traitement',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Autriche. E-mail : office@wwfp.global. Nous traitons les données personnelles conformément au RGPD et à la loi autrichienne sur la protection des données.',
+    hostingTitle: 'Hébergement & journaux du serveur',
+    hostingText: 'Ce site est délivré via Cloudflare Pages (Cloudflare, Inc., États-Unis). Chaque accès génère des journaux techniquement nécessaires (adresse IP, heure, fichier demandé, navigateur). La base légale est notre intérêt légitime à un fonctionnement sûr et stable (art. 6, al. 1, f du RGPD).',
+    paymentsTitle: 'Paiements',
+    paymentsText: 'Les paiements par carte dans la boutique sont traités par Stripe (Stripe Payments Europe, Ltd., Irlande). Stripe traite les données de paiement et de facturation ; nous ne recevons aucune donnée complète de carte. La base légale est l’exécution du contrat (art. 6, al. 1, b du RGPD).',
+    storageTitle: 'Cookies, stockage local & service worker',
+    storageText: 'Nous n’utilisons ni cookies publicitaires ni outils d’analyse. Seules des données fonctionnelles sont stockées dans votre navigateur : le panier (wwfp_cart), le jeton de connexion (wwfp_token) et le cache hors ligne du service worker. Vous pouvez les supprimer à tout moment dans les réglages du navigateur.',
+    contactTitle: 'Contact, compte & chat',
+    contactText: 'Si vous nous écrivez, créez un compte ou utilisez le Free People Chat, nous traitons les données que vous fournissez pour traiter votre demande ou fournir le service. Aucune transmission à des tiers à des fins publicitaires.',
+    fontsTitle: 'Polices',
+    fontsText: 'Toutes les polices sont chargées localement depuis notre domaine. Aucune connexion à Google Fonts ou à d’autres CDN de polices n’a lieu.',
+    rightsTitle: 'Vos droits',
+    rightsText: 'Vous avez droit à l’accès, à la rectification, à l’effacement, à la limitation du traitement, à la portabilité et à l’opposition. Adressez-vous à office@wwfp.global. Vous pouvez déposer une plainte auprès de l’autorité autrichienne de protection des données.',
+  },
+  es: {
+    title: 'Privacidad — lo esencial',
+    controllerTitle: 'Responsable del tratamiento',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Austria. Correo: office@wwfp.global. Tratamos los datos personales conforme al RGPD y a la ley austriaca de protección de datos.',
+    hostingTitle: 'Alojamiento y registros del servidor',
+    hostingText: 'La web se entrega mediante Cloudflare Pages (Cloudflare, Inc., EE. UU.). Cada acceso genera registros técnicos necesarios (dirección IP, hora, archivo solicitado, navegador). La base jurídica es nuestro interés legítimo en un funcionamiento seguro y estable (art. 6.1.f del RGPD).',
+    paymentsTitle: 'Pagos',
+    paymentsText: 'Los pagos con tarjeta en la tienda los procesa Stripe (Stripe Payments Europe, Ltd., Irlanda). Stripe trata los datos de pago y facturación; nosotros no recibimos datos completos de tarjeta. La base jurídica es la ejecución del contrato (art. 6.1.b del RGPD).',
+    storageTitle: 'Cookies, almacenamiento local y service worker',
+    storageText: 'No usamos cookies de marketing ni herramientas de análisis. Solo se guardan datos funcionales en tu navegador: la cesta (wwfp_cart), el token de sesión (wwfp_token) y la caché sin conexión del service worker. Puedes borrarlos en cualquier momento desde la configuración del navegador.',
+    contactTitle: 'Contacto, cuenta y chat',
+    contactText: 'Si nos escribes, creas una cuenta o usas el Free People Chat, tratamos los datos que facilitas para atender tu solicitud o prestar el servicio. No se comparten con terceros con fines publicitarios.',
+    fontsTitle: 'Tipografías',
+    fontsText: 'Todas las tipografías se cargan localmente desde nuestro dominio. No se establece ninguna conexión con Google Fonts ni con otras CDN de fuentes.',
+    rightsTitle: 'Tus derechos',
+    rightsText: 'Tienes derecho de acceso, rectificación, supresión, limitación del tratamiento, portabilidad y oposición. Dirígete a office@wwfp.global. También puedes reclamar ante la autoridad austriaca de protección de datos.',
+  },
+  it: {
+    title: 'Privacy — l’essenziale',
+    controllerTitle: 'Titolare del trattamento',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Austria. E-mail: office@wwfp.global. Trattiamo i dati personali conformemente al GDPR e alla legge austriaca sulla protezione dei dati.',
+    hostingTitle: 'Hosting e log del server',
+    hostingText: 'Il sito è erogato tramite Cloudflare Pages (Cloudflare, Inc., USA). Ogni accesso genera log tecnicamente necessari (indirizzo IP, orario, file richiesto, browser). La base giuridica è il nostro legittimo interesse a un funzionamento sicuro e stabile (art. 6, par. 1, lett. f del GDPR).',
+    paymentsTitle: 'Pagamenti',
+    paymentsText: 'I pagamenti con carta nel negozio sono elaborati da Stripe (Stripe Payments Europe, Ltd., Irlanda). Stripe tratta i dati di pagamento e fatturazione; noi non riceviamo i dati completi della carta. La base giuridica è l’esecuzione del contratto (art. 6, par. 1, lett. b del GDPR).',
+    storageTitle: 'Cookie, archiviazione locale e service worker',
+    storageText: 'Non usiamo cookie di marketing né strumenti di analisi. Nel browser vengono salvati solo dati funzionali: il carrello (wwfp_cart), il token di accesso (wwfp_token) e la cache offline del service worker. Puoi cancellarli in qualsiasi momento dalle impostazioni del browser.',
+    contactTitle: 'Contatto, account e chat',
+    contactText: 'Se ci scrivi, crei un account o usi la Free People Chat, trattiamo i dati che fornisci per gestire la richiesta o erogare il servizio. Nessuna condivisione con terzi a fini pubblicitari.',
+    fontsTitle: 'Caratteri',
+    fontsText: 'Tutti i caratteri sono caricati localmente dal nostro dominio. Nessuna connessione a Google Fonts o ad altre CDN di font.',
+    rightsTitle: 'I tuoi diritti',
+    rightsText: 'Hai diritto di accesso, rettifica, cancellazione, limitazione del trattamento, portabilità e opposizione. Rivolgiti a office@wwfp.global. Puoi presentare reclamo anche all’autorità austriaca per la protezione dei dati.',
+  },
+  nl: {
+    title: 'Privacy — het belangrijkste',
+    controllerTitle: 'Verwerkingsverantwoordelijke',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Oostenrijk. E-mail: office@wwfp.global. Wij verwerken persoonsgegevens volgens de AVG en de Oostenrijkse privacywet.',
+    hostingTitle: 'Hosting & serverlogs',
+    hostingText: 'Deze website wordt geleverd via Cloudflare Pages (Cloudflare, Inc., VS). Bij elk bezoek ontstaan technisch noodzakelijke serverlogs (IP-adres, tijdstip, opgevraagd bestand, browser). De grondslag is ons gerechtvaardigd belang bij een veilige, stabiele werking (art. 6 lid 1 sub f AVG).',
+    paymentsTitle: 'Betalingen',
+    paymentsText: 'Kaartbetalingen in de winkel worden verwerkt door Stripe (Stripe Payments Europe, Ltd., Ierland). Stripe verwerkt de betaal- en factuurgegevens; wij ontvangen geen volledige kaartgegevens. De grondslag is de uitvoering van de overeenkomst (art. 6 lid 1 sub b AVG).',
+    storageTitle: 'Cookies, lokale opslag & service worker',
+    storageText: 'We gebruiken geen marketing- of analytische cookies. Er worden alleen functionele gegevens in je browser opgeslagen: de winkelmand (wwfp_cart), het inlogtoken (wwfp_token) en de offlinecache van de service worker. Je kunt deze op elk moment via je browserinstellingen verwijderen.',
+    contactTitle: 'Contact, account & chat',
+    contactText: 'Als je ons schrijft, een account aanmaakt of de Free People Chat gebruikt, verwerken wij de gegevens die je verstrekt om je verzoek te behandelen of de dienst te leveren. Delen met derden gebeurt niet voor reclamedoeleinden.',
+    fontsTitle: 'Lettertypen',
+    fontsText: 'Alle lettertypen worden lokaal van ons domein geladen. Er wordt geen verbinding gemaakt met Google Fonts of andere font-CDN’s.',
+    rightsTitle: 'Jouw rechten',
+    rightsText: 'Je hebt recht op inzage, rectificatie, verwijdering, beperking van de verwerking, dataportabiliteit en bezwaar. Neem contact op via office@wwfp.global. Je kunt ook een klacht indienen bij de Oostenrijkse gegevensbeschermingsautoriteit.',
+  },
+  pl: {
+    title: 'Prywatność — najważniejsze',
+    controllerTitle: 'Administrator danych',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Austria. E-mail: office@wwfp.global. Dane osobowe przetwarzamy zgodnie z RODO i austriacką ustawą o ochronie danych.',
+    hostingTitle: 'Hosting i logi serwera',
+    hostingText: 'Strona jest dostarczana przez Cloudflare Pages (Cloudflare, Inc., USA). Każde wejście generuje technicznie konieczne logi (adres IP, czas, pobrany plik, przeglądarka). Podstawą prawną jest nasz uzasadniony interes w bezpiecznym, stabilnym działaniu (art. 6 ust. 1 lit. f RODO).',
+    paymentsTitle: 'Płatności',
+    paymentsText: 'Płatności kartą w sklepie obsługuje Stripe (Stripe Payments Europe, Ltd., Irlandia). Stripe przetwarza dane płatności i faktur; my nie otrzymujemy pełnych danych karty. Podstawą prawną jest wykonanie umowy (art. 6 ust. 1 lit. b RODO).',
+    storageTitle: 'Ciasteczka, pamięć lokalna i service worker',
+    storageText: 'Nie używamy ciasteczek marketingowych ani narzędzi analitycznych. W przeglądarce zapisywane są wyłącznie dane funkcjonalne: koszyk (wwfp_cart), token logowania (wwfp_token) i pamięć podręczna offline service workera. Możesz je usunąć w każdej chwili w ustawieniach przeglądarki.',
+    contactTitle: 'Kontakt, konto i czat',
+    contactText: 'Jeśli piszesz do nas, zakładasz konto lub korzystasz z Free People Chat, przetwarzamy podane przez ciebie dane, aby obsłużyć zgłoszenie lub zapewnić usługę. Nie udostępniamy ich innym podmiotom w celach reklamowych.',
+    fontsTitle: 'Czcionki',
+    fontsText: 'Wszystkie czcionki są ładowane lokalnie z naszej domeny. Brak połączeń z Google Fonts ani innymi CDN czcionek.',
+    rightsTitle: 'Twoje prawa',
+    rightsText: 'Masz prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych i sprzeciwu. Zwróć się na office@wwfp.global. Skarga przysługuje do austriackiego organu ochrony danych.',
+  },
+  pt: {
+    title: 'Privacidade — o essencial',
+    controllerTitle: 'Responsável pelo tratamento',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Áustria. E-mail: office@wwfp.global. Tratamos dados pessoais nos termos do RGPD e da lei austríaca de proteção de dados.',
+    hostingTitle: 'Alojamento e registos do servidor',
+    hostingText: 'O site é servido via Cloudflare Pages (Cloudflare, Inc., EUA). Cada acesso gera registos técnicos necessários (endereço IP, hora, ficheiro pedido, navegador). A base jurídica é o nosso interesse legítimo num funcionamento seguro e estável (art. 6.º.1.f do RGPD).',
+    paymentsTitle: 'Pagamentos',
+    paymentsText: 'Os pagamentos por cartão na loja são processados pela Stripe (Stripe Payments Europe, Ltd., Irlanda). A Stripe trata os dados de pagamento e faturação; não recebemos os dados completos do cartão. A base jurídica é a execução do contrato (art. 6.º.1.b do RGPD).',
+    storageTitle: 'Cookies, armazenamento local e service worker',
+    storageText: 'Não usamos cookies de marketing nem ferramentas de análise. São guardados apenas dados funcionais no navegador: a cesta (wwfp_cart), o token de sessão (wwfp_token) e a cache offline do service worker. Podes apagá-los a qualquer momento nas definições do navegador.',
+    contactTitle: 'Contacto, conta e chat',
+    contactText: 'Se nos escreves, crias uma conta ou usas o Free People Chat, tratamos os dados que forneces para atender ao teu pedido ou prestar o serviço. Não há partilha com terceiros para fins publicitários.',
+    fontsTitle: 'Tipos de letra',
+    fontsText: 'Todos os tipos de letra são carregados localmente do nosso domínio. Não há ligação ao Google Fonts nem a outras CDN de fontes.',
+    rightsTitle: 'Os teus direitos',
+    rightsText: 'Tens direito de acesso, retificação, apagamento, limitação do tratamento, portabilidade e oposição. Contacta office@wwfp.global. Podes também reclamar junto da autoridade austríaca de proteção de dados.',
+  },
+  ro: {
+    title: 'Confidențialitate — esențialul',
+    controllerTitle: 'Operatorul de date',
+    controllerText: 'WWFP — Woascht Wohl & Free People, Watzenegg 10, 6850 Dornbirn, Austria. E-mail: office@wwfp.global. Prelucrăm datele cu caracter personal conform GDPR și legii austriece de protecție a datelor.',
+    hostingTitle: 'Găzduire și jurnale server',
+    hostingText: 'Site-ul este oferit prin Cloudflare Pages (Cloudflare, Inc., SUA). Fiecare acces generează jurnale tehnice necesare (adresă IP, moment, fișier cerut, browser). Temeiul juridic este interesul nostru legitim de a asigura o funcționare sigură și stabilă (art. 6 alin. 1 lit. f GDPR).',
+    paymentsTitle: 'Plăți',
+    paymentsText: 'Plățile cu cardul din magazin sunt procesate de Stripe (Stripe Payments Europe, Ltd., Irlanda). Stripe prelucrează datele de plată și facturare; noi nu primim datele complete ale cardului. Temeiul juridic este executarea contractului (art. 6 alin. 1 lit. b GDPR).',
+    storageTitle: 'Cookie-uri, stocare locală și service worker',
+    storageText: 'Nu folosim cookie-uri de marketing sau instrumente de analiză. În browser se păstrează doar date funcționale: coșul (wwfp_cart), tokenul de autentificare (wwfp_token) și memoria cache offline a service worker-ului. Le poți șterge oricând din setările browserului.',
+    contactTitle: 'Contact, cont și chat',
+    contactText: 'Dacă ne scrii, îți creezi un cont sau folosești Free People Chat, prelucrăm datele pe care le furnizezi pentru a răspunde solicitării sau a oferi serviciul. Nu le transmitem unor terți în scopuri publicitare.',
+    fontsTitle: 'Fonturi',
+    fontsText: 'Toate fonturile sunt încărcate local de pe domeniul nostru. Nu există conexiuni către Google Fonts sau alte CDN-uri de fonturi.',
+    rightsTitle: 'Drepturile tale',
+    rightsText: 'Ai dreptul de acces, rectificare, ștergere, restricționare a prelucrării, portabilitate a datelor și opoziție. Scrie-ne la office@wwfp.global. Te poți plânge și autorității austriece de protecție a datelor.',
+  },
+  ar: {
+    title: 'الخصوصية — الأساسيات',
+    controllerTitle: 'المسؤول عن المعالجة',
+    controllerText: 'WWFP — Woascht Wohl & Free People، Watzenegg 10، 6850 دورنبيرن، النمسا. البريد الإلكتروني: office@wwfp.global. نعالج البيانات الشخصية وفق اللائحة العامة لحماية البيانات (GDPR) وقانون حماية البيانات النمساوي.',
+    hostingTitle: 'الاستضافة وسجلات الخادم',
+    hostingText: 'يُقدَّم الموقع عبر Cloudflare Pages (شركة Cloudflare، الولايات المتحدة). يُنشئ كل زيارة سجلات تقنية ضرورية (عنوان IP، الوقت، الملف المطلوب، المتصفح). الأساس القانوني هو مصلحتنا المشروعة في تشغيل آمن ومستقر (المادة 6(1)(f) من GDPR).',
+    paymentsTitle: 'المدفوعات',
+    paymentsText: 'تُعالج مدفوعات البطاقات في المتجر عبر Stripe (شركة Stripe Payments Europe المحدودة، أيرلندا). تعالج Stripe بيانات الدفع والفوترة؛ ولا نتلقى نحن بيانات البطاقة الكاملة. الأساس القانوني هو تنفيذ العقد (المادة 6(1)(b) من GDPR).',
+    storageTitle: 'الكوكيز والتخزين المحلي وعامل الخدمة',
+    storageText: 'لا نستخدم كوكيز تسويقية أو أدوات تحليل. يُخزَّن في متصفحك بيانات وظيفية فقط: سلة الشراء (wwfp_cart) ورمز الدخول (wwfp_token) وذاكرة التخزين المؤقت غير المتصلة لعامل الخدمة. يمكنك حذفها في أي وقت من إعدادات المتصفح.',
+    contactTitle: 'التواصل والحساب والمحادثة',
+    contactText: 'إذا كتبت إلينا أو أنشأت حسابًا أو استخدمت Free People Chat، نعالج البيانات التي تقدمها لمعالجة طلبك أو تقديم الخدمة. لا نشاركها مع أطراف ثالثة لأغراض إعلانية.',
+    fontsTitle: 'الخطوط',
+    fontsText: 'جميع الخطوط تُحمَّل محليًا من نطاقنا. لا يوجد أي اتصال بخطوط Google أو شبكات CDN أخرى للخطوط.',
+    rightsTitle: 'حقوقك',
+    rightsText: 'لديك حق الاطلاع والتصحيح والمحو وتقييد المعالجة ونقل البيانات والاعتراض. راسلنا على office@wwfp.global. يمكنك أيضًا تقديم شكوى إلى هيئة حماية البيانات النمساوية.',
+  },
+};
+const lc = legalCopy[lang] || legalCopy.en;
 ---
 
 <Base lang={lang} t={t}>
@@ -124,6 +301,46 @@ const p = t.privacy || {};
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Legal data protection -->
+  <section class="p-section p-section--alt legal-section">
+    <div class="wrap">
+      <h2>{lc.title}</h2>
+      <div class="legal-grid">
+        <div class="legal-item">
+          <h3>{lc.controllerTitle}</h3>
+          <p>{lc.controllerText}</p>
+        </div>
+        <div class="legal-item">
+          <h3>{lc.hostingTitle}</h3>
+          <p>{lc.hostingText}</p>
+        </div>
+        <div class="legal-item">
+          <h3>{lc.paymentsTitle}</h3>
+          <p>{lc.paymentsText}</p>
+        </div>
+        <div class="legal-item">
+          <h3>{lc.storageTitle}</h3>
+          <p>{lc.storageText}</p>
+        </div>
+        <div class="legal-item">
+          <h3>{lc.contactTitle}</h3>
+          <p>{lc.contactText}</p>
+        </div>
+        <div class="legal-item">
+          <h3>{lc.fontsTitle}</h3>
+          <p>{lc.fontsText}</p>
+        </div>
+        <div class="legal-item legal-item--wide">
+          <h3>{lc.rightsTitle}</h3>
+          <p>{lc.rightsText}</p>
+        </div>
+      </div>
+      <p class="legal-more">
+        <a href={`/${lang}/imprint`}>{lang === 'de' ? 'Impressum' : 'Legal notice'}</a>
+      </p>
     </div>
   </section>
 
@@ -412,6 +629,50 @@ const p = t.privacy || {};
     font-size: 0.95rem;
     color: var(--ink-soft);
     line-height: 1.6;
+  }
+
+  /* Legal data protection */
+  .legal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem 2.4rem;
+    max-width: 980px;
+    margin-top: 1.4rem;
+  }
+
+  .legal-item h3 {
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+  }
+
+  .legal-item p {
+    color: var(--ink-soft);
+    font-size: 0.93rem;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .legal-item--wide {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    padding-top: 1.4rem;
+  }
+
+  .legal-more {
+    margin-top: 1.8rem;
+    font-size: 0.92rem;
+  }
+
+  .legal-more a {
+    color: var(--pine-2);
+    font-weight: 600;
+  }
+
+  @media (max-width: 700px) {
+    .legal-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* CTA section */

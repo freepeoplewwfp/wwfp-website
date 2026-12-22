@@ -40,6 +40,22 @@ const isDe = lang === 'de';
     @media (max-width: 600px) {
       .app-badge { font-size: 0.78rem; padding: 0.35rem 0.7rem; }
     }
+    .b2b-teaser {
+      border: 2px solid var(--accent, #c9f13a);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(201, 241, 58, 0.10), rgba(14, 22, 19, 0.25));
+    }
+    .b2b-teaser .b2b-link {
+      display: inline-block;
+      margin-top: 0.8rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      background: var(--accent, #c9f13a);
+      color: #0e1613;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .b2b-teaser .b2b-link:hover { opacity: 0.88; }
   </style>
   <PageHero
     img="/images/headers/header-free-people-app.jpg"
@@ -123,7 +139,7 @@ const isDe = lang === 'de';
 
       <article class="fp-article fp-article--flip">
         <div class="fp-article-media">
-          <img src="/images/grapheneos-screen1.jpg" alt="Zwei Smartphones — eines gesperrt, eines im freien Netz" loading="lazy" />
+          <img src="/images/muse/muse-free-people-app.jpg" alt="Gemeinschaft in einem Chalet in den Bergen — alle verbunden über die Free People App" loading="lazy" />
         </div>
         <div class="fp-article-body">
           <div class="fp-article-icon">📦</div>

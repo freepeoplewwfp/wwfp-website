@@ -100,7 +100,7 @@ const sections = [
             {sec.items.map((g, i) => (
               <div class={`gift-card ${g.featured ? 'gift-card--featured' : ''} ${g.soon ? 'gift-card--soon' : ''} ${i >= PREVIEW ? 'gift-card--extra' : ''}`}>
                 {g.badge && <div class="gift-badge">{g.badge}</div>}
-                <div class="gift-img">
+                <div class={`gift-img ${sec.id === 'brennerei' ? 'gift-img--full' : ''}`} style={sec.id === 'brennerei' ? `--gift-img-url:url('${g.img}')` : undefined}>
                   <img src={g.img} alt={g.alt} loading="lazy" />
                 </div>
                 {g.extras && (
@@ -326,6 +326,29 @@ const sections = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  /* Flaschen der Brennerei: ganz sichtbar wie im Shop (Chris 2026-12-16) —
+     object-fit: contain + weiches, verweites Echo desselben Fotos als Hintergrund. */
+  .gift-img--full {
+    position: relative;
+  }
+
+  .gift-img--full::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--gift-img-url);
+    background-size: cover;
+    background-position: center;
+    filter: blur(22px) brightness(1.06) saturate(1.05);
+    transform: scale(1.18);
+  }
+
+  .gift-img--full img {
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
   }
 
   .gift-img-thumbs {

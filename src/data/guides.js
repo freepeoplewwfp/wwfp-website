@@ -61,7 +61,7 @@ export const guides = {
       title: 'Vergessene Pflanzensorten: Warum wir sie wieder anbauen — und die Baumtomate',
       lede: 'Manche Sorten haben die Industrialisierung überlebt, weil man sie vergessen hat. Wir bauen sie wieder an — beginnend mit der Baumtomate, die deutlich mehr trägt als die Supermarkt-Tomate.',
       img1: { src: '/images/woascht-wohl/IMG_20260810_171403.jpg', alt: 'Baumtomate am Berg — unsere Landwirtschaft in Dornbirn' },
-      img2: { src: '/images/woascht-wohl/IMG_20260810_170308.jpg', alt: 'Reife Früchte an der Baumtomate' },
+      img2: { src: '/images/muse/muse-baumtomate.jpg', alt: 'Baumtomate (Tamarillo) — vergessene Sorten, die wir wieder anbauen' },
       sections: [
         {
           h: 'Was „vergessene Sorten" überhaupt sind',
@@ -113,7 +113,7 @@ export const guides = {
       kicker: 'Leitfaden · Brennerei',
       title: 'Apfel, Most, Schnaps: Von unserem Baum bis ins Glas',
       lede: 'Tradition hat bei uns einen einfachen Grund: Sie schmeckt. Ein Blick in unsere Brennerei — und was mit jedem Kauf geschieht.',
-      img1: { src: '/images/woascht-wohl/IMG_20260819_154630.jpg', alt: 'Unsere Produkte — vom Apfel bis ins Glas' },
+      img1: { src: '/images/muse/muse-von-baum-bis-ins-glas.jpg', alt: 'Apfelbaum, Saftflaschen und Scheune — von unserem Baum bis ins Glas' },
       img2: { src: '/images/woascht-wohl/IMG_20260819_152618.jpg', alt: 'Most aus unseren eigenen Äpfeln' },
       sections: [
         {

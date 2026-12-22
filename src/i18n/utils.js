@@ -12,6 +12,24 @@ import { ar } from '../i18n/ar.js';
 
 const translations = { en, de, fr, es, it, pl, ro, nl, pt, ar };
 
+// Deep-merge helpers: every language inherits missing keys from English.
+// This prevents empty strings / undefined labels when a translation is not
+// complete yet. Arrays are replaced wholesale (never merged index-wise).
+function isPlainObject(v) {
+  return v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function mergeDeep(base, override) {
+  if (!isPlainObject(base) || !isPlainObject(override)) {
+    return override === undefined ? base : override;
+  }
+  const out = { ...base };
+  for (const key of Object.keys(override)) {
+    out[key] = mergeDeep(base[key], override[key]);
+  }
+  return out;
+}
+
 export async function getStaticPaths() {
   const langCodes = Object.keys(languages);
   return langCodes.map(code => ({
@@ -29,5 +47,7 @@ export function getLangFromUrl(url) {
 }
 
 export function getTranslations(lang) {
-  return translations[lang] || translations[defaultLang];
+  const selected = translations[lang] || translations[defaultLang];
+  if (selected === translations.en) return translations.en;
+  return mergeDeep(translations.en, selected);
 }

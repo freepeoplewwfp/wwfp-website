@@ -59,9 +59,10 @@ const ui = {
     </div>
   </section>
 
-  <script id="pg-world" type="application/json" set:html={JSON.stringify({ assets: WORLD_ASSETS, paths: WORLD_PATHS, ui: { don: ui.open, chat: ui.chat } })}></script>
+  <script id="pg-world" type="application/json" set:html={JSON.stringify({ lang, assets: WORLD_ASSETS, paths: WORLD_PATHS, ui: { don: ui.open, chat: ui.chat } })}></script>
   <script>
     const W = JSON.parse(document.getElementById('pg-world').textContent);
+    const LANG = W.lang || 'de';
     const mount = document.getElementById('pg-canvas');
     const camline = document.getElementById('pg-camline');
 
@@ -428,12 +429,12 @@ const ui = {
         donEl.textContent = `Kostenvoranschlag Jenny: ${a.donation} € Spende — „${a.action}“`;
         btn.hidden = false;
         btn.textContent = `${UI.don} (${a.donation} €)`;
-        btn.onclick = () => { window.location.href = `/de/support/?asset=${a.id}&amount=${a.donation}`; };
+        btn.onclick = () => { window.location.href = `/${LANG}/support/?asset=${a.id}&amount=${a.donation}`; };
       } else {
         donEl.textContent = 'Jenny ist deine Baumeisterin — sag ihr, was gebaut werden soll.';
         btn.hidden = false;
         btn.textContent = UI.chat;
-        btn.onclick = () => { window.location.href = `/de/free-people-chat/?msg=${encodeURIComponent(`Hallo Jenny, ich möchte an ${a.name} (${a.lat}, ${a.lng}) eine Baumaßnahme anfragen: `)}`; };
+        btn.onclick = () => { window.location.href = `/${LANG}/free-people-chat/?msg=${encodeURIComponent(`Hallo Jenny, ich möchte an ${a.name} (${a.lat}, ${a.lng}) eine Baumaßnahme anfragen: `)}`; };
       }
       glb.href = a.glb; glb.hidden = !a.glb.includes('.glb');
       card.hidden = false;

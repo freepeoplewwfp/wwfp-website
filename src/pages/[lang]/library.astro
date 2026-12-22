@@ -26,6 +26,7 @@ const ui = {
     : 'Every element of the Alice world, separately — rotatable, zoomable, downloadable as GLB and importable in Tripo. Only when you approve a piece does it go on the Earth.',
   open: isDe ? 'Im Viewer öffnen' : 'Open in viewer',
   dl: isDe ? 'GLB laden' : 'Download GLB',
+  dlPng: isDe ? 'PNG laden' : 'Download PNG',
   close: isDe ? 'Schließen' : 'Close',
   rotate: isDe ? 'Ziehen = drehen · Rad = zoomen' : 'Drag = rotate · Wheel = zoom',
 };
@@ -41,12 +42,18 @@ const ui = {
     <div class="asset-grid">
       {assets.map((a) => (
         <article class="asset-card">
-          <div class="asset-thumb" data-thumb={a.name}></div>
+          <div class="asset-thumb" data-thumb={a.name} set:html={a.glb ? '' : (a.png ? `<img src="${a.png}" alt="${a.name}" style="width:100%;height:100%;object-fit:contain;background:#f2efe8" />` : '')}></div>
           <h2>{a.name}</h2>
           <p class="asset-desc">{a.desc}</p>
           <div class="asset-actions">
-            <button type="button" class="lib-open" data-asset={a.name}>{ui.open}</button>
-            <a class="lib-dl" href={a.glb} download>{ui.dl}</a>
+            {a.glb ? (
+              <>
+                <button type="button" class="lib-open" data-asset={a.name}>{ui.open}</button>
+                <a class="lib-dl" href={a.glb} download>{ui.dl}</a>
+              </>
+            ) : (
+              <a class="lib-dl" href={a.png} download>{ui.dlPng}</a>
+            )}
           </div>
         </article>
       ))}
@@ -173,6 +180,8 @@ const ui = {
         const card = e.target;
         io.unobserve(card);
         const name = card.querySelector('.asset-thumb').dataset.thumb;
+        const meta = ASSET_LIST.find((a) => a.name === name);
+        if (!meta || !meta.glb) continue; // PNG-only-Asset: Thumbnail ist ein statisches Bild
         buildViewer(card.querySelector('.asset-thumb'), name, { interactive: true, small: true });
       }
     }, { rootMargin: '120px' });

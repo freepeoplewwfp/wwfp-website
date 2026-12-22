@@ -24,19 +24,30 @@ const sp = t.support;
       <p class="support-lead">{sp.introText2}</p>
 
       <div class="donation-grid">
-        <!-- Bank Transfer (Wise / Christian Karg) -->
+        <!-- Bank Transfer — WWFP association account -->
         <div class="donation-card" id="donateOnce">
           <div class="card-icon">🏦</div>
           <h3>{sp.bankTitle}</h3>
           <p>{sp.bankText}</p>
           <div class="bank-details">
             <p><strong>{sp.bankHolder}</strong></p>
-            <p>{sp.bankIBAN}</p>
+            <button type="button" class="iban-copy" data-iban="AT283742000000377648" data-copied={sp.copied} aria-label={sp.copyIban}>
+              <span class="iban-value">AT28 3742 0000 0037 7648</span>
+              <span class="iban-action" data-iban-action>{sp.copyIban}</span>
+            </button>
             <p>{sp.bankBIC}</p>
             <p>{sp.bankAddress}</p>
+            <p><strong>{sp.purposeLabel}:</strong> {sp.purposeValue}</p>
           </div>
           <p class="bank-note">{sp.bankNote}</p>
-          <p class="bank-note bank-note--warn">⚠️ Verwendungszweck: Spende an WWFP</p>
+        </div>
+
+        <!-- Monatlicher Beitrag / Dauerauftrag -->
+        <div class="donation-card" id="donateMonthly">
+          <div class="card-icon">🔁</div>
+          <h3>{sp.monthlyTitle}</h3>
+          <p>{sp.monthlyText}</p>
+          <a href="#donateOnce" class="btn btn--primary mt-md">{sp.monthlyButton}</a>
         </div>
 
         <!-- In jemandes Namen spenden -->
@@ -44,6 +55,7 @@ const sp = t.support;
           <div class="card-icon">🎗️</div>
           <h3>{sp.inNameTitle}</h3>
           <p>{sp.inNameText}</p>
+          <a href="#donateOnce" class="btn btn--ghost-dark mt-md">{sp.donateOnce || sp.bankTitle}</a>
         </div>
 
         <!-- Gartenpatenschaft: Baumtomaten-Feld -->
@@ -56,18 +68,21 @@ const sp = t.support;
           </a>
         </div>
 
-        <!-- PayPal -->
-        <div class="donation-card" id="donateMonthly">
-          <div class="card-icon">💳</div>
-          <h3>{sp.paypalTitle}</h3>
-          <p>{sp.paypalText}</p>
-          <a href="#" class="btn btn--primary mt-md" onclick="return false;">
-            {sp.paypalButton}
-          </a>
-          <p class="bank-note">PayPal link coming soon</p>
+        <!-- Sachspenden & andere Wege -->
+        <div class="donation-card" id="sachspenden">
+          <div class="card-icon">📦</div>
+          <h3>{sp.otherTitle}</h3>
+          <p>{sp.otherText}</p>
+          <a href={`/${lang}/contact`} class="btn btn--ghost-dark mt-md">{sp.otherButton}</a>
         </div>
+      </div>
 
-        </div>
+      <!-- Quittung & Steuern -->
+      <div class="receipt-box mt-lg" id="quittung">
+        <h3>🧾 {sp.receiptTitle}</h3>
+        <p>{sp.receiptText}</p>
+        <p class="receipt-note">{sp.taxNote}</p>
+      </div>
 
       <!-- Projekte: eigener Menüpunkt -->
       <div class="projects-teaser mt-lg">
@@ -83,6 +98,33 @@ const sp = t.support;
       </div>
     </div>
   </section>
+
+  <script>
+    document.querySelectorAll('[data-iban]').forEach((el) => {
+      el.addEventListener('click', async () => {
+        const value = el.getAttribute('data-iban') || '';
+        const label = el.querySelector('[data-iban-action]');
+        const original = label ? label.textContent : '';
+        try {
+          await navigator.clipboard.writeText(value);
+          if (label) {
+            label.textContent = el.getAttribute('data-copied') || 'Copied!';
+            setTimeout(() => { label.textContent = original; }, 1600);
+          }
+        } catch {
+          // Clipboard API not available — select the text so the user can copy it manually.
+          const range = document.createRange();
+          const node = el.querySelector('.iban-value');
+          if (node) {
+            range.selectNodeContents(node);
+            const sel = window.getSelection();
+            sel?.removeAllRanges();
+            sel?.addRange(range);
+          }
+        }
+      });
+    });
+  </script>
 </Base>
 
 <style>
@@ -198,6 +240,75 @@ const sp = t.support;
 
   .bank-details strong {
     color: var(--pine-2);
+  }
+
+  .iban-copy {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    width: 100%;
+    margin: 0.5rem 0;
+    padding: 0.65rem 0.9rem;
+    background: #fff;
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.98rem;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color var(--transition), background var(--transition);
+  }
+
+  .iban-copy:hover {
+    border-color: var(--lime-deep);
+    background: rgba(201, 241, 58, 0.08);
+  }
+
+  .iban-value {
+    letter-spacing: 0.02em;
+  }
+
+  .iban-action {
+    flex: none;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--pine-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .receipt-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime-deep);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .receipt-box h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .receipt-box p {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin-bottom: 0.6rem;
+  }
+
+  .receipt-note {
+    font-size: 0.82rem !important;
+    color: var(--ink-faint) !important;
+    margin-bottom: 0 !important;
   }
 
   .bank-note {

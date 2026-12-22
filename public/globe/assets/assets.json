@@ -98,5 +98,158 @@
     "name": "schlaraffen",
     "desc": "schlaraffen — Tripo KI-Asset.",
     "glb": "/globe/assets/schlaraffen.glb"
+  },
+  {
+    "name": "windmuehle",
+    "desc": "Windmühle — 3D (Tripo) + 5 Muse-Varianten. Pastell, überwuchert.",
+    "glb": "/city/windmuehle.glb",
+    "png": "/globe/assets/windmuehle-1.png"
+  },
+  {
+    "name": "wachturm",
+    "desc": "Wachturm — 3D (Tripo) + 5 Muse-Varianten.",
+    "glb": "/city/wachturm.glb",
+    "png": "/globe/assets/wachturm-1.png"
+  },
+  {
+    "name": "markstand",
+    "desc": "Markstand — 3D (Tripo) + 5 Muse-Varianten (Keramik, Blumen, Textilien, Karren).",
+    "glb": "/city/markstand.glb",
+    "png": "/globe/assets/markstand-1.png"
+  },
+  {
+    "name": "felsbrocken",
+    "desc": "Felsbrocken — 3D (Tripo) + 5 Muse-Varianten.",
+    "glb": "/city/felsbrocken.glb",
+    "png": "/globe/assets/felsbrocken-1.png"
+  },
+  {
+    "name": "zaunstueck",
+    "desc": "Zaunstück — 3D (Tripo) + 5 Muse-Varianten (Geflecht, Steinmauer, Pickett, Holz).",
+    "glb": "/city/zaunstueck.glb",
+    "png": "/globe/assets/zaunstueck-1.png"
+  },
+  {
+    "name": "strassenlaterne",
+    "desc": "Straßenlaterne — 3D (Tripo) + 5 Muse-Varianten.",
+    "glb": "/city/strassenlaterne.glb",
+    "png": "/globe/assets/strassenlaterne-1.png"
+  },
+  {
+    "name": "blumenbeet",
+    "desc": "Blumenbeet — 3D (Tripo) + 5 Muse-Varianten (Kräuter, Feenring, Rand, Logbeet).",
+    "glb": "/city/blumenbeet.glb",
+    "png": "/globe/assets/blumenbeet-1.png"
+  },
+  {
+    "name": "wegstueck",
+    "desc": "Wegstück — 3D (Tripo) + 5 Muse-Varianten (Steinplatten, Schotter, Bohlen, Erdweg).",
+    "glb": "/city/wegstueck.glb",
+    "png": "/globe/assets/wegstueck-1.png"
+  },
+  {
+    "name": "landmark-hafen",
+    "desc": "Hafen — Steg, Segelboot, Leuchtturm, Möwen (Landmarke).",
+    "png": "/globe/assets/landmark-hafen.png"
+  },
+  {
+    "name": "landmark-flughafen",
+    "desc": "Flughafen — Miniatur mit Kontrollturm und Propellermaschine (Landmarke).",
+    "png": "/globe/assets/landmark-flughafen.png"
+  },
+  {
+    "name": "landmark-hoehle",
+    "desc": "Höhle — moosiger Eingang, Holztür, leuchtende Kristalle (Landmarke).",
+    "png": "/globe/assets/landmark-hoehle.png"
+  },
+  {
+    "name": "landmark-niagarafaelle",
+    "desc": "Niagara-Fälle — stilisierte Miniatur-Wasserfälle mit Dunst (Landmarke).",
+    "png": "/globe/assets/landmark-niagarafaelle.png"
+  },
+  {
+    "name": "landmark-grandcanyon",
+    "desc": "Grand Canyon — geschichtete Pastell-Klippen mit Fluss (Landmarke).",
+    "png": "/globe/assets/landmark-grandcanyon.png"
+  },
+  {
+    "name": "landmark-schloss",
+    "desc": "Schloss — großes Märchenschloss mit Türmen, Gärten, Brunnen (Landmarke).",
+    "png": "/globe/assets/landmark-schloss.png"
+  },
+  {
+    "name": "landmark-burg",
+    "desc": "Burg — mittelalterliche Höhenburg mit Zugbrücke und Bannern (Landmarke).",
+    "png": "/globe/assets/landmark-burg.png"
+  },
+  {
+    "name": "landmark-leuchtturm",
+    "desc": "Leuchtturm — schräger Pastell-Leuchtturm mit Welle und Boot (Landmarke).",
+    "png": "/globe/assets/landmark-leuchtturm.png"
+  },
+  {
+    "name": "landmark-kapelle",
+    "desc": "Kapelle — alpine Holzkapelle mit Blumenkasten und Steinweg (Landmarke).",
+    "png": "/globe/assets/landmark-kapelle.png"
+  },
+  {
+    "name": "landmark-lagerfeuer",
+    "desc": "Lagerfeuer — gemütliches Feuer mit Glut, Steinen und Topf (Landmarke).",
+    "png": "/globe/assets/landmark-lagerfeuer.png"
+  },
+  {
+    "name": "landmark-drache",
+    "desc": "Drache — niedlicher runder Drache auf Pastell-Münzhaufen (Landmarke).",
+    "png": "/globe/assets/landmark-drache.png"
+  },
+  {
+    "name": "karren-1",
+    "desc": "Handkarren — Basis, moosiges Holz, Laterne, Kisten (Phase B: Asset-Ökonomie).",
+    "png": "/globe/assets/karren-1.png"
+  },
+  {
+    "name": "karren-2",
+    "desc": "Bauernkarren — Heu, Kürbisse, Gemüse (Phase B: Asset-Ökonomie).",
+    "png": "/globe/assets/karren-2.png"
+  },
+  {
+    "name": "karren-3",
+    "desc": "Maurerkarren — Steinplatten (Phase B: Asset-Ökonomie).",
+    "png": "/globe/assets/karren-3.png"
+  },
+  {
+    "name": "karren-4",
+    "desc": "Kaufmannskarren — Planenverdeck (Phase B: Asset-Ökonomie).",
+    "png": "/globe/assets/karren-4.png"
+  },
+  {
+    "name": "karren-5",
+    "desc": "Gartenkarren — Blumen und Werkzeug (Phase B: Asset-Ökonomie).",
+    "png": "/globe/assets/karren-5.png"
+  },
+  {
+    "name": "dorfbewohner-1",
+    "desc": "Dorfbewohner — Basis, Schürze mit Taschen (Phase B: NPC, T-Pose für 3D).",
+    "png": "/globe/assets/dorfbewohner-1.png"
+  },
+  {
+    "name": "dorfbewohner-2",
+    "desc": "Bauer — Strohhut, grün/braun (Phase B: NPC, T-Pose für 3D).",
+    "png": "/globe/assets/dorfbewohner-2.png"
+  },
+  {
+    "name": "dorfbewohner-3",
+    "desc": "Schmied — Lederschürze, Werkzeuggürtel (Phase B: NPC, T-Pose für 3D).",
+    "png": "/globe/assets/dorfbewohner-3.png"
+  },
+  {
+    "name": "dorfbewohner-4",
+    "desc": "Krauterkundige — teal Robe, ältere Person (Phase B: NPC, T-Pose für 3D).",
+    "png": "/globe/assets/dorfbewohner-4.png"
+  },
+  {
+    "name": "dorfbewohner-5",
+    "desc": "Zimmermann — rotes Haar, Werkzeuggürtel (Phase B: NPC, T-Pose für 3D).",
+    "png": "/globe/assets/dorfbewohner-5.png"
   }
 ]

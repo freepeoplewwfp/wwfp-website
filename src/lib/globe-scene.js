@@ -16,9 +16,9 @@ import ThreeGlobe from 'three-globe';
 import { feature } from 'topojson-client';
 import { buildParallels } from './globe-parallels.js';
 import { buildDornbirnWorld } from './globe-terrain-dornbirn.js';
-import { WORLD_PATHS } from './playground-assets.js';
 import { FREE_TRAILS, DORNBIRN as TRAIL_HOME } from '../data/trails.js';
 import { LEVEL_PLOTS } from '../data/level-dornbirn.js';
+import { WORLD_PATHS } from './playground-assets.js';
 
 // Die Freie Gemeinde (WWFP) — Zentrum des Lichtfensters.
 // Echte Koordinaten: Marktplatz Dornbirn (Nominatim/OSM, Chris 2026-12-14).
@@ -55,7 +55,7 @@ const STR = {
     btnWalk: '🚶 Wandern',
     btnTour: '▶️ Tour',
     walkHint: 'WASD/Pfeile: laufen · Maus ziehen: umsehen · Shift: schnell · Esc: aussteigen',
-    tourHint: 'Tour läuft — Klick oder Esc stoppt dich, dann gehst du frei weiter.',
+    tourHint: 'Tour läuft — Klick oder Mausrad: Steuerung übernehmen (drehen/zoomen) · Esc dauerhaft aussteigen',
     trailLabel: 'Wanderweg',
     loading: 'Neue Erde wird geladen …',
     dornbirnLabel: 'Free People',
@@ -88,7 +88,7 @@ const STR = {
     btnWalk: '🚶 Walk',
     btnTour: '▶️ Tour',
     walkHint: 'WASD/arrows: walk · drag mouse: look · Shift: fast · Esc: exit',
-    tourHint: 'Tour running — click or Esc to stop, then keep walking.',
+    tourHint: 'Tour running — click or scroll wheel to take over (orbit/zoom) · Esc to exit',
     trailLabel: 'Trail',
     loading: 'Loading the New Earth …',
     dornbirnLabel: 'Free People',
@@ -682,10 +682,13 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     WALK.tour = null;
     controls.enabled = true;
     camera.fov = 42; camera.updateProjectionMatrix();
-    // Kamera sanft über die Oberfläche heben, damit Orbit wieder sauber greift.
+    // Kamera bleibt bei Augenhöhe-Plus für die Übernahme (Chris, 2026-12-15):
+    // +60 Einheiten (~4 km) war der "Haufen-Farbe"-Orbit ohne Weg/Berg/Landschaft.
+    // Mit +2,2 Einheiten startet die Steuerung in der Szene (Haus, Bäume, Weg,
+    // Relief sichtbar) und kann per Zoom/Maus frei bewegt werden.
     const d = WALK.pos.clone().normalize();
     controls.target.copy(d).multiplyScalar(RADIUS);
-    flyTo(d.clone().multiplyScalar(RADIUS + 60), 900, controls.target);
+    flyTo(d.clone().multiplyScalar(RADIUS + 2.2), 900, controls.target);
     btnWalk.classList.remove('on');
     btnTour.classList.remove('on');
     setWalkHint(false);
@@ -743,6 +746,16 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     lookAround(dx, dy);
   });
   window.addEventListener('pointerup', () => { lookDrag = null; });
+  // User-Takeover: Klick ODER Mausrad während einer Tour beendet sie und gibt
+  // die volle Kamerasteuerung zurück (drehen + zoomen). Der Hint verspricht
+  // genau das — jetzt ist es auch verdrahtet (nur bei laufender Tour aktiv,
+  // manueller Walk-Modus bleibt mit Ziehen-umsehen unangetastet).
+  renderer.domElement.addEventListener('pointerdown', () => {
+    if (WALK.tour) { stopTour(); exitWalk(); }
+  });
+  renderer.domElement.addEventListener('wheel', () => {
+    if (WALK.tour) { stopTour(); exitWalk(); }
+  }, { passive: true });
 
   function lookAround(dx, dy) {
     if (WALK.tour) return; // Tour bestimmt den Blick
@@ -770,7 +783,7 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       // Distanz → Index auf der dichten Kurve (Punkte gleichmäßig abgeteilt).
       const per = 1; // 256 Punkte ≈ gleichmäßig
       WALK.tour.i += (WALK.tourSpeed * fast * dt) / per * 256;
-      if (WALK.tour.i >= tr.dense.length - 1) { stopTour(); return; }
+      if (WALK.tour.i >= tr.dense.length - 1) { stopTour(); exitWalk(); return; }
       const idx = Math.floor(WALK.tour.i);
       const a = tr.dense[idx], b = tr.dense[idx + 1];
       WALK.pos.lerpVectors(a, b, WALK.tour.i - idx).normalize().multiplyScalar(RADIUS + terrainH(d) + walkEye);
@@ -804,6 +817,13 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // --- Daten laden & Layer aufbauen ---
   // Städte/Flughäfen-Massenpunktewolke (wird in loadData gefüllt).
   let bulkGroup = null;
+  // Labels-Steuerung (Chris, 2026-12-15): nah an der Oberfläche verschwinden
+  // Länder-/Weltstädte-Labels — nur noch die lokale Dornbirn-Umgebung bleibt.
+  let allLabelItems = null;   // alle Labels, mit _dornArc (Winkelabstand zu Dornbirn, rad)
+  let labelsMode = 'far';     // 'far' = alle · 'near' = nur lokal
+  const LABELS_NEAR_DIST = 103; // Kamera-Distanz ZUM MITTELPUNKT (Oberfläche=100): darunter nur lokale Labels
+  const LABELS_FAR_DIST  = 104; // Hysterese: wieder alle
+  const LABEL_LOCAL_ARC = 0.02; // ≈ 127 km um Dornbirn (1 rad ≈ 6371 km)
   const fetchJson = (url) => fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url} -> ${r.status}`);
     return r.json();
@@ -1035,6 +1055,12 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       ...topCities.slice(0, 40),
       { lat: DORNBIRN.lat, lng: DORNBIRN.lng, _k: 'free', name: t('dornbirnLabel') },
     ];
+    // Winkelabstand zu Dornbirn vorrechnen (für den Nahbereichs-Filter).
+    const dornV = latLngToV3(DORNBIRN.lat, DORNBIRN.lng, 1).normalize();
+    labelItems.forEach((it) => {
+      it._dornArc = latLngToV3(it.lat, it.lng, 1).normalize().angleTo(dornV);
+    });
+    allLabelItems = labelItems;
     globe
       .labelsData(labelItems)
       .labelLat((d) => d.lat)
@@ -1126,16 +1152,17 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   // ---------------------------------------------------------------------
   // Walk‑Loop (Phase C) – Avatar bewegt sich entlang WORLD_PATHS
   // ---------------------------------------------------------------------
-  // Build a Catmull‑Rom curve from the first WORLD_PATHS entry
-  const walkPath = (() => {
-    const pts = (WORLD_PATHS[0] ? WORLD_PATHS[0].points : []).map(p => {
-      const dir = latLngToV3(p.lat, p.lng, 1).normalize();
-      // Terrain-Höhe via sicherem Helfer (dbWorld ggf. noch nicht geladen → 0)
-      const h = terrainH(dir) || 0.02;
-      return dir.multiplyScalar(RADIUS + h);
-    });
-    return new THREE.CatmullRomCurve3(pts);
-  })();
+// Build a Catmull‑Rom curve from the first WORLD_PATHS entry (guard against missing data)
+const walkPath = (() => {
+  if (!WORLD_PATHS || !WORLD_PATHS[0]) return new THREE.CatmullRomCurve3([]);
+  const pts = WORLD_PATHS[0].points.map(p => {
+    const dir = latLngToV3(p.lat, p.lng, 1).normalize();
+    // Use local terrain height helper (terrainH) instead of undefined heightAt
+    const h = terrainH(dir) || 0.02;
+    return dir.multiplyScalar(RADIUS + h);
+  });
+  return new THREE.CatmullRomCurve3(pts);
+})();
   // Prepare dense points for the tour (256 samples)
   const walkDense = walkPath.getPoints(256);
   // Auto‑start walk‑tour from the first point after a short delay (to let scene settle)
@@ -1151,6 +1178,10 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
     controls.enabled = false;
     controls.autoRotate = false;
     camera.fov = 62; camera.updateProjectionMatrix();
+    // HUD-Status konsistent (gleicher Bypass wie der frühere Null-Crash):
+    btnWalk.classList.add('on');
+    btnTour.classList.add('on');
+    if (walkHintEl) walkHintEl.textContent = t('tourHint');
   }, 2000);
   // Avatar – simple red sphere
   const avatar = new THREE.Mesh(
@@ -1169,6 +1200,16 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
   function updateReveal() {
     camNorm.copy(camera.position).normalize();
     const dist = camera.position.length();
+    // Labels-Filter (Chris): nah = nur lokale Dornbirn-Umgebung Labels.
+    if (allLabelItems) {
+      if (labelsMode !== 'near' && dist < LABELS_NEAR_DIST) {
+        labelsMode = 'near';
+        globe.labelsData(allLabelItems.filter((it) => it._k === 'free' || it._dornArc < LABEL_LOCAL_ARC));
+      } else if (labelsMode !== 'far' && dist > LABELS_FAR_DIST) {
+        labelsMode = 'far';
+        globe.labelsData(allLabelItems);
+      }
+    }
     // Auflösung beginnt erst beim echten Anflug (unter ~260, = 160 over surface),
     // damit die Weitansicht weiterhin komplett im Nebel liegt und der Google-Earth-
     // Abstieg sichtbar „durch den Nebel bricht“ (Chris, 2026-12-14).
@@ -1282,6 +1323,11 @@ export function createGlobeScene(container, { lang = 'de', studio = false, onNea
       exitWalk: () => exitWalk(),
       startTour: () => startTour(),
       stopTour: () => stopTour(),
+      // Kamera-Distanz (Co-Debugging mit Chris + Headless-Tests): dist = Abstand
+      // zum Erdmittelpunkt (Oberfläche=100, Übersicht≈260).
+      distance: () => camera.position.length(),
+      setDistance: (v) => { camera.position.setLength(Math.max(v, RADIUS + 0.3)); },
+      labelsMode: () => labelsMode,
       heightAt: (lat, lng) => (dbWorld ? dbWorld.heightAt(lat, lng) : 0),
       latLngToV3: (lat, lng, r) => latLngToV3(lat, lng, r),
       radius: RADIUS,

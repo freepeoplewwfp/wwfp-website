@@ -7,7 +7,7 @@ const navItems = [
   { key: 'home', href: `${lang}`, fb: 'Start' },
   { key: 'projects', href: `${lang}/projects`, fb: 'Projekte' },
   { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Members' },
-  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'Kommunikation' },
+  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'App' },
   { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
@@ -77,7 +77,6 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
       <a href={`/${lang}/support`} class="header-action-btn header-action-donate">
         {label('donate', 'Unterstützen')}
       </a>
-
       <div class="lang-switcher">
         <button class="lang-btn" id="langBtn">
           {languages[lang].flag}<span class="lang-name"> {languages[lang].name} ▾</span>
@@ -782,8 +781,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     document.getElementById('langDropdown')?.classList.remove('open');
     document.getElementById('langDropdownMobile')?.classList.remove('open');
     document.getElementById('donateMenu')?.classList.remove('open');
-    document.getElementById('hamburgerMenu')?.classList.remove('open');
-    document.getElementById('donateBtn')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('hamburgerMenu')?.classList.remove('open');    document.getElementById('donateBtn')?.setAttribute('aria-expanded', 'false');
   });
 
   // Donate dropdown
