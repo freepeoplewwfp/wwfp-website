@@ -7,7 +7,7 @@ const navItems = [
   { key: 'home', href: `${lang}`, fb: 'Start' },
   { key: 'projects', href: `${lang}/projects`, fb: 'Projekte' },
   { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Members' },
-  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'Kommunikation' },
+  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'App' },
   { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
@@ -53,35 +53,22 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
         <a href={`/${item.href}`} class="nav-link">{label(item.key, item.fb)}</a>
       ))}
 
-      <div class="nav-actions">
-        <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
-          🎁 <span>{label('gifts', 'Gifts')}</span>
-        </a>
+      <a href={`/${lang}/shop/admin`} class="nav-link my-shop" data-my-shop hidden>
+        {myShopLabel}
+      </a>
 
-        <a href={`/${lang}/shop/admin`} class="nav-link my-shop" data-my-shop hidden>
-          {myShopLabel}
-        </a>
+      <a href={`/${lang}/login`} class="nav-link nav-link-login" data-account-link>
+        <span data-account-label>{accountLabel}</span>
+      </a>
+    </nav>
 
-        <div class="donate-dropdown">
-          <button class="nav-btn nav-btn-donate" id="donateBtn">
-            <span>{label('donate', 'Unterstützen')}</span> ▾
-          </button>
-          <div class="donate-menu" id="donateMenu">
-            <div class="donate-section">
-              <div class="donate-section-title">{label('donatePopular', 'Beliebte Wege zu helfen')}</div>
-              {donateOptions.popular.map(opt => (
-                <a href={donateHref(opt, lang)} class="donate-link">{opt.label}</a>
-              ))}
-            </div>
-            <div class="donate-section">
-              <div class="donate-section-title">{label('donateMore', 'Weitere Möglichkeiten')}</div>
-              {donateOptions.more.map(opt => (
-                <a href={donateHref(opt, lang)} class="donate-link">{opt.label}</a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="header-actions">
+      <a href={`/${lang}/gifts`} class="header-action-btn header-action-gifts">
+        🎁 {label('gifts', 'Gifts')}
+      </a>
+      <a href={`/${lang}/support`} class="header-action-btn header-action-donate">
+        {label('donate', 'Unterstützen')}
+      </a>
 
       <div class="lang-switcher">
         <button class="lang-btn" id="langBtn">
@@ -96,14 +83,11 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
         </div>
       </div>
 
-      <a href={`/${lang}/checkout`} class="nav-btn nav-btn-cart" data-cart-link aria-label={cartLabel}>
-        🛒 <span class="cart-badge" data-cart-badge hidden>0</span>
+      <a href={`/${lang}/checkout`} class="header-cart" data-cart-link aria-label={cartLabel} title={cartLabel}>
+        🛒
+        <span class="cart-badge" data-cart-badge hidden>0</span>
       </a>
-
-      <a href={`/${lang}/login`} class="nav-btn-login" data-account-link>
-        <span data-account-label>{accountLabel}</span>
-      </a>
-    </nav>
+    </div>
 
     <div class="lang-switcher lang-switcher-mobile">
       <button class="lang-btn" id="langBtnMobile">
@@ -194,6 +178,93 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 /* Desktop language switcher — right side */
 .lang-switcher {
   position: relative;
+}
+
+/* Header actions — Gifts & Donate (Direktlinks, kein Dropdown) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
+}
+
+.header-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.header-action-gifts {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.header-action-gifts:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.header-action-donate {
+  background: var(--ink);
+  color: #fff;
+}
+
+.header-action-donate:hover {
+  background: var(--pine);
+  color: #fff;
+}
+
+/* Cart — icon-only, far right */
+.header-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.header-cart:hover {
+  border-color: var(--ink);
+  background: var(--paper-alt);
+}
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.cart-badge[hidden] {
+  display: none;
 }
 
 /* Nav action buttons — Gifts & Donate */
@@ -464,34 +535,84 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     transform: translateY(-50%);
   }
 
-  /* Mobile language switcher — right side */
-  .lang-switcher {
+  /* Mobile: Logo-Text ausblenden, damit Gifts/Donate/ Sprache Platz haben */
+  .logo-text {
     display: none;
   }
 
-  .lang-switcher-mobile {
-    display: block;
+  /* Mobile: actions (Gifts + Donate) visible in header row */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     position: absolute;
     right: 0.9rem;
     top: 50%;
     transform: translateY(-50%);
   }
 
+  .header-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .header-action-gifts {
+    background: transparent;
+    border: 1.5px solid var(--line);
+    color: var(--ink-soft);
+  }
+
+  .header-action-donate {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .header-actions .lang-switcher {
+    display: block;
+  }
+
+  .lang-switcher-mobile {
+    display: none;
+  }
+
+  /* Mobile: header actions take less space, language switcher stays */
+  .header-actions {
+    gap: 0.25rem;
+  }
+
+  .header-action-btn {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .header-cart {
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
+  }
+
   /* Mobile nav dropdown — full width below header */
   .site-nav {
     display: none;
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: 64px;
     left: 0;
     right: 0;
+    bottom: 0;
     background: #fff;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow-lg);
-    max-height: calc(100vh - 70px);
+    align-items: stretch;
+    padding: 1.5rem;
     overflow-y: auto;
+    z-index: 100;
   }
 
   .site-nav.open {
@@ -499,42 +620,13 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   }
 
   .site-nav .nav-link {
-    padding: 0.55rem 0.4rem;
-    font-size: 1rem;
+    padding: 0.85rem 0.5rem;
+    font-size: 1.1rem;
     width: 100%;
+    border-bottom: 1px solid var(--line);
   }
 
-  .nav-actions {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-    width: 100%;
-  }
-
-  .nav-btn {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .nav-btn-login {
-    width: 100%;
-    font-size: 1rem;
-    padding: 0.6rem 0.4rem;
-  }
-
-  .donate-menu {
-    position: static;
-    display: block;
-    box-shadow: none;
-    border: none;
-    min-width: 100%;
-    padding: 0.3rem 0 0.3rem 1rem;
-  }
-
-  .donate-dropdown {
-    width: 100%;
-  }
+  /* No donate menu in mobile nav anymore */
 }
 </style>
 
@@ -559,12 +651,15 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     document.getElementById('langDropdown')?.classList.remove('open');
     document.getElementById('langDropdownMobile')?.classList.remove('open');
     document.getElementById('donateMenu')?.classList.remove('open');
+    document.getElementById('donateBtn')?.setAttribute('aria-expanded', 'false');
   });
 
   // Donate dropdown
   document.getElementById('donateBtn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    document.getElementById('donateMenu')?.classList.toggle('open');
+    const menu = document.getElementById('donateMenu');
+    const open = menu?.classList.toggle('open');
+    e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
   // Account button: show first name when logged in
