@@ -1,8 +1,8 @@
 {
-  "vereins_kontostand_eur": 391.58,
+  "vereins_kontostand_eur": 672.98,
   "vereins_kontostand_hinweis": "Startguthaben der Gründer — jede echte Einnahme und Ausgabe verändert diesen Stand.",
   "gruendung_base_eur": 30000.0,
-  "gruendung_minus_eur": 29608.42,
+  "gruendung_minus_eur": 29327.02,
   "gruendung_text": {
     "de": "Erstausstattung des Vereins — Server (MIFCOM), Internet (DREI), Netzwerk & Technik. Dieses Minus wird als erstes abgebaut, bevor ein Projekt finanziert wird."
   },
@@ -20,10 +20,10 @@
   "vereins_bic": "RVVGAT2B420",
   "hinweis_vereins_konto": "Offizielles WWFP-Vereinskonto — private Spenden. Kein Geld von Regierungen, Firmen oder Parteien.",
   "vereins_konto_hinweis": "Startguthaben der Gründer — die ersten Einnahmen und Ausgaben erscheinen hier, sobald sie gebucht sind.",
-  "merch_revenue_eur": 162.0,
-  "total_einnahmen_eur": 162.0,
+  "merch_revenue_eur": 443.4,
+  "total_einnahmen_eur": 443.4,
   "total_ausgaben_eur": 120.42,
-  "saldo_eur": 41.58,
+  "saldo_eur": 322.98,
   "projects": [
     {
       "id": "smart-glasses",
@@ -130,5 +130,5 @@
       "funded": null
     }
   ],
-  "updated_at": "14.12.2026"
+  "updated_at": "22.12.2026"
 }

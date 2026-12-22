@@ -271,7 +271,7 @@ export const de = {
     city: 'Ort',
     country: 'Land',
     paymentTitle: 'Zahlung',
-    paymentInfo: 'Du zahlst bequem per Kreditkarte (Stripe) — oder auf Rechnung, je nach Konfiguration.',
+    paymentInfo: 'Du zahlst bequem per Kreditkarte (SumUp) — oder auf Rechnung, je nach Konfiguration.',
     payNow: 'Jetzt bezahlen',
     processing: 'Verarbeitung…',
     requiredFields: 'Bitte fülle alle Pflichtfelder aus.',
