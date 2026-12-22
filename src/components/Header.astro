@@ -7,10 +7,14 @@ const navItems = [
   { key: 'home', href: `${lang}`, fb: 'Start' },
   { key: 'projects', href: `${lang}/projects`, fb: 'Projekte' },
   { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Members' },
-  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'App' },
+  { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'Kommunikation' },
   { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
+
+// Inline in the bar (keeps it compact); the rest lives in the hamburger menu.
+const inlineItems = navItems.filter(i => i.key === 'home');
+const menuItems = navItems.filter(i => i.key !== 'home');
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
 const accountLabel = (t.account && t.account.login) || 'Login';
@@ -49,18 +53,19 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     </a>
 
     <nav class="site-nav" id="siteNav">
-      {navItems.map(item => (
+      {inlineItems.map(item => (
         <a href={`/${item.href}`} class="nav-link">{label(item.key, item.fb)}</a>
       ))}
+    </nav>
 
-      <a href={`/${lang}/shop/admin`} class="nav-link my-shop" data-my-shop hidden>
+    <div class="hamburger-menu" id="hamburgerMenu">
+      {menuItems.map(item => (
+        <a href={`/${item.href}`} class="hamburger-link">{label(item.key, item.fb)}</a>
+      ))}
+      <a href={`/${lang}/shop/admin`} class="hamburger-link my-shop" data-my-shop hidden>
         {myShopLabel}
       </a>
-
-      <a href={`/${lang}/login`} class="nav-link nav-link-login" data-account-link>
-        <span data-account-label>{accountLabel}</span>
-      </a>
-    </nav>
+    </div>
 
     <div class="header-actions">
       <a href={`/${lang}/gifts`} class="header-action-btn header-action-gifts">
@@ -86,6 +91,10 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
       <a href={`/${lang}/checkout`} class="header-cart" data-cart-link aria-label={cartLabel} title={cartLabel}>
         🛒
         <span class="cart-badge" data-cart-badge hidden>0</span>
+      </a>
+
+      <a href={`/${lang}/login`} class="header-account" data-account-link>
+        <span data-account-label>{accountLabel}</span>
       </a>
     </div>
 
@@ -265,6 +274,23 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
 .cart-badge[hidden] {
   display: none;
+}
+
+/* Account / Login — far right, next to the cart */
+.header-account {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 0.4rem 0.35rem;
+  border-radius: 8px;
+  transition: color var(--transition), background var(--transition);
+}
+
+.header-account:hover {
+  color: var(--ink);
+  background: var(--paper-alt);
 }
 
 /* Nav action buttons — Gifts & Donate */
@@ -487,15 +513,16 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   color: var(--pine-2);
 }
 
-/* Hamburger — hidden on desktop */
+/* Hamburger button — visible on desktop (far left), absolute on mobile */
 .nav-toggle {
-  display: none;
+  display: inline-flex;
   flex-direction: column;
   gap: 4px;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0.5rem;
+  margin-right: 0.25rem;
 }
 
 .nav-toggle span {
@@ -503,6 +530,44 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   height: 2px;
   background: var(--ink);
   border-radius: 2px;
+}
+
+/* Hamburger dropdown — the menu items that left the bar */
+.hamburger-menu {
+  position: absolute;
+  top: 100%;
+  left: 0.75rem;
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  min-width: 240px;
+  padding: 0.5rem 0;
+  z-index: 102;
+}
+
+.hamburger-menu.open {
+  display: flex;
+}
+
+.hamburger-link {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.hamburger-link:hover {
+  background: var(--paper-alt);
+  color: var(--ink);
+}
+
+.hamburger-link.my-shop {
+  color: var(--pine);
+  font-weight: 600;
 }
 
 @media (max-width: 1080px) {
@@ -599,27 +664,37 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     font-size: 0.85rem;
   }
 
-  /* Mobile nav dropdown — full width below header */
-  .site-nav {
+  .header-account {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.15rem;
+  }
+
+  /* Mobile: inline "Startseite" not needed (logo links home) */
+  .site-nav .nav-link {
     display: none;
+  }
+
+  /* Mobile hamburger menu — full width below header */
+  .hamburger-menu {
     position: fixed;
     top: 64px;
     left: 0;
     right: 0;
     bottom: 0;
-    background: #fff;
-    flex-direction: column;
-    align-items: stretch;
+    min-width: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     padding: 1.5rem;
     overflow-y: auto;
     z-index: 100;
   }
 
-  .site-nav.open {
+  .hamburger-menu.open {
     display: flex;
   }
 
-  .site-nav .nav-link {
+  .hamburger-link {
     padding: 0.85rem 0.5rem;
     font-size: 1.1rem;
     width: 100%;
@@ -631,8 +706,9 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 </style>
 
 <script>
-  document.getElementById('navToggle')?.addEventListener('click', () => {
-    document.getElementById('siteNav')?.classList.toggle('open');
+  document.getElementById('navToggle')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('hamburgerMenu')?.classList.toggle('open');
   });
 
   // Desktop lang switcher
@@ -651,6 +727,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     document.getElementById('langDropdown')?.classList.remove('open');
     document.getElementById('langDropdownMobile')?.classList.remove('open');
     document.getElementById('donateMenu')?.classList.remove('open');
+    document.getElementById('hamburgerMenu')?.classList.remove('open');
     document.getElementById('donateBtn')?.setAttribute('aria-expanded', 'false');
   });
 
