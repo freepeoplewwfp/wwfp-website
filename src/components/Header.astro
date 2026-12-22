@@ -131,7 +131,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 2rem;
+  padding: 0.7rem 0.9rem;
   position: relative;
   min-height: 68px;
   width: 100%;
@@ -147,6 +147,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   text-decoration: none;
   position: relative;
   margin-right: auto;
+  margin-left: 2.5rem; /* room for the hamburger at the far edge */
 }
 
 .logo-img {
@@ -220,6 +221,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   align-items: center;
   gap: 0.5rem;
   margin-left: 0.5rem;
+  margin-right: 0.45rem;
 }
 
 .header-action-btn {
@@ -538,16 +540,20 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   color: var(--pine-2);
 }
 
-/* Hamburger button — visible on desktop (far left), absolute on mobile */
+/* Hamburger button — pinned to the far-left edge, visible on all sizes */
 .nav-toggle {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   gap: 4px;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0.5rem;
-  margin-right: 0.25rem;
+  position: absolute;
+  left: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 101;
 }
 
 .nav-toggle span {
@@ -607,11 +613,11 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     min-height: 64px;
   }
 
-  /* Hamburger — left side */
+  /* Hamburger — pinned to the far-left edge (tighter than desktop) */
   .nav-toggle {
     display: flex;
     position: absolute;
-    left: 0.9rem;
+    left: 0.5rem;
     top: 50%;
     transform: translateY(-50%);
     z-index: 101;
@@ -626,6 +632,10 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   }
 
   /* Mobile: compact logo, sub-label hidden */
+  .logo {
+    margin-left: 2.2rem;
+  }
+
   .logo-img {
     height: 40px;
   }
