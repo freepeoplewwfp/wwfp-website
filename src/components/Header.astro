@@ -12,9 +12,9 @@ const navItems = [
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
 
-// Inline in the bar (keeps it compact); the rest lives in the hamburger menu.
-const inlineItems = navItems.filter(i => i.key === 'home');
-const menuItems = navItems.filter(i => i.key !== 'home');
+// The logo is the home link — no separate "Startseite" item in the bar.
+const inlineItems = [];
+const menuItems = navItems;
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
 const accountLabel = (t.account && t.account.login) || 'Login';
@@ -47,9 +47,12 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
       <span></span>
     </button>
 
-    <a href={`/${lang}`} class="logo">
+    <a href={`/${lang}`} class="logo" aria-label="WWFP — ${label('home', 'Home')}">
       <img src="/images/wwfp-logo.png" alt="WWFP Logo" class="logo-img" />
-      <span class="logo-text">WWFP</span>
+      <span class="logo-text">
+        <span class="logo-title">WWFP</span>
+        <span class="logo-sub">${label('home', 'Home')}</span>
+      </span>
     </a>
 
     <nav class="site-nav" id="siteNav">
@@ -136,7 +139,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   margin: 0 auto;
 }
 
-/* Logo — far left */
+/* Logo — far left, doubles as the home link */
 .logo {
   display: flex;
   align-items: center;
@@ -147,16 +150,38 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 }
 
 .logo-img {
-  height: 42px;
+  height: 46px;
   width: auto;
+  transition: transform var(--transition);
+}
+
+.logo:hover .logo-img {
+  transform: scale(1.04) rotate(-2deg);
 }
 
 .logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.logo-title {
   font-family: var(--font-head);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   color: var(--ink);
+}
+
+.logo-sub {
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin-top: 0.15rem;
+  padding-left: 0.05rem;
 }
 
 /* Desktop nav — right side, next to actions */
@@ -600,8 +625,16 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     transform: translateY(-50%);
   }
 
-  /* Mobile: Logo-Text ausblenden, damit Gifts/Donate/ Sprache Platz haben */
-  .logo-text {
+  /* Mobile: compact logo, sub-label hidden */
+  .logo-img {
+    height: 40px;
+  }
+
+  .logo-title {
+    font-size: 1.1rem;
+  }
+
+  .logo-sub {
     display: none;
   }
 
@@ -669,7 +702,7 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     padding: 0.3rem 0.15rem;
   }
 
-  /* Mobile: inline "Startseite" not needed (logo links home) */
+  /* Mobile: inline items (none currently — logo is home) */
   .site-nav .nav-link {
     display: none;
   }
