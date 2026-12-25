@@ -44,16 +44,20 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
             <p class="guide-kicker">{g.kicker}</p>
             <h2 class="guide-title">{g.title}</h2>
             <p class="guide-lede">{g.lede}</p>
-            <div class="guide-imgs">
-              <img src={g.img1.src} alt={g.img1.alt} loading="lazy" />
-              <img src={g.img2.src} alt={g.img2.alt} loading="lazy" />
-            </div>
-            {g.sections.map(s => (
-              <div class="guide-sec">
-                <h3>{s.h}</h3>
-                <p>{s.p}</p>
+            <div class="guide-body">
+              <div class="guide-media">
+                <img src={g.img1.src} alt={g.img1.alt} loading="lazy" />
+                <img src={g.img2.src} alt={g.img2.alt} loading="lazy" />
               </div>
-            ))}
+              <div class="guide-content">
+                {g.sections.map(s => (
+                  <div class="guide-sec">
+                    <h3>{s.h}</h3>
+                    <p>{s.p}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
             <div class="guide-cta">
               {pr && pr.target_eur > 0 && (
                 <span class="guide-target">
@@ -95,16 +99,6 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
         </div>
       </div>
 
-      <div class="debt-box">
-        <div class="debt-icon">🖥️</div>
-        <div class="debt-main">
-          <div class="debt-label">Gründung — noch offenes Minus (Erstausstattung)</div>
-          <div class="debt-value">−{P.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
-          <div class="debt-sub">
-            {P.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {P.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {nameOf(P.gruendung_text)} Stand: {P.updated_at}.
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 </Base>
@@ -186,19 +180,29 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
     margin-bottom: 1.5rem;
   }
 
-  .guide-imgs {
+  .guide-body {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.8rem;
-    margin-bottom: 1.8rem;
+    grid-template-columns: 5fr 6fr;
+    gap: 1.8rem;
+    margin-bottom: 0.5rem;
+    align-items: start;
   }
 
-  .guide-imgs img {
+  .guide-media {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .guide-media img {
     width: 100%;
     height: 300px;
     object-fit: cover;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
+  }
+
+  .guide-content {
+    min-width: 0;
   }
 
   .guide-sec h3 {
@@ -379,7 +383,7 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
   }
 
   @media (max-width: 700px) {
-    .guide-imgs { grid-template-columns: 1fr; }
-    .guide-imgs img { height: 200px; }
+    .guide-body { grid-template-columns: 1fr; }
+    .guide-media img { height: 200px; }
   }
 </style>

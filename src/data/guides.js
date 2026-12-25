@@ -58,22 +58,70 @@ export const guides = {
   landwirtschaft: {
     de: {
       kicker: 'Leitfaden · Landwirtschaft',
-      title: 'Vergessene Pflanzensorten: Warum wir sie wieder anbauen — und die Baumtomate',
-      lede: 'Manche Sorten haben die Industrialisierung überlebt, weil man sie vergessen hat. Wir bauen sie wieder an — beginnend mit der Baumtomate, die deutlich mehr trägt als die Supermarkt-Tomate.',
-      img1: { src: '/images/woascht-wohl/IMG_20260810_171403.jpg', alt: 'Baumtomate am Berg — unsere Landwirtschaft in Dornbirn' },
-      img2: { src: '/images/woascht-wohl/IMG_20260810_170308.jpg', alt: 'Reife Früchte an der Baumtomate' },
+      title: 'Vergessene Pflanzensorten: Zehn Gemüse, die wir wieder anbauen',
+      lede: 'Manche Sorten haben die Industrialisierung überlebt, weil man sie vergessen hat. Wir bauen sie wieder an — von der Baumtomate über Rapunzel bis zu Good King Henry. Und wenn wir unser Metaverse weiterbauen, kannst du sie bald digital im Garten pflanzen — und wir pflanzen sie dann in echt.',
+      img1: { src: '/images/muse/muse-rapunzel.jpg', alt: 'Rapunzel (Raphanus raphanistrum) mit blauen Blüten — eine der vergessenen Sorten, die wir wieder anbauen' },
+      img2: { src: '/images/muse/muse-baumtomate.jpg', alt: 'Baumtomate (Tamarillo) — vergessene Sorten, die wir wieder anbauen' },
       sections: [
         {
           h: 'Was „vergessene Sorten" überhaupt sind',
-          p: 'Vor der Industrialisierung des Anbaus gab es hunderte Tomaten-, Obst- und Gemüsesorten. Mit den Supermärkten verschwanden die meisten: Sie vertrugen keinen langen Transport, passten nicht in die Kisten, wuchsen nicht gleichmäßig. Was geblieben ist, ist robust, anpasst sich an den lokalen Standort — und schmeckt oft deutlich besser als das, was heute Standard ist.',
+          p: 'Vor der Industrialisierung des Anbaus gab es hunderte Obst- und Gemüsesorten. Mit den Supermärkten verschwanden die meisten: Sie vertrugen keinen langen Transport, passten nicht in die Kisten, wuchsen nicht gleichmäßig. Was geblieben ist, ist robust, anpasst sich an den lokalen Standort — und schmeckt oft deutlich besser als das, was heute Standard ist.',
         },
         {
           h: 'Die Baumtomate — Ertrag, der sich stapelt',
           p: 'Die Baumtomate ist kein Einjähriges: Sie wächst als Strauch, Jahr für Jahr, und trägt über mehrere Saisons — statt jedes Jahr neu zu pflanzen, baut sie sich eine immer größere Ertragsmasse auf. Die Früchte sind klein, zahlreich und vitaminreich, die Pflanze verträgt sich gut mit einem extensiven, wenig bearbeiteten Standort. Genau das passt zu unserem Anspruch: eine Landwirtschaft, die Arbeit spart und trotzdem mehr gibt.',
         },
         {
-          h: 'Was wir in Dornbirn tun',
-          p: 'Wir gestalten unser Gelände in Dornbirn um: Bewässerung, Böden, Stecklinge von vergessenen Sorten — und der Anbau selbst, beginnend mit der Baumtomate. Der Gedanke dahinter ist einfach: Wir wollen zeigen, dass sich lokale, nachhaltige Landwirtschaft rechnet — wirtschaftlich und für die Gesundheit. Die Ernte geht in unsere Shops, in unsere Gemeinschaftsprojekte und an die Menschen, die sie brauchen.',
+          h: 'Zehn vergessene Gemüse, die zurückkommen',
+          p: 'Die Baumtomate ist der Anfang. Diese zehn Sorten stehen auf unserer Liste — robust, nahrhaft, und jede mit ihrer eigenen Geschichte:',
+        },
+        {
+          h: '1. Melde (Bergspinat)',
+          p: 'Die Melde ist der Wildspinat aus dem Garten: Die jungen Blätter schmecken wie Spinat, das Kraut sät sich selbst aus und wächst fast von allein. Wer sie einmal stehen lässt, hat jahrelang ein Beet, das nie leer wird. Kalziumreich, robust — und eine der am längsten von Menschen genutzten Pflanzen.',
+        },
+        {
+          h: '2. Hamburger Petersilie',
+          p: 'Die „Hamburger" Petersilie ist eigentlich eine Doldenblütlerin aus der Hamburger Gegend: Wurzel und Blätter sind essbar, mit einem feinen Anis- und Fenchelton. Sie war früher ein beliebtes Gewürz- und Salatkraut — und ist heute so selten, dass kaum noch jemand sie kennt.',
+        },
+        {
+          h: '3. Zuckerwurzel',
+          p: 'Die Zuckerwurzel (Sumpffenchel, Sium sisarum) wächst an nassen Stellen, die andere Gemüse nicht mögen. Ihre knollenartige Wurzel schmeckt zwischen Sellerieknolle und Pastinake — süßlich und saftig. Sie gehört zur heimischen Feuchtwiese und wird damit wieder zu dem, was sie war: ein Gemüse für harte Böden.',
+        },
+        {
+          h: '4. Ägyptische Lauchzwiebel',
+          p: 'Die ägyptische Lauchzwiebel ist eine mehrjährige Lauchart, die sich über kleine Zwiebelchen auf dem Blütenstand vermehrt — statt jedes Jahr neu zu setzen, schießt sie jedes Jahr wieder. Der Lauch ist milder als der aus dem Supermarkt, und das Beet wächst sich praktisch von selbst weiter.',
+        },
+        {
+          h: '5. Good King Henry (Guter Heinrich)',
+          p: 'Good King Henry ist ein altes Gartenkraut, das man dreimal essen kann: Blätter, Stängel wie Spargel und die Wurzel wie Sellerie. Die Legende erzählt, ein König habe Land versprochen, wer das Kraut zu essen wagte — so wurde es zum „guten Heinrich". In unseren Breiten wächst es wild in Feuchtwiesen; wir bringen es zurück in die Beete.',
+        },
+        {
+          h: '6. Rapunzel',
+          p: 'Rapunzel — die wirklich vergessene Pflanze aus dem Märchen: Als die echte Rapunzel (Glockenblume) selten wurde, aß man die jungen Blätter und Wurzeln der wilden Radieschpflanze. Die Blätter sind zuerst scharf und werden mild, und die hellblauen Blüten machen sie so schön, dass wir sie neben diesen Artikel gestellt haben. Das Bild links ist Rapunzel.',
+        },
+        {
+          h: '7. Alexanders',
+          p: 'Alexanders war das „Kraut der Könige": Blätter und junge Stängel haben ein intensives Selleriearoma und wurden früher als Hochgemüse gehandelt. Heute wächst er fast nur noch wild an feuchten Ufern — ein Gemüse mit Adelsnamen und einem Geschmack, der sich nicht versteckt.',
+        },
+        {
+          h: '8. Haferwurzel',
+          p: 'Die Haferwurzel (Gewöhnliches Vogelmilch) ist ein zartes Wildgemüse: Die jungen Blätter sind als Salat essbar, mild und leicht nussig. Ihren Namen trägt sie wegen der haferähnlichen Samen. Wer Wildkräuter kennenlernen will, sollte bei ihr anfangen — sie ist überall und verzeiht alles.',
+        },
+        {
+          h: '9. Gelber Stiel-Mangold',
+          p: 'Mangold ist kein Neuling — aber der gelbe Stiel-Mangold ist eine alte Landform, die wir zurückholen. Die gelben Stängel und bunten Blätter machen das Beet gleichzeitig zu Gemüse und Ziergarten. Wie alle Mangold-Sorten wächst er robust und lange — und schmeckt süßlich-mild.',
+        },
+        {
+          h: '10. Skirret',
+          p: 'Skirret (Knautia tinctoria) ist eine alte Gemüsewurzel aus Mitteleuropa: weiß, saftig, süß — als Beilage oder im Eintopf. Auf Wiesen und Wegändern wächst sie wild, und ihre Wurzel war früher ein festes Gemüse. Wir ziehen sie wieder als Kulturgemüse, nicht nur als Wildsammlung.',
+        },
+        {
+          h: 'Digital pflanzen, echt ernten',
+          p: 'Wenn wir unser Metaverse weiterbauen, kommt eine Sache dazu, die uns besonders am Herzen liegt: Du kannst diese vergessenen Pflanzen digital in deinen Garten pflanzen — gegen eine kleine Spende. Und was digital im Garten wächst, pflanzen wir auch in echt an: in Dornbirn, auf unserer Landwirtschaft. Jede digital gepflanzte Rapunzel oder Alexanders-Pflanze bekommt einen Platz im echten Beet. So wird die Spende sichtbar — gleich zweimal.',
+        },
+        {
+          h: 'Was wir dafür brauchen — Hilfe',
+          p: 'Eins wissen wir: Das schaffen wir nicht allein. Wir brauchen Entwickler, die unsere Idee gut finden und uns helfen, sie weiterzubauen — digital wie technisch. Und wir brauchen Hobbygärtner in der Nähe, die mit anpacken und unseren Garten auf Vordermann bringen. Wenn du so einer bist oder so einen kennst: melde dich bei uns. Die Ernte ist für alle.',
         },
         {
           h: 'Wie du dabei hilfst',
@@ -81,7 +129,7 @@ export const guides = {
         },
       ],
     },
-    en: {
+        en: {
       kicker: 'Guide · Agriculture',
       title: 'Forgotten plant varieties: why we grow them again — starting with the tree tomato',
       lede: 'Some varieties survived industrialisation by being forgotten. We are growing them again — starting with the tree tomato, which yields far more than the supermarket tomato.',
@@ -114,7 +162,7 @@ export const guides = {
       title: 'Apfel, Most, Schnaps: Von unserem Baum bis ins Glas',
       lede: 'Tradition hat bei uns einen einfachen Grund: Sie schmeckt. Ein Blick in unsere Brennerei — und was mit jedem Kauf geschieht.',
       img1: { src: '/images/woascht-wohl/IMG_20260819_154630.jpg', alt: 'Unsere Produkte — vom Apfel bis ins Glas' },
-      img2: { src: '/images/woascht-wohl/IMG_20260819_152618.jpg', alt: 'Most aus unseren eigenen Äpfeln' },
+      img2: { src: '/images/woascht-wohl/IMG_20260819_152619.jpg', alt: 'Most aus unseren eigenen Äpfeln' },
       sections: [
         {
           h: 'Die Tradition',
@@ -135,7 +183,7 @@ export const guides = {
       title: 'Apple, cider, schnapps: from our tree to the glass',
       lede: 'Tradition has a simple reason for us: it tastes good. A look into our distillery — and what happens with every purchase.',
       img1: { src: '/images/woascht-wohl/IMG_20260819_154630.jpg', alt: 'Our products — from the apple to the glass' },
-      img2: { src: '/images/woascht-wohl/IMG_20260819_152618.jpg', alt: 'Cider from our own apples' },
+      img2: { src: '/images/woascht-wohl/IMG_20260819_152619.jpg', alt: 'Cider from our own apples' },
       sections: [
         {
           h: 'The tradition',

@@ -106,17 +106,6 @@ const facts = [
         </div>
       </div>
 
-      <div class="pf-debt-box">
-        <div class="pf-debt-icon">🖥️</div>
-        <div class="pf-debt-main">
-          <div class="pf-debt-label">Gründung — noch offenes Minus</div>
-          <div class="pf-debt-value">−{projectsData.gruendung_minus_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
-          <div class="pf-debt-sub">
-            {projectsData.gruendung_base_eur.toLocaleString('de-AT')} € Erstausstattung (Server, Internet, Netzwerk) minus {projectsData.vereins_kontostand_eur.toLocaleString('de-AT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € auf dem Konto. {pfName(projectsData.gruendung_text)} Stand: {projectsData.updated_at}.
-          </div>
-        </div>
-      </div>
-
       <div class="pf-cta-row">
         <a class="btn btn--ghost-dark" href={`/${lang}/projects`}>Alle Projekte & Zielbeträge im Detail →</a>
       </div>
