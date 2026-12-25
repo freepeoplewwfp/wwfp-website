@@ -105,7 +105,7 @@ export const guides = {
         },
         {
           h: '8. Haferwurzel',
-          p: 'Die Haferwurzel (Gewöhnliches Vogelmilch) ist ein zartes Wildgemüse: Die jungen Blätter sind als Salat essbar, mild und leicht nussig. Ihren Namen trägt sie wegen der haferähnlichen Samen. Wer Wildkräuter kennenlernen will, sollte bei ihr anfangen — sie ist überall und verzeiht alles.',
+          p: 'Die Haferwurzel ist ein zartes Wildgemüse: Die jungen Blätter sind als Salat essbar, mild und leicht nussig. Ihren Namen trägt sie wegen der haferähnlichen Samen. Wer Wildkräuter kennenlernen will, sollte bei ihr anfangen — sie ist überall und verzeiht alles.',
         },
         {
           h: '9. Gelber Stiel-Mangold',
@@ -113,7 +113,7 @@ export const guides = {
         },
         {
           h: '10. Skirret',
-          p: 'Skirret (Knautia tinctoria) ist eine alte Gemüsewurzel aus Mitteleuropa: weiß, saftig, süß — als Beilage oder im Eintopf. Auf Wiesen und Wegändern wächst sie wild, und ihre Wurzel war früher ein festes Gemüse. Wir ziehen sie wieder als Kulturgemüse, nicht nur als Wildsammlung.',
+          p: 'Skirret (Torilis nodosa) ist eine alte Gemüsewurzel aus Mitteleuropa: weiß, saftig, süß — als Beilage oder im Eintopf. Auf Wiesen und Wegändern wächst sie wild, und ihre Wurzel war früher ein festes Gemüse. Wir ziehen sie wieder als Kulturgemüse, nicht nur als Wildsammlung.',
         },
         {
           h: 'Digital pflanzen, echt ernten',
