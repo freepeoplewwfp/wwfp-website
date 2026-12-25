@@ -72,48 +72,12 @@ export const guides = {
           p: 'Die Baumtomate ist kein Einjähriges: Sie wächst als Strauch, Jahr für Jahr, und trägt über mehrere Saisons — statt jedes Jahr neu zu pflanzen, baut sie sich eine immer größere Ertragsmasse auf. Die Früchte sind klein, zahlreich und vitaminreich, die Pflanze verträgt sich gut mit einem extensiven, wenig bearbeiteten Standort. Genau das passt zu unserem Anspruch: eine Landwirtschaft, die Arbeit spart und trotzdem mehr gibt.',
         },
         {
-          h: 'Zehn vergessene Gemüse, die zurückkommen',
-          p: 'Die Baumtomate ist der Anfang. Diese zehn Sorten stehen auf unserer Liste — robust, nahrhaft, und jede mit ihrer eigenen Geschichte:',
+          h: 'Rapunzel — die Pflanze aus dem Märchen',
+          p: 'Rapunzel ist eine der vergessenen Pflanzen, die am längsten in Erinnerung geblieben ist — weil das Märchen sie rettete. Als die echte Rapunzel (Glockenblume) selten wurde, aß man die jungen Blätter und Wurzeln der wilden Radieschpflanze: zuerst scharf, dann mild. Die hellblauen Blüten machen sie so schön, dass wir sie neben diesen Artikel gestellt haben. Das linke Bild ist Rapunzel — und eines der Gemüse, die wir in Dornbirn wieder anbauen.',
         },
         {
-          h: '1. Melde (Bergspinat)',
-          p: 'Die Melde ist der Wildspinat aus dem Garten: Die jungen Blätter schmecken wie Spinat, das Kraut sät sich selbst aus und wächst fast von allein. Wer sie einmal stehen lässt, hat jahrelang ein Beet, das nie leer wird. Kalziumreich, robust — und eine der am längsten von Menschen genutzten Pflanzen.',
-        },
-        {
-          h: '2. Hamburger Petersilie',
-          p: 'Die „Hamburger" Petersilie ist eigentlich eine Doldenblütlerin aus der Hamburger Gegend: Wurzel und Blätter sind essbar, mit einem feinen Anis- und Fenchelton. Sie war früher ein beliebtes Gewürz- und Salatkraut — und ist heute so selten, dass kaum noch jemand sie kennt.',
-        },
-        {
-          h: '3. Zuckerwurzel',
-          p: 'Die Zuckerwurzel (Sumpffenchel, Sium sisarum) wächst an nassen Stellen, die andere Gemüse nicht mögen. Ihre knollenartige Wurzel schmeckt zwischen Sellerieknolle und Pastinake — süßlich und saftig. Sie gehört zur heimischen Feuchtwiese und wird damit wieder zu dem, was sie war: ein Gemüse für harte Böden.',
-        },
-        {
-          h: '4. Ägyptische Lauchzwiebel',
-          p: 'Die ägyptische Lauchzwiebel ist eine mehrjährige Lauchart, die sich über kleine Zwiebelchen auf dem Blütenstand vermehrt — statt jedes Jahr neu zu setzen, schießt sie jedes Jahr wieder. Der Lauch ist milder als der aus dem Supermarkt, und das Beet wächst sich praktisch von selbst weiter.',
-        },
-        {
-          h: '5. Good King Henry (Guter Heinrich)',
-          p: 'Good King Henry ist ein altes Gartenkraut, das man dreimal essen kann: Blätter, Stängel wie Spargel und die Wurzel wie Sellerie. Die Legende erzählt, ein König habe Land versprochen, wer das Kraut zu essen wagte — so wurde es zum „guten Heinrich". In unseren Breiten wächst es wild in Feuchtwiesen; wir bringen es zurück in die Beete.',
-        },
-        {
-          h: '6. Rapunzel',
-          p: 'Rapunzel — die wirklich vergessene Pflanze aus dem Märchen: Als die echte Rapunzel (Glockenblume) selten wurde, aß man die jungen Blätter und Wurzeln der wilden Radieschpflanze. Die Blätter sind zuerst scharf und werden mild, und die hellblauen Blüten machen sie so schön, dass wir sie neben diesen Artikel gestellt haben. Das Bild links ist Rapunzel.',
-        },
-        {
-          h: '7. Alexanders',
-          p: 'Alexanders war das „Kraut der Könige": Blätter und junge Stängel haben ein intensives Selleriearoma und wurden früher als Hochgemüse gehandelt. Heute wächst er fast nur noch wild an feuchten Ufern — ein Gemüse mit Adelsnamen und einem Geschmack, der sich nicht versteckt.',
-        },
-        {
-          h: '8. Haferwurzel',
-          p: 'Die Haferwurzel ist ein zartes Wildgemüse: Die jungen Blätter sind als Salat essbar, mild und leicht nussig. Ihren Namen trägt sie wegen der haferähnlichen Samen. Wer Wildkräuter kennenlernen will, sollte bei ihr anfangen — sie ist überall und verzeiht alles.',
-        },
-        {
-          h: '9. Gelber Stiel-Mangold',
-          p: 'Mangold ist kein Neuling — aber der gelbe Stiel-Mangold ist eine alte Landform, die wir zurückholen. Die gelben Stängel und bunten Blätter machen das Beet gleichzeitig zu Gemüse und Ziergarten. Wie alle Mangold-Sorten wächst er robust und lange — und schmeckt süßlich-mild.',
-        },
-        {
-          h: '10. Skirret',
-          p: 'Skirret (Torilis nodosa) ist eine alte Gemüsewurzel aus Mitteleuropa: weiß, saftig, süß — als Beilage oder im Eintopf. Auf Wiesen und Wegändern wächst sie wild, und ihre Wurzel war früher ein festes Gemüse. Wir ziehen sie wieder als Kulturgemüse, nicht nur als Wildsammlung.',
+          h: 'Zehn vergessene Gemüsesorten, die zurückkommen',
+          p: 'Neben Baumtomate und Rapunzel stehen neun weitere Sorten auf unserer Anbauliste, die die Industrialisierung vergessen hat. Die Melde (Bergspinat) sät sich selbst aus und liefert jahrelang Spinat-Blätter. Die Hamburger Petersilie bringt einen feinen Anis- und Fenchelton in Salate und Suppen. Die Zuckerwurzel (Sumpffenchel) wächst an nassen Stellen und schmeckt zwischen Sellerieknolle und Pastinake. Die ägyptische Lauchzwiebel schießt jedes Jahr wieder und vermehrt sich über kleine Zwiebelchen. Good King Henry kann man dreimal essen: Blätter, Stängel wie Spargel, Wurzel wie Sellerie. Alexanders, das alte „Kraut der Könige", hat ein intensives Selleriearoma. Die Haferwurzel ist ein zartes Wildgemüse mit milden, nussigen Blättern. Der gelbe Stiel-Mangold macht das Beet zu Gemüse und Ziergarten zugleich. Und Skirret (Torilis nodosa) ist eine alte Gemüsewurzel — weiß, saftig, süß. Sie alle haben eines gemeinsam: robust, anpassungsfähig — und ein Geschmack, den die Supermärkte so nicht kennen.',
         },
         {
           h: 'Digital pflanzen, echt ernten',
