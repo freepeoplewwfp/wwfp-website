@@ -10,6 +10,43 @@ const { lang, t } = Astro.props;
 
 const isRtl = languages[lang]?.rtl;
 const textDir = isRtl ? 'rtl' : 'ltr';
+
+// Seitenspezifischer Title, Meta-Beschreibung, OG-Tags, canonical + hreflang
+const site = 'https://wwfp.global';
+const path = Astro.url.pathname.replace(/^\//, '').replace(/\/+$/, ''); // z. B. "de/projects" (ohne trailing Slash)
+const slug = path === lang ? '' : (path.startsWith(lang + '/') ? path.slice(lang.length + 1) : path.replace(lang, ''));
+
+const ogLocaleMap = { de: 'de_AT', en: 'en_US', es: 'es_ES', fr: 'fr_FR', it: 'it_IT', nl: 'nl_NL', pl: 'pl_PL', pt: 'pt_PT', ro: 'ro_RO', ar: 'ar' };
+
+const pageTitles = {
+  '': (t.meta && t.meta.title) || 'WWFP — Woascht Wohl & Free People',
+  projects: t.projects && t.projects.title ? t.projects.title : 'Projekte — Smart-Glasses, Landwirtschaft, Brennerei',
+  'get-involved': t.getInvolved && t.getInvolved.title ? t.getInvolved.title : 'Mitmachen bei WWFP',
+  support: t.support && t.support.title ? t.support.title : 'Spenden & Patenschaften',
+  'what-we-do': t.whatWeDo && t.whatWeDo.title ? t.whatWeDo.title : 'Was wir tun',
+  contact: t.contact && t.contact.title ? t.contact.title : 'Kontakt',
+  services: t.services && t.services.title ? t.services.title : 'Web & Media Services',
+  'code-of-conduct': t.codeOfConduct && t.codeOfConduct.title ? t.codeOfConduct.title : 'Verhaltenskodex',
+  values: t.values && t.values.title ? t.values.title : 'Unsere Werte',
+  privacy: t.nav && t.nav.privacy ? t.nav.privacy : 'Privatsphäre',
+  events: t.events && t.events.title ? t.events.title : 'Veranstaltungen',
+  gifts: t.nav && t.nav.gifts ? t.nav.gifts : 'Geschenke',
+  city: t.city && t.city.title ? t.city.title : 'Unser Dorf',
+  shop: t.shop && t.shop.title ? t.shop.title : 'Shop',
+  hostel: t.hostel && t.hostel.title ? t.hostel.title : 'Hostel',
+  'free-people-chat': 'Free People Chat — offene Kommunikation',
+  playground: 'Neue Erde',
+  login: 'Anmelden',
+  register: 'Registrieren',
+  impressum: 'Impressum',
+};
+
+const pageTitle = pageTitles[slug] !== undefined ? pageTitles[slug] : ((t.meta && t.meta.title) || 'WWFP');
+const docTitle = slug ? `${pageTitle} | WWFP` : pageTitle;
+const ogDescription = (t.meta && t.meta.description) || '';
+const ogImage = '/images/muse/muse-mitglieder-idee.jpg';
+const canonicalPath = `/${lang}${slug ? '/' + slug : ''}`;
+const ogLocale = ogLocaleMap[lang] || 'de_AT';
 ---
 
 <!DOCTYPE html>
@@ -17,8 +54,23 @@ const textDir = isRtl ? 'rtl' : 'ltr';
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{t.meta.title}</title>
-  <meta name="description" content={t.meta.description} />
+  <title>{docTitle}</title>
+  <meta name="description" content={ogDescription} />
+  <link rel="canonical" href={`${site}${canonicalPath}`} />
+  {Object.entries(languages).map(([code]) => (
+    <link rel="alternate" hreflang={code} href={`https://wwfp.global/${code}${slug ? '/' + slug : ''}`} />
+  ))}
+  <link rel="alternate" hreflang="x-default" href={`https://wwfp.global/de${slug ? '/' + slug : ''}`} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="WWFP — Woascht Wohl & Free People" />
+  <meta property="og:title" content={docTitle} />
+  <meta property="og:description" content={ogDescription} />
+  <meta property="og:url" content={`${site}${canonicalPath}`} />
+  <meta property="og:image" content={`${site}${ogImage}`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content={ogLocale} />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#0e1613" />

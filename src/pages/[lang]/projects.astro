@@ -45,9 +45,9 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
             <h2 class="guide-title">{g.title}</h2>
             <p class="guide-lede">{g.lede}</p>
             <div class={g.img3 ? "guide-imgs guide-imgs--three" : "guide-imgs"}>
-              <img src={g.img1.src} alt={g.img1.alt} loading="lazy" />
-              <img src={g.img2.src} alt={g.img2.alt} loading="lazy" />
-              {g.img3 && <img src={g.img3.src} alt={g.img3.alt} loading="lazy" />}
+              <img src={g.img1.src} alt={g.img1.alt} loading="lazy" class={g.img1.ai ? 'ai-img' : undefined} />
+              <img src={g.img2.src} alt={g.img2.alt} loading="lazy" class={g.img2.ai ? 'ai-img' : undefined} />
+              {g.img3 && <img src={g.img3.src} alt={g.img3.alt} loading="lazy" class={g.img3.ai ? 'ai-img' : undefined} />}
             </div>
             {g.sections.map(s => (
               <div class="guide-sec">

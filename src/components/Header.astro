@@ -6,14 +6,14 @@ const { lang, t } = Astro.props;
 const navItems = [
   { key: 'home', href: `${lang}`, fb: 'Start' },
   { key: 'projects', href: `${lang}/projects`, fb: 'Projekte' },
-  { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Members' },
+  { key: 'getInvolved', href: `${lang}/get-involved`, fb: 'Mitmachen' },
   { key: 'freePeopleChat', href: `${lang}/free-people-chat`, fb: 'Kommunikation' },
-  { key: 'shop', href: `${lang}/shop`, fb: 'Shops' },
+  { key: 'shop', href: `${lang}/shop`, fb: 'Shop' },
   { key: 'contact', href: `${lang}/contact`, fb: 'Kontakt' },
 ];
 
 const label = (key, fb) => (t.nav && t.nav[key]) || fb;
-const accountLabel = (t.account && t.account.login) || 'Login';
+const accountLabel = (t.account && t.account.login) || 'Anmelden';
 const cartLabel = (t.account && t.account.cart) || 'Cart';
 const myShopLabel = (t.account && t.account.myShop) || 'My shop';
 

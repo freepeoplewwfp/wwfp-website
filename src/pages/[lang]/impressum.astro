@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import { languages } from '../../i18n/config.js';
+import { getTranslations } from '../../i18n/utils.js';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(code => ({
+    params: { lang: code },
+    props: { lang: code },
+  }));
+}
+
+const { lang } = Astro.props;
+// Das Impressum ist rechtlich in deutscher Sprache — alle Sprachvarianten zeigen den deutschen Text.
+const t = getTranslations('de');---
+
+<Base lang={lang} t={t}>
+  <article class="impressum">
+    <h1>Impressum</h1>
+
+    <h2>Angaben gemäß ECG</h2>
+    <p>
+      <strong>WWFP — Woascht Wohl &amp; Free People</strong><br />
+      eingetragener Verein (Vereinsgesetz 2002, Österreich)<br />
+      Watzeneg 10, 6850 Dornbirn, Österreich
+    </p>
+
+    <h2>Registrierung</h2>
+    <p>
+      ZVR-Zahl: 1119461267<br />
+      Vereinsregister: Austria Wirtschaftsservice (aws)
+    </p>
+
+    <h2>Vertretungsberechtigt</h2>
+    <p>
+      Obmann: Christian Karg<br />
+      Stellvertretender Obmann &amp; Kassier: Dieter Scheikl
+    </p>
+
+    <h2>Kontakt</h2>
+    <p>
+      E-Mail: <a href="mailto:office@wwfp.global">office@wwfp.global</a><br />
+      Web: <a href="https://wwfp.global">wwfp.global</a>
+    </p>
+
+    <h2>Vereinskonto</h2>
+    <p>
+      Kontoinhaber: WWFP (Woascht Wohl &amp; Free People)<br />
+      IBAN: AT28 3742 0000 0037 7648 · BIC: RVVGAT2B420<br />
+      Raiffeisen Bank (BLZ 37420), Österreich
+    </p>
+
+    <h2>Spenden &amp; Spendenquittung</h2>
+    <p>
+      Eine Spendenquittung stellen wir auf Anfrage per E-Mail aus.
+      Die steuerliche Absetzbarkeit von Spenden in Österreich hängt von der
+      Bestätigung der Gemeinnützigkeit ab — wir aktualisieren diesen Hinweis,
+      sobald das Finanzamt die Gemeinnützigkeit bestätigt hat.
+    </p>
+
+    <h2>Redaktionell verantwortlich</h2>
+    <p>Christian Karg (Obmann)</p>
+
+    <h2>Haftung für Links</h2>
+    <p>
+      Unser Angebot enthält Links zu externen Websites Dritter, auf deren
+      Inhalte wir keinen Einfluss haben. Deshalb übernehmen wir für diese
+      fremden Inhalte keine Gewähr. Für die Inhalte der verlinkten Seiten ist
+      stets der jeweilige Anbieter oder Betreiber verantwortlich.
+    </p>
+
+    <h2>Urheberrecht</h2>
+    <p>
+      Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen
+      Seiten unterliegen dem österreichischen Urheberrecht. KI-generierte
+      Bilder (z.&nbsp;B. von Muse) sind als „Symbolbild“ gekennzeichnet.
+      Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung
+      außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen
+      Zustimmung.
+    </p>
+  </article>
+
+  <style>
+    .impressum {
+      max-width: 46rem;
+      margin: 3rem auto 4rem;
+      padding: 0 1.5rem;
+      color: var(--ink);
+    }
+
+    .impressum h1 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .impressum h2 {
+      font-size: 1.15rem;
+      margin-top: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: var(--pine);
+    }
+
+    .impressum p {
+      line-height: 1.7;
+      color: var(--ink-soft);
+    }
+
+    .impressum a {
+      color: var(--pine-2);
+    }
+  </style>
+</Base>

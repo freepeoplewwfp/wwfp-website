@@ -217,3 +217,33 @@ img {
   html { font-size: 16px; }
   .section { padding: var(--space-md) 0; }
 }
+
+/* KI-generierte Bilder: Kennzeichnung als Symbolbild (Vertrauenssache bei Spenden) */
+.ai-img {
+  position: relative;
+}
+
+.ai-img::after {
+  content: 'Symbolbild';
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  background: rgba(10, 15, 12, 0.65);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+/* Card mit Bild oben (z. B. Gemeinschaft / Kommunikation) */
+.card--media img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-bottom: var(--space-md);
+  display: block;
+}

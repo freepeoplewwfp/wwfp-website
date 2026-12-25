@@ -42,7 +42,9 @@ const isDe = lang === 'de';
     }
   </style>
   <PageHero
-    img="/images/headers/header-free-people-app.jpg"
+    img="/images/free-people-offenes-tor.jpg"
+    alt={isDe ? 'Offenes Tor zu einem Haus in den Bergen — hier ist jeder willkommen, es gibt keinen Tormann' : 'An open gate to a house in the mountains — everyone is welcome, there is no gatekeeper'}
+    pos="62% 60%"
     kicker={isDe ? 'Unsere App' : 'Our app'}
     title={isDe ? 'Free People App' : 'Free People App'}
     text={isDe
@@ -63,7 +65,7 @@ const isDe = lang === 'de';
 
       <article class="fp-article">
         <div class="fp-article-media">
-          <img src="/images/headers/header-privacy.jpg" alt="Schild über einem Laptop — Ende-zu-Ende-Verschlüsselung" loading="eager" />
+          <img class="ai-img" src="/images/free-people-privat.jpg" alt="Ein privates, verschlüsseltes Gespräch — nur zwischen dir und der anderen Person" loading="eager" />
         </div>
         <div class="fp-article-body">
           <div class="fp-article-icon">🔐</div>
@@ -83,7 +85,7 @@ const isDe = lang === 'de';
 
       <article class="fp-article fp-article--flip">
         <div class="fp-article-media">
-          <img src="/images/Firewall.jpg" alt="Serverraum mit Verschlüsselungsschild — unser eigener Server" loading="lazy" />
+          <img class="ai-img" src="/images/free-people-server.jpg" alt="Unser eigener Server in Dornbirn — mit Blick auf die Berge" loading="lazy" />
         </div>
         <div class="fp-article-body">
           <div class="fp-article-icon">🖥️</div>
@@ -123,7 +125,7 @@ const isDe = lang === 'de';
 
       <article class="fp-article fp-article--flip">
         <div class="fp-article-media">
-          <img src="/images/grapheneos-screen1.jpg" alt="Zwei Smartphones — eines gesperrt, eines im freien Netz" loading="lazy" />
+          <img class="ai-img" src="/images/free-people-kein-appstore.jpg" alt="Die App direkt auf Laptop und Handy — ohne App-Store-Installation" loading="lazy" />
         </div>
         <div class="fp-article-body">
           <div class="fp-article-icon">📦</div>
@@ -141,7 +143,8 @@ const isDe = lang === 'de';
         </div>
       </article>
 
-      <div class="card">
+      <div class="card card--media">
+        <img class="ai-img" src="/images/free-people-mesh-netz.jpg" alt="Eine Gemeinschaft, die sich von innen nach außen vernetzt — unser Mesh-Netzwerk" loading="lazy" />
         <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
         <p>
           {isDe

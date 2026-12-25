@@ -7,8 +7,8 @@ export const guides = {
       kicker: 'Leitfaden · Smart-Glasses',
       title: 'Wie Smart-Glasses funktionieren — und welche Rolle wir darin übernehmen',
       lede: 'Kleine Kameras, große Unabhängigkeit: Ein Blick auf die Technik hinter unseren Smart-Glasses für Menschen mit Behinderung — und was wir genau daran bauen.',
-      img1: { src: '/images/headers/header-projects-smart-glasses.jpg', alt: 'Das WWFP-Team arbeitet an den Smart-Glasses' },
-      img2: { src: '/images/services/ai.jpg', alt: 'Lokale KI — die Daten bleiben auf dem Gerät' },
+      img1: { src: '/images/headers/header-projects-smart-glasses.jpg', alt: 'Das WWFP-Team arbeitet an den Smart-Glasses', ai: true },
+      img2: { src: '/images/services/ai.jpg', alt: 'Lokale KI — die Daten bleiben auf dem Gerät', ai: true },
       sections: [
         {
           h: 'Wie die Brille funktioniert',
@@ -32,8 +32,8 @@ export const guides = {
       kicker: 'Guide · Smart Glasses',
       title: 'How smart glasses work — and the role we play',
       lede: 'Small cameras, big independence: a look at the technology behind our smart glasses for people with disabilities — and exactly what we build.',
-      img1: { src: '/images/headers/header-projects-smart-glasses.jpg', alt: 'The WWFP team working on the smart glasses' },
-      img2: { src: '/images/services/ai.jpg', alt: 'Local AI — the data stays on the device' },
+      img1: { src: '/images/headers/header-projects-smart-glasses.jpg', alt: 'The WWFP team working on the smart glasses', ai: true },
+      img2: { src: '/images/services/ai.jpg', alt: 'Local AI — the data stays on the device', ai: true },
       sections: [
         {
           h: 'How the glasses work',
@@ -60,8 +60,8 @@ export const guides = {
       kicker: 'Leitfaden · Landwirtschaft',
       title: 'Vergessene Pflanzensorten: Zehn Gemüse, die wir wieder anbauen',
       lede: 'Manche Sorten haben die Industrialisierung überlebt, weil man sie vergessen hat. Wir bauen sie wieder an — von der Baumtomate über Rapunzel bis zu Good King Henry. Und wenn wir unser Metaverse weiterbauen, kannst du sie bald digital im Garten pflanzen — und wir pflanzen sie dann in echt.',
-      img1: { src: '/images/muse/muse-rapunzel.jpg', alt: 'Rapunzel (Raphanus raphanistrum) mit blauen Blüten — eine der vergessenen Sorten, die wir wieder anbauen' },
-      img2: { src: '/images/muse/muse-baumtomate.jpg', alt: 'Baumtomate (Tamarillo) — vergessene Sorten, die wir wieder anbauen' },
+      img1: { src: '/images/muse/muse-rapunzel.jpg', alt: 'Rapunzel (Raphanus raphanistrum) mit blauen Blüten — eine der vergessenen Sorten, die wir wieder anbauen', ai: true },
+      img2: { src: '/images/muse/muse-baumtomate.jpg', alt: 'Baumtomate (Tamarillo) — vergessene Sorten, die wir wieder anbauen', ai: true },
       sections: [
         {
           h: 'Was „vergessene Sorten" überhaupt sind',
@@ -125,9 +125,9 @@ export const guides = {
       kicker: 'Leitfaden · Brennerei',
       title: 'Apfel, Most, Schnaps: Von unserem Baum bis ins Glas',
       lede: 'Tradition hat bei uns einen einfachen Grund: Sie schmeckt. Ein Blick in unsere Brennerei — und was mit jedem Kauf geschieht.',
-      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apfel vom Baum — die Ernte' },
-      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Presse und Brennerei — die Verarbeitung' },
-      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Apfelmost und Schnaps im Glas — das Ergebnis' },
+      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apfel vom Baum — die Ernte', ai: true },
+      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Presse und Brennerei — die Verarbeitung', ai: true },
+      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Apfelmost und Schnaps im Glas — das Ergebnis', ai: true },
       sections: [
         {
           h: 'Die Tradition',
@@ -147,9 +147,9 @@ export const guides = {
       kicker: 'Guide · Distillery',
       title: 'Apple, cider, schnapps: from our tree to the glass',
       lede: 'Tradition has a simple reason for us: it tastes good. A look into our distillery — and what happens with every purchase.',
-      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apple from the tree — the harvest' },
-      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Press and distillery — the process' },
-      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Cider and schnapps in the glass — the result' },
+      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apple from the tree — the harvest', ai: true },
+      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Press and distillery — the process', ai: true },
+      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Cider and schnapps in the glass — the result', ai: true },
       sections: [
         {
           h: 'The tradition',
