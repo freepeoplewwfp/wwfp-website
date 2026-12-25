@@ -32,7 +32,7 @@ const t = getTranslations(lang);
       </ul>
       <div class="hero-call-actions">
         <a class="btn btn--primary" href={`/${lang}/shop`}>Jetzt im Shop verkaufen</a>
-        <a class="btn btn--ghost-dark" href={`/${lang}/contact`}>Ich bin dabei</a>
+        <a class="btn btn--ghost" href={`/${lang}/contact`}>Ich bin dabei</a>
       </div>
     </div>
   </PageHero>
@@ -75,9 +75,10 @@ const t = getTranslations(lang);
 
         <!-- Artikel 2: Mitglieder mit Ideen & Förderungswürdigen Projekten -->
         <article class="seek-article seek-article--flip">
-          <div class="article-media media-stack">
-            <img src="/images/chaouen/chaouen-banner.jpg" alt="Der Projektort in Chaouen, Marokko" loading="lazy" />
-            <img src="/images/chaouen/chaouen-4.jpg" alt="Handgewebte Teppiche an einer Hauswand in Chaouen" loading="lazy" />
+          <div class="article-media media-stack--three">
+            <img src="/images/muse/muse-projekt-werkstatt.jpg" alt="Handwerker-Werkstatt mit Solar — ein WWFP-Projekt in der Praxis" loading="lazy" />
+            <img src="/images/muse/muse-chaouen-strasse.jpg" alt="Blaue Straße in Chaouen, Marokko — mit Teppichen und Keramik" loading="lazy" />
+            <img src="/images/muse/muse-mitglieder-idee.jpg" alt="Mitglieder planen ein gemeinsames Projekt im Freien" loading="lazy" />
           </div>
           <div class="article-body">
             <div class="article-icon">🌍</div>
@@ -134,6 +135,7 @@ const t = getTranslations(lang);
     max-width: min(1680px, 94vw);
     padding-left: 2rem;
     padding-right: 2rem;
+    padding-bottom: 3rem;
   }
 
   .hero-call p {
@@ -256,6 +258,18 @@ const t = getTranslations(lang);
     box-shadow: var(--shadow);
   }
 
+  .media-stack--three {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .media-stack--three img {
+    height: 200px;
+  }
+
+  .media-stack--three img:last-child {
+    grid-column: 1 / -1;
+  }
+
   .media-row {
     grid-template-columns: 1fr 1fr;
   }
@@ -336,6 +350,14 @@ const t = getTranslations(lang);
 
     .media-row {
       grid-template-columns: repeat(3, 1fr);
+    }
+
+    .media-stack--three {
+      grid-template-columns: 1fr;
+    }
+
+    .media-stack--three img:last-child {
+      grid-column: auto;
     }
 
     .media-row img:first-child {
