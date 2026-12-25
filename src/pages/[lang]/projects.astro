@@ -190,8 +190,8 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
 
   .guide-imgs img {
     width: 100%;
-    height: 300px;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
   }
@@ -375,6 +375,6 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
 
   @media (max-width: 700px) {
     .guide-imgs { grid-template-columns: 1fr; }
-    .guide-imgs img { height: 200px; }
+    .guide-imgs img { height: auto; }
   }
 </style>

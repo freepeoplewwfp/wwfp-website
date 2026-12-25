@@ -255,8 +255,8 @@ const t = getTranslations(lang);
 
   .article-media img {
     width: 100%;
-    height: 210px;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
     border-radius: var(--radius);
     box-shadow: var(--shadow);
   }
@@ -266,7 +266,7 @@ const t = getTranslations(lang);
   }
 
   .media-stack--three img {
-    height: 200px;
+    height: auto;
   }
 
   .media-stack--three img:last-child {
@@ -368,7 +368,7 @@ const t = getTranslations(lang);
       height: 180px;
     }
 
-    .article-media img { height: 180px; }
+    .article-media img { height: auto; }
     .media-banner img { height: 200px; }
   }
 
@@ -401,8 +401,8 @@ const t = getTranslations(lang);
   .path-step-img {
     width: calc(100% + 3.6rem);
     margin: -1.8rem -1.8rem 1.5rem -1.8rem;
-    height: 200px;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
   }
 
   .path-num {
