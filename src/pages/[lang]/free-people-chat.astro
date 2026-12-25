@@ -143,20 +143,25 @@ const isDe = lang === 'de';
         </div>
       </article>
 
-      <div class="card card--media">
-        <img class="ai-img" src="/images/free-people-mesh-netz.jpg" alt="Eine Gemeinschaft, die sich von innen nach außen vernetzt — unser Mesh-Netzwerk" loading="lazy" />
-        <h2>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h2>
-        <p>
-          {isDe
-            ? 'Free People App ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
-            : 'Free People App is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
-        </p>
-        <p>
-          {isDe
-            ? 'Die App ist außerdem die Grundlage unseres Mesh-Netzwerks: Gerät spricht mit Gerät, direkt und ohne dazwischengeschalteten Server. Falls eines Tages die großen Netze ausfallen oder beschränkt werden, können wir so eigenes Internet betreiben — lokal, gemeinschaftlich, von uns kontrolliert. Und weil alles Ende-zu-Ende-verschlüsselt ist, bleibt deine Kommunikation sicher — auch auf unserem eigenen Netz.'
-            : 'The app is also the foundation of our mesh network: device talks to device, directly and without a server in between. If one day the big networks go down or get restricted, we can run our own internet that way — local, communal, controlled by us. And because everything is end-to-end encrypted, your communication stays safe — even on our own network.'}
-        </p>
-      </div>
+      <article class="fp-article">
+        <div class="fp-article-media">
+          <img class="ai-img" src="/images/free-people-mesh-netz.jpg" alt="Eine Gemeinschaft, die sich von innen nach außen vernetzt — unser Mesh-Netzwerk" loading="lazy" />
+        </div>
+        <div class="fp-article-body">
+          <div class="fp-article-icon">🌐</div>
+          <h3>{isDe ? 'Warum diese App existiert' : 'Why this app exists'}</h3>
+          <p>
+            {isDe
+              ? 'Free People App ist eine Interessengemeinschaft, die sich von innen nach außen verbreitet: Jedes Mitglied bringt Freunde und Familie dazu, und so wächst ein Netz unabhängiger Menschen — unabhängig von großen Plattformen, Algorithmen und werbefinanzierter Infrastruktur.'
+              : 'Free People App is a community of interest that spreads from the inside out: each member brings friends and family into it, and so a network of independent people grows — independent of big platforms, algorithms and advertising-funded infrastructure.'}
+          </p>
+          <p>
+            {isDe
+              ? 'Die App ist außerdem die Grundlage unseres Mesh-Netzwerks: Gerät spricht mit Gerät, direkt und ohne dazwischengeschalteten Server. Falls eines Tages die großen Netze ausfallen oder beschränkt werden, können wir so eigenes Internet betreiben — lokal, gemeinschaftlich, von uns kontrolliert. Und weil alles Ende-zu-Ende-verschlüsselt ist, bleibt deine Kommunikation sicher — auch auf unserem eigenen Netz.'
+              : 'The app is also the foundation of our mesh network: device talks to device, directly and without a server in between. If one day the big networks go down or get restricted, we can run our own internet that way — local, communal, controlled by us. And because everything is end-to-end encrypted, your communication stays safe — even on our own network.'}
+          </p>
+        </div>
+      </article>
 
       <div class="card">
         <h2>{isDe ? 'Warum wir deine Daten wollen — und was wir damit nicht tun' : 'Why we want your data — and what we don’t do with it'}</h2>
@@ -677,7 +682,7 @@ const isDe = lang === 'de';
     display: grid;
     grid-template-columns: 11fr 13fr;
     gap: 2.5rem;
-    align-items: center;
+    align-items: stretch;
     margin-top: 2.4rem;
   }
 
@@ -686,7 +691,8 @@ const isDe = lang === 'de';
 
   .fp-article-media img {
     width: 100%;
-    height: 230px;
+    height: 100%;
+    min-height: 240px;
     object-fit: contain;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-lg);
@@ -763,7 +769,8 @@ const isDe = lang === 'de';
     }
 
     .fp-article-media img {
-      height: 170px;
+      height: 200px;
+      min-height: 0;
     }
 
     .download-card {

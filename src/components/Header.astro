@@ -490,8 +490,11 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     padding: 1rem 1.5rem;
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow-lg);
-    max-height: calc(100vh - 70px);
-    overflow-y: auto;
+    /* Kein Scroll-Clip: Menü in Naturhöhe. Mit max-height+overflow rutschen
+       die ersten Punkte über den abgeschnittenen oberen Rand und werden
+       unsichtbar, sobald der Inhalt (z. B. Spenden-Menü) höher wird. */
+    max-height: none;
+    overflow-y: visible;
   }
 
   .site-nav.open {
