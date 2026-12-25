@@ -44,9 +44,10 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
             <p class="guide-kicker">{g.kicker}</p>
             <h2 class="guide-title">{g.title}</h2>
             <p class="guide-lede">{g.lede}</p>
-            <div class="guide-imgs">
+            <div class={g.img3 ? "guide-imgs guide-imgs--three" : "guide-imgs"}>
               <img src={g.img1.src} alt={g.img1.alt} loading="lazy" />
               <img src={g.img2.src} alt={g.img2.alt} loading="lazy" />
+              {g.img3 && <img src={g.img3.src} alt={g.img3.alt} loading="lazy" />}
             </div>
             {g.sections.map(s => (
               <div class="guide-sec">
@@ -181,6 +182,10 @@ const labelNone = lang === 'en' ? 'no income yet' : 'Noch keine Einnahmen';
     grid-template-columns: 1fr 1fr;
     gap: 0.8rem;
     margin-bottom: 1.8rem;
+  }
+
+  .guide-imgs--three {
+    grid-template-columns: 1fr 1fr 1fr;
   }
 
   .guide-imgs img {

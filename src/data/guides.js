@@ -125,8 +125,9 @@ export const guides = {
       kicker: 'Leitfaden · Brennerei',
       title: 'Apfel, Most, Schnaps: Von unserem Baum bis ins Glas',
       lede: 'Tradition hat bei uns einen einfachen Grund: Sie schmeckt. Ein Blick in unsere Brennerei — und was mit jedem Kauf geschieht.',
-      img1: { src: '/images/woascht-wohl/IMG_20260819_154630.jpg', alt: 'Unsere Produkte — vom Apfel bis ins Glas' },
-      img2: { src: '/images/woascht-wohl/IMG_20260819_152619.jpg', alt: 'Most aus unseren eigenen Äpfeln' },
+      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apfel vom Baum — die Ernte' },
+      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Presse und Brennerei — die Verarbeitung' },
+      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Apfelmost und Schnaps im Glas — das Ergebnis' },
       sections: [
         {
           h: 'Die Tradition',
@@ -146,8 +147,9 @@ export const guides = {
       kicker: 'Guide · Distillery',
       title: 'Apple, cider, schnapps: from our tree to the glass',
       lede: 'Tradition has a simple reason for us: it tastes good. A look into our distillery — and what happens with every purchase.',
-      img1: { src: '/images/woascht-wohl/IMG_20260819_154630.jpg', alt: 'Our products — from the apple to the glass' },
-      img2: { src: '/images/woascht-wohl/IMG_20260819_152619.jpg', alt: 'Cider from our own apples' },
+      img1: { src: '/images/muse/muse-apfel-baum.jpg', alt: 'Apple from the tree — the harvest' },
+      img2: { src: '/images/muse/muse-apfel-presse.jpg', alt: 'Press and distillery — the process' },
+      img3: { src: '/images/muse/muse-apfel-glas.jpg', alt: 'Cider and schnapps in the glass — the result' },
       sections: [
         {
           h: 'The tradition',
