@@ -45,13 +45,19 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
     <a href={`/${lang}`} class="logo">
       <img src="/images/wwfp-logo.png" alt="WWFP Logo" class="logo-img" />
-      <span class="logo-text">WWFP</span>
+      <span class="logo-labels">
+        <span class="logo-text">WWFP</span>
+        <span class="logo-sub">{label('home', 'Startseite')}</span>
+      </span>
     </a>
 
     <nav class="site-nav" id="siteNav">
-      {navItems.map(item => (
-        <a href={`/${item.href}`} class="nav-link">{label(item.key, item.fb)}</a>
-      ))}
+      <!-- Seiten-Links: Desktop -> ins Hamburger-Dropdown, Mobile -> Dropdown. -->
+      <div class="nav-links">
+        {navItems.map(item => (
+          <a href={`/${item.href}`} class="nav-link">{label(item.key, item.fb)}</a>
+        ))}
+      </div>
 
       <div class="nav-actions">
         <a href={`/${lang}/gifts`} class="nav-btn nav-btn-gifts">
@@ -165,12 +171,24 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   width: auto;
 }
 
+.logo-labels {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
 .logo-text {
   font-family: var(--font-head);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
+}
+.logo-sub {
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--pine-2);
 }
 
 /* Desktop nav — right side, next to actions */
@@ -201,6 +219,12 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 /* Desktop language switcher — right side */
 .lang-switcher {
   position: relative;
+}
+
+/* Seiten-Links — Desktop: unsichtbar (im Hamburger), Mobile: im Dropdown */
+.nav-links {
+  display: flex;
+  align-items: center;
 }
 
 /* Nav action buttons — Gifts & Donate */
@@ -464,15 +488,17 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   color: var(--pine-2);
 }
 
-/* Hamburger — hidden on desktop */
+/* Hamburger — sichtbar: Desktop rechts in der Leiste, Mobile links (absolut) */
 .nav-toggle {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: 4px;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0.5rem;
+  order: 99;
+  margin-left: 0.4rem;
 }
 
 .nav-toggle span {
@@ -480,6 +506,34 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   height: 2px;
   background: var(--ink);
   border-radius: 2px;
+}
+
+/* Desktop (>=900px): Seiten-Links ins Hamburger-Dropdown */
+@media (min-width: 900px) {
+  .nav-links {
+    display: none;
+  }
+  .site-nav.open .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    position: absolute;
+    top: 100%;
+    right: 1.25rem;
+    background: #fff;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    min-width: 190px;
+    z-index: 200;
+  }
+  .site-nav.open .nav-links .nav-link {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    text-align: left;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -535,8 +589,8 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     display: none;
   }
 
-  /* Logo-Text weg, damit die Buttons Platz haben (Icon bleibt) */
-  .logo-text {
+  /* Logo-Text + Hinweis weg, damit die Buttons Platz haben (Icon bleibt) */
+  .logo-labels {
     display: none;
   }
 
@@ -573,6 +627,14 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   .site-nav .nav-link {
     padding: 0.55rem 0.4rem;
     font-size: 1rem;
+    width: 100%;
+  }
+
+  /* Seiten-Links im Mobile-Dropdown senkrecht stapeln */
+  .site-nav .nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     width: 100%;
   }
 
