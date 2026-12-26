@@ -127,14 +127,16 @@ const t = getTranslations(lang);
 </Base>
 
 <style>
-  /* Aufruf-Hero: wächst mit dem Text statt festes Banner-Format */
-  :global(.aufruf-hero) {
+  /* Aufruf-Hero: wächst mit dem Text statt festes Banner-Format.
+     .page-hero + .aufruf-hero = Specificity (0,2,0), schlägt das astro-scoped
+     .page-hero[data-astro-cid] gleich stark und gewinnt per Reihenfolge. */
+  :global(.page-hero.aufruf-hero) {
     aspect-ratio: auto;
     min-height: 480px;
   }
 
   /* Hero-Inner auf dieselbe Kante wie .wrap — keine Kanten-Sprünge */
-  :global(.aufruf-hero .page-hero-inner) {
+  :global(.page-hero.aufruf-hero .page-hero-inner) {
     max-width: min(1680px, 94vw);
     padding-left: 2rem;
     padding-right: 2rem;
