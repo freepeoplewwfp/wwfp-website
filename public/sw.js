@@ -2,7 +2,7 @@
 // - Navigations (app shell): network-first, cache fallback
 // - Static assets (images, video, fonts, css, js): cache-first, network fallback
 // - API requests (api.wwfp.global / /api/): NEVER cached
-const VERSION = 'v1-2026-12-11';
+const VERSION = 'v2-2026-12-26';
 const NAV_CACHE = 'wwfp-nav-' + VERSION;
 const ASSET_CACHE = 'wwfp-asset-' + VERSION;
 
@@ -48,6 +48,9 @@ self.addEventListener('fetch', (event) => {
 
   // API: never cache — always straight to the network
   if (isApi(request)) return;
+
+  // Das SW-Skript selbst immer via Netz (sonst könnte es eigene Updates blockieren)
+  if (new URL(request.url).pathname === '/sw.js') return;
 
   // Navigations: network-first, cache fallback (offline → app shell / last known page)
   if (request.mode === 'navigate') {
