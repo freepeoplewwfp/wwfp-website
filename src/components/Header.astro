@@ -609,18 +609,13 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   }
 }
 
-/* Sehr schmale Phones (<350px): "Anmelden" passt nicht in die Leiste —
-   es wandert als erste Zeile in das Hamburger-Dropdown. */
+/* Sehr schmale Phones (<350px): Leiste etwas enger, damit "Anmelden" trotzdem dbleibt. */
 @media (max-width: 349px) {
-  .m-login {
-    display: none;
-  }
-  .site-nav .nav-btn-login {
-    display: block;
-    width: 100%;
-    font-size: 1rem;
-    padding: 0.55rem 0.4rem;
-  }
+  .mobile-right { gap: 0.2rem; right: 0.5rem; }
+  .logo { left: 54px; }
+  .m-action { padding: 0.35rem 0.4rem; font-size: 0.72rem; }
+  .m-gifts { font-size: 0.95rem; padding: 0.3rem 0.4rem; }
+  .lang-btn { padding: 0.3rem 0.45rem; font-size: 0.78rem; }
 }
 </style>
 
