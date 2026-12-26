@@ -105,16 +105,23 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
       </a>
     </nav>
 
-    <div class="lang-switcher lang-switcher-mobile">
-      <button class="lang-btn" id="langBtnMobile">
-        {languages[lang].flag} ▾
-      </button>
-      <div class="lang-dropdown" id="langDropdownMobile">
-        {Object.values(languages).map(l => (
-          <a href={`/${l.code}`} class={l.code === lang ? 'lang-option active' : 'lang-option'}>
-            {l.flag} {l.name}
-          </a>
-        ))}
+    <!-- Mobile: Aktions-Buttons + Sprache bleiben IN der Leiste (wie Referenz 22.12),
+         nur die Seiten-Links gehen in das Hamburger-Dropdown. -->
+    <div class="mobile-right">
+      <a href={`/${lang}/gifts`} class="m-action m-gifts" aria-label={label('gifts', 'Gifts')}>🎁</a>
+      <a href={`/${lang}/support`} class="m-action m-donate">{label('donate', 'Unterstützen')}</a>
+      <a href={`/${lang}/login`} class="m-action m-login">{accountLabel}</a>
+      <div class="lang-switcher lang-switcher-mobile">
+        <button class="lang-btn" id="langBtnMobile">
+          {languages[lang].flag} ▾
+        </button>
+        <div class="lang-dropdown" id="langDropdownMobile">
+          {Object.values(languages).map(l => (
+            <a href={`/${l.code}`} class={l.code === lang ? 'lang-option active' : 'lang-option'}>
+              {l.flag} {l.name}
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </div>
@@ -362,6 +369,47 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
   display: none;
 }
 
+/* Mobile-Leiste: Aktions-Buttons (Gifts / Donate / Login) + Sprache bleiben sichtbar.
+   Nur die Seiten-Links gehen in das Hamburger-Dropdown. (Referenz Chris 22.12) */
+.mobile-right {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.m-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.4rem 0.45rem;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.m-gifts {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  font-size: 1rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.m-donate {
+  background: var(--ink);
+  color: #fff;
+}
+
+.m-login {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink-soft);
+}
+
 .lang-btn {
   background: none;
   border: 1.5px solid var(--line);
@@ -464,17 +512,38 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
     transform: translateY(-50%);
   }
 
-  /* Mobile language switcher — right side */
+  /* Mobile-Leiste: Actions + Sprache rechts als Flex-Cluster */
+  .mobile-right {
+    display: flex;
+    position: absolute;
+    right: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    gap: 0.3rem;
+    z-index: 101;
+  }
+
+  /* Desktop-Sprachumschalter im Dropdown ausblenden (mobil hat lang-switcher-mobile) */
   .lang-switcher {
+    display: none;
+  }
+
+  /* Aktionen sind jetzt in der Leiste — im Dropdown ausblenden, keine Duplikate */
+  .nav-actions,
+  .nav-btn-login,
+  .nav-btn-cart {
+    display: none;
+  }
+
+  /* Logo-Text weg, damit die Buttons Platz haben (Icon bleibt) */
+  .logo-text {
     display: none;
   }
 
   .lang-switcher-mobile {
     display: block;
-    position: absolute;
-    right: 0.9rem;
-    top: 50%;
-    transform: translateY(-50%);
+    position: static;
+    transform: none;
   }
 
   /* Mobile nav dropdown — full width below header */
@@ -537,6 +606,20 @@ const donateHref = (opt, lang) => (opt.to.startsWith('#') ? `/${lang}/support${o
 
   .donate-dropdown {
     width: 100%;
+  }
+}
+
+/* Sehr schmale Phones (<350px): "Anmelden" passt nicht in die Leiste —
+   es wandert als erste Zeile in das Hamburger-Dropdown. */
+@media (max-width: 349px) {
+  .m-login {
+    display: none;
+  }
+  .site-nav .nav-btn-login {
+    display: block;
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.55rem 0.4rem;
   }
 }
 </style>
